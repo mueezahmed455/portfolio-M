@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   DISCIPLINES,
+  experience,
   practiceAreas,
   profile,
   publicRepositories,
+  skillGroups,
 } from '../../content/profile';
 
 describe('profile content integrity', () => {
@@ -84,6 +86,46 @@ describe('profile content integrity', () => {
 
       if (repository.caseStudy) {
         expect(projectSlugs.has(repository.caseStudy)).toBe(true);
+      }
+    }
+  });
+
+  it('keeps every experience entry evidence-backed', () => {
+    const projectSlugs = new Set(
+      profile.projects.map((project) => project.slug)
+    );
+    const ids = experience.map((entry) => entry.id);
+
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(experience.length).toBeGreaterThan(0);
+
+    for (const entry of experience) {
+      expect(entry.summary.length).toBeGreaterThan(80);
+      expect(entry.highlights.length).toBeGreaterThan(0);
+      expect(entry.slugs.length).toBeGreaterThan(0);
+
+      for (const slug of entry.slugs) {
+        expect(projectSlugs.has(slug)).toBe(true);
+      }
+    }
+  });
+
+  it('keeps every skill group linked to real work', () => {
+    const projectSlugs = new Set(
+      profile.projects.map((project) => project.slug)
+    );
+    const ids = skillGroups.map((group) => group.id);
+
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(skillGroups.length).toBeGreaterThan(0);
+
+    for (const group of skillGroups) {
+      expect(group.summary.length).toBeGreaterThan(40);
+      expect(group.items.length).toBeGreaterThan(0);
+      expect(group.slugs.length).toBeGreaterThan(0);
+
+      for (const slug of group.slugs) {
+        expect(projectSlugs.has(slug)).toBe(true);
       }
     }
   });

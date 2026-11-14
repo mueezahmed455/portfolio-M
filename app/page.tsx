@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { LabExperience } from '@/components/interactive/LabExperience';
 import { SystemsIndex } from '@/components/interactive/SystemsIndex';
 import { PracticeAreas } from '@/components/site/PracticeAreas';
+import { ExperiencePreview } from '@/components/site/ExperiencePreview';
 import { ContactPanel } from '@/components/interactive/ContactPanel';
 import { profile } from '@/content/profile';
 
@@ -127,6 +128,7 @@ export default function HomePage() {
       <LabExperience />
       <SystemsIndex />
       <PracticeAreas />
+      <ExperiencePreview />
 
       <section
         id="approach"

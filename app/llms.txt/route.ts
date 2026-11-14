@@ -1,4 +1,9 @@
-import { practiceAreas, profile } from '@/content/profile';
+import {
+  experience,
+  practiceAreas,
+  profile,
+  skillGroups,
+} from '@/content/profile';
 
 export const dynamic = 'force-static';
 
@@ -29,6 +34,19 @@ export function GET() {
       ...area.slugs.map((slug) => `  ${base}/projects/${slug}`),
     ]),
     '',
+    '## Experience',
+    ...experience.flatMap((entry) => [
+      `- ${entry.role} — ${entry.organization} (${entry.period})`,
+      `  ${entry.summary}`,
+      ...entry.highlights.map((highlight) => `  - ${highlight}`),
+      ...entry.slugs.map((slug) => `  ${base}/projects/${slug}`),
+    ]),
+    '',
+    '## Skills and tools',
+    ...skillGroups.map(
+      (group) => `- ${group.title}: ${group.items.join(', ')}`
+    ),
+    '',
     '## Research',
     '- SPECTRA-GNN — an academic graph-neural-network research project with a manuscript in development. Not a published paper or a peer-reviewed result.',
     '',
@@ -41,17 +59,13 @@ export function GET() {
     ),
     '- Award project titles, categories and years are pending verification.',
     '',
-    '## Technical stack',
-    ...profile.frameworks.map(
-      (group) => `- ${group.group}: ${group.items.join(', ')}`
-    ),
-    '',
     '## Content policy',
     '- Project stage, deployment status, source availability and research maturity are stated separately.',
     '- No performance figures are published without a reproducible source.',
     '- The contact channel is a direct mail link; there is no simulated contact form.',
     '',
     '## Machine-readable routes',
+    `- ${base}/experience`,
     `- ${base}/sitemap.xml`,
     `- ${base}/robots.txt`,
   ];

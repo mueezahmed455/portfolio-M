@@ -67,6 +67,31 @@ export interface RepositoryEntry {
   caseStudy?: string;
 }
 
+export type ExperienceKind =
+  | 'Independent practice'
+  | 'Product'
+  | 'Research'
+  | 'Team project';
+
+export interface ExperienceEntry {
+  id: string;
+  role: string;
+  organization: string;
+  period: string;
+  kind: ExperienceKind;
+  summary: string;
+  highlights: string[];
+  slugs: string[];
+}
+
+export interface SkillGroup {
+  id: string;
+  title: string;
+  summary: string;
+  items: string[];
+  slugs: string[];
+}
+
 export const DOMAIN_META: Record<
   WorkbenchDomain,
   { label: string; short: string; accentHex: string; description: string }
@@ -894,5 +919,170 @@ export const publicRepositories: RepositoryEntry[] = [
       'A 2022 terminal graphics study: a dependency-free Python implementation of the classic rotating-torus projection, with nested sine/cosine sampling, a z-buffer and luminance-mapped ASCII shading. It is a study in projection math, not a reusable renderer.',
     stack: 'Python · ASCII rendering',
     href: 'https://github.com/mueezahmed455/3D-DONUT-PY',
+  },
+];
+
+export const experience: ExperienceEntry[] = [
+  {
+    id: 'independent-practice',
+    role: 'Independent software engineer',
+    organization: 'Independent practice',
+    period: '2022 — Present',
+    kind: 'Independent practice',
+    summary:
+      'Public work dates to 2022. Since then I have designed, built and documented live systems across AI governance, backend platforms, commerce, security and embedded prototypes, with an emphasis on explicit boundaries and auditable state.',
+    highlights: [
+      'Shipped WeBuyAnyVehicle, a serverless Flask/PostgreSQL platform with JWT admin sessions, QStash email, Redis rate limits and production security headers.',
+      'Built The Kebab Lab, a Next.js/Supabase commerce system with server-side re-pricing, signed Stripe webhooks and an order status history.',
+      'Documented architecture, trade-offs, failure boundaries and evidence links for ten case studies instead of presenting roadmap work as shipped.',
+      'Maintain nine original public repositories; forked tooling is excluded from the portfolio.',
+    ],
+    slugs: ['webuyanyvehicle', 'kebab-lab', 'dragon-tech'],
+  },
+  {
+    id: 'cognify-os',
+    role: 'Founder & systems architect',
+    organization: 'Cognify OS',
+    period: 'Ongoing',
+    kind: 'Product',
+    summary:
+      'Building a control point between agents and the tools they call, with policy evaluation, scoped identity, human approval and append-only evidence on the execution path.',
+    highlights: [
+      'Designs the policy engine and approval model at the MCP tool-call boundary.',
+      'Keeps the enforcement boundary explicit: governed calls pass through Cognify, while arbitrary MCP traffic is not claimed to be intercepted.',
+      'Pairs the control plane with a deterministic reference implementation and Vitest coverage in Control Plane Lab.',
+    ],
+    slugs: ['cognify-os', 'control-plane-lab'],
+  },
+  {
+    id: 'spectra-gnn',
+    role: 'Research collaborator',
+    organization: 'SPECTRA-GNN',
+    period: 'Ongoing',
+    kind: 'Research',
+    summary:
+      'Contributing to an academic graph-neural-network manuscript focused on relational learning and reproducible model evaluation. The work is documented as research in progress, not a published result.',
+    highlights: [
+      'Explores graph-neural-network methods for relational data and neighbourhood-aware learning.',
+      'Keeps results, benchmarks and citations unpublished until the manuscript and experiments are validated.',
+    ],
+    slugs: ['spectra-gnn'],
+  },
+  {
+    id: 'geo-sense',
+    role: 'Hardware & firmware engineer',
+    organization: 'Geo-Sense Africa / Hack Keele',
+    period: '2026',
+    kind: 'Team project',
+    summary:
+      'A Hack Keele 2026 team prototype for local-first multi-hazard sensing, built on an ESP32 master and an Arduino Uno slave.',
+    highlights: [
+      'Built the dual-board sensor telemetry path and EMA-smoothed risk logic for flood, drought, tilt and motion signals.',
+      'Added a local WiFi dashboard, OLED/LCD displays, servo/relay/buzzer alerts and watchdog recovery.',
+      'Award attribution is still being verified; the system is a prototype, not certified safety infrastructure.',
+    ],
+    slugs: ['geo-sense'],
+  },
+];
+
+export const skillGroups: SkillGroup[] = [
+  {
+    id: 'ai-systems',
+    title: 'AI systems & policy',
+    summary:
+      'Deterministic controls around model and tool behaviour, plus retrieval and relational-learning experiments.',
+    items: [
+      'MCP',
+      'Policy evaluation',
+      'Scoped identity',
+      'Approval routing',
+      'Retrieval evaluation',
+      'Graph neural networks',
+    ],
+    slugs: ['cognify-os', 'control-plane-lab', 'spectra-gnn'],
+  },
+  {
+    id: 'backend-data',
+    title: 'Backend & data',
+    summary:
+      'APIs, relational schemas and managed infrastructure with explicit auth and failure boundaries.',
+    items: [
+      'Python',
+      'Flask',
+      'PostgreSQL',
+      'Supabase',
+      'Firebase',
+      'Redis',
+      'REST APIs',
+      'Pooled connections',
+      'SQL',
+    ],
+    slugs: ['webuyanyvehicle', 'kebab-lab', 'dragon-tech'],
+  },
+  {
+    id: 'automation-commerce',
+    title: 'Automation & commerce',
+    summary:
+      'Order and payment state, asynchronous messaging and server-side validation for commerce flows.',
+    items: [
+      'Stripe',
+      'Stripe.js',
+      'Webhook verification',
+      'Idempotency',
+      'QStash',
+      'Resend',
+      'Order state machines',
+      'Promo and delivery rules',
+    ],
+    slugs: ['kebab-lab', 'webuyanyvehicle', 'dragon-tech'],
+  },
+  {
+    id: 'product-interface',
+    title: 'Product & interface',
+    summary:
+      'Typed interfaces and interaction systems that keep complex state legible.',
+    items: [
+      'TypeScript',
+      'Next.js',
+      'React',
+      'Tailwind CSS',
+      'Three.js / R3F',
+      'GSAP',
+      'i18n',
+      'Service workers',
+    ],
+    slugs: ['x-group', 'auzbiz', 'dragon-tech', 'phishswipe'],
+  },
+  {
+    id: 'security-reliability',
+    title: 'Security & reliability',
+    summary:
+      'Defensive defaults, auth boundaries and tests that make failure modes visible.',
+    items: [
+      'JWT',
+      'CSP / HSTS',
+      'CSRF',
+      'Rate limiting',
+      'Firestore rules',
+      'Structured logs',
+      'Sentry',
+      'Vitest',
+    ],
+    slugs: ['webuyanyvehicle', 'dragon-tech', 'control-plane-lab'],
+  },
+  {
+    id: 'embedded-sensing',
+    title: 'Embedded & sensing',
+    summary:
+      'Local-first firmware and sensor pipelines built for constrained hardware.',
+    items: [
+      'C++ (Arduino)',
+      'ESP32',
+      'Sensor fusion',
+      'Serial telemetry',
+      'EMA filtering',
+      'Watchdog timers',
+    ],
+    slugs: ['geo-sense'],
   },
 ];

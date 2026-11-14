@@ -7,6 +7,7 @@ import { profile } from '@/content/profile';
 
 const NAV_LINKS = [
   { label: 'Work', href: '/#systems' },
+  { label: 'Experience', href: '/experience' },
   { label: 'Practice', href: '/#practice' },
   { label: 'Case studies', href: '/projects' },
   { label: 'Research', href: '/#research' },
@@ -56,7 +57,7 @@ export function SiteHeader() {
 
           <div className="flex items-center gap-2 md:gap-5">
             <nav
-              className="hidden items-center gap-6 md:flex"
+              className="hidden items-center gap-4 lg:gap-6 md:flex"
               aria-label="Primary navigation"
             >
               {NAV_LINKS.map((link) => (

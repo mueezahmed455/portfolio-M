@@ -47,6 +47,9 @@ export function SiteFooter() {
           >
             Email ↗
           </a>
+          <Link href="/experience" className="transition-colors hover:text-signal">
+            Experience
+          </Link>
           <Link href="/cv" className="transition-colors hover:text-signal">
             CV
           </Link>

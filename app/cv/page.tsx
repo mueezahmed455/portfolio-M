@@ -1,12 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { practiceAreas, profile } from '@/content/profile';
+import {
+  experience,
+  practiceAreas,
+  profile,
+  skillGroups,
+} from '@/content/profile';
 
 export const metadata: Metadata = {
   title: 'CV',
   description:
-    'Printable CV for Mueez Ahmed — AI systems, backend platforms, automation, product engineering and applied research.',
+    'Printable CV for Mueez Ahmed — experience, AI systems, backend platforms, automation, product engineering and applied research.',
   alternates: {
     canonical: '/cv',
   },
@@ -85,6 +90,32 @@ export default function CvPage() {
 
       <section className="mt-7">
         <h2 className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
+          Experience
+        </h2>
+        <div className="mt-2 space-y-3">
+          {experience.map((entry) => (
+            <article
+              key={entry.id}
+              className="break-inside-avoid border-b border-white/[0.07] pb-3 last:border-0"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="font-display text-sm font-medium text-zinc-100">
+                  {entry.role} — {entry.organization}
+                </h3>
+                <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-zinc-500">
+                  {entry.period}
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-300">
+                {entry.summary}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-7">
+        <h2 className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
           Selected engineering work
         </h2>
         <div className="mt-2 space-y-3">
@@ -150,13 +181,13 @@ export default function CvPage() {
 
       <section className="mt-7">
         <h2 className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
-          Technical stack
+          Technical range
         </h2>
         <div className="mt-2 space-y-1.5">
-          {profile.frameworks.map((group) => (
-            <p key={group.group} className="text-xs leading-relaxed">
+          {skillGroups.map((group) => (
+            <p key={group.id} className="text-xs leading-relaxed">
               <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-zinc-500">
-                {group.group}:{' '}
+                {group.title}:{' '}
               </span>
               <span className="text-zinc-300">{group.items.join(' · ')}</span>
             </p>

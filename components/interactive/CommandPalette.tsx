@@ -33,6 +33,12 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
         href: '/#systems',
       },
       {
+        id: 'experience',
+        label: 'Experience // Evidence dossier',
+        hint: '/experience',
+        href: '/experience',
+      },
+      {
         id: 'practice',
         label: 'Practice areas // Stack depth',
         hint: '/#practice',

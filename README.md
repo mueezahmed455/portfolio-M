@@ -12,6 +12,8 @@ Live: [portfolio-m-black.vercel.app](https://portfolio-m-black.vercel.app)
 - Ten case studies across seven tracks: AI infrastructure, backend
   engineering, automation & commerce, product engineering, security education,
   applied research and embedded systems.
+- A dedicated `/experience` dossier with four evidence-backed roles, an
+  education and recognition panel, and a contextual skills matrix.
 - A complete public-repository index covering every original GitHub project,
   including two explicitly labeled 2022 experiments.
 - A practice-area matrix that maps AI control planes, backend/data platforms,
@@ -23,7 +25,8 @@ Live: [portfolio-m-black.vercel.app](https://portfolio-m-black.vercel.app)
   OWASP-style payload analysis, and a limit-order/double-entry ledger sandbox.
 - A command palette (`⌘K` / `Ctrl+K`) for navigation, project jumps and copying
   the email address.
-- A single-source, print-optimised `/cv` route.
+- A single-source, print-optimised `/cv` route with the same experience and
+  technical-range data.
 - `/llms.txt`, `sitemap.xml`, `robots.txt`, generated Open Graph imagery and
   Person JSON-LD.
 
@@ -44,6 +47,14 @@ Live: [portfolio-m-black.vercel.app](https://portfolio-m-black.vercel.app)
 - **SPECTRA-GNN** — graph-neural-network research in progress.
 - **Control Plane Lab** — the tested policy, retrieval, security and ledger core
   behind the interactive workbench.
+
+## Experience and skills
+
+`/experience` documents four real entries: independent software practice since
+2022, Cognify OS, SPECTRA-GNN research and the Geo-Sense hackathon prototype.
+Each entry links to a case study. The skills matrix groups tools by where they
+are used instead of assigning invented proficiency percentages. There are no
+fabricated employers, internships, awards or usage metrics.
 
 ## Public repository index
 
@@ -93,13 +104,14 @@ build on `main`.
 ## Structure
 
 - `content/profile.ts` — the single typed source of truth for profile, links,
-  recognition, stack, case studies and practice areas.
+  recognition, experience, skills, stack, case studies and practice areas.
 - `lib/lab-engines.ts` — the deterministic workbench engines.
 - `components/three/` — client-only Three.js topology.
 - `components/interactive/` — workbench, command palette, contact channel and
   filterable index.
 - `components/site/PracticeAreas.tsx` — the cross-stack practice matrix.
 - `components/site/RepositoryArchive.tsx` — the complete public GitHub index.
+- `app/experience/page.tsx` — the evidence-backed experience and skills dossier.
 - `app/` — homepage, case studies, CV, generated metadata and machine-readable
   routes.
 - `tests/unit/` — Vitest coverage for the engines and content integrity.
@@ -109,5 +121,6 @@ build on `main`.
 Project stage, deployment status, source availability and research maturity are
 described separately. Performance figures are not published without a
 reproducible source, and the recognition strip flags award details that are
-still being verified. The contact channel is a direct email link — there is no
-form that simulates delivery.
+still being verified. Experience entries are derived from shipped work and
+team/research participation, not invented titles or employers. The contact
+channel is a direct email link — there is no form that simulates delivery.
