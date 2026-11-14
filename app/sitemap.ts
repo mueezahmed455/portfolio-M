@@ -1,0 +1,34 @@
+import type { MetadataRoute } from 'next';
+import { profile } from '@/content/profile';
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base = profile.siteUrl.replace(/\/$/, '');
+  const lastModified = new Date();
+
+  return [
+    {
+      url: base,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 1,
+    },
+    {
+      url: `${base}/projects`,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    {
+      url: `${base}/cv`,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    ...profile.projects.map((project) => ({
+      url: `${base}/projects/${project.slug}`,
+      lastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
+  ];
+}
