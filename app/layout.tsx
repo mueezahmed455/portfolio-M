@@ -28,26 +28,26 @@ const display = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
   title: {
-    default: `${profile.name} — AI systems, control surfaces and product engineering`,
+    default: `${profile.name} — AI systems, backend platforms and automation`,
     template: `%s · ${profile.name}`,
   },
   description:
-    'Mueez Ahmed builds AI governance runtimes and automation platforms. Selected systems, technical practice and applied research.',
+    'Mueez Ahmed builds AI governance runtimes, backend platforms and workflow automation. Selected systems across AI, backend, commerce, security, embedded engineering and applied research.',
   authors: [{ name: profile.name, url: profile.siteUrl }],
   creator: profile.name,
   openGraph: {
     type: 'website',
     siteName: profile.name,
-    title: `${profile.name} — Systems & research`,
+    title: `${profile.name} — AI systems, backend & automation`,
     description:
-      'AI governance runtimes, multi-tenant automation, security education and applied research.',
+      'AI governance runtimes, PostgreSQL-backed platforms, commerce automation, embedded systems and applied research.',
     url: profile.siteUrl,
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${profile.name} — Systems & research`,
+    title: `${profile.name} — AI systems, backend & automation`,
     description:
-      'AI governance runtimes, multi-tenant automation, security education and applied research.',
+      'AI governance runtimes, PostgreSQL-backed platforms, commerce automation, embedded systems and applied research.',
   },
   robots: {
     index: true,
@@ -72,7 +72,7 @@ export default function RootLayout({
     email: profile.email,
     jobTitle: 'Software engineer',
     description:
-      'Builds AI control systems and automation platforms. Computer science student at Keele University.',
+      'Builds AI control systems, backend platforms and workflow automation. Computer science student at Keele University.',
     sameAs: [profile.links.github, profile.links.linkedin],
     alumniOf: {
       '@type': 'CollegeOrUniversity',
@@ -82,6 +82,9 @@ export default function RootLayout({
       'AI systems',
       'Agent governance',
       'Model Context Protocol',
+      'Backend engineering',
+      'Workflow automation',
+      'PostgreSQL',
       'TypeScript',
       'Systems design',
       'Graph neural networks',

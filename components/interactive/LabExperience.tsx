@@ -5,11 +5,16 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { TopologyWrapper } from '@/components/three/TopologyWrapper';
 import { ResearchWorkbench } from '@/components/interactive/ResearchWorkbench';
-import { profile, type WorkbenchDomain } from '@/content/profile';
+import {
+  DISCIPLINES,
+  profile,
+  type WorkbenchDomain,
+} from '@/content/profile';
 
 export function LabExperience() {
   const [activeDomain, setActiveDomain] =
     useState<WorkbenchDomain>('governance');
+  const liveCount = profile.projects.filter((project) => project.live).length;
 
   return (
     <>
@@ -23,7 +28,7 @@ export function LabExperience() {
         />
 
         <div className="shell flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] py-3 font-mono text-[9px] uppercase tracking-[0.12em] text-zinc-600">
-          <span>Portfolio / systems &amp; research</span>
+          <span>Portfolio / AI · backend · automation</span>
           <span className="flex items-center gap-2 text-zinc-500">
             <span className="h-1.5 w-1.5 rounded-full bg-signal" />
             Open to engineering roles &amp; technical collaboration
@@ -77,7 +82,24 @@ export function LabExperience() {
               <span>{profile.currentFocus}</span>
             </div>
 
-            <div className="mt-9 grid gap-4 border-t border-white/[0.08] pt-5 sm:grid-cols-3">
+            <div className="mt-8 grid max-w-md grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08] py-4">
+              {[
+                { value: profile.projects.length, label: 'systems' },
+                { value: liveCount, label: 'live builds' },
+                { value: DISCIPLINES.length, label: 'tracks' },
+              ].map((stat) => (
+                <div key={stat.label} className="px-4 first:pl-0 last:pr-0">
+                  <div className="font-display text-2xl font-medium tracking-[-0.04em] text-zinc-100">
+                    {stat.value}
+                  </div>
+                  <div className="mt-1 font-mono text-[8px] uppercase tracking-[0.08em] text-zinc-600">
+                    {stat.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8 grid gap-4 border-t border-white/[0.08] pt-5 sm:grid-cols-3">
               {profile.recognition.map((item) => (
                 <div key={item.title}>
                   <div className="font-display text-sm font-medium tracking-[-0.02em] text-zinc-100">

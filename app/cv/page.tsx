@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { profile } from '@/content/profile';
+import { practiceAreas, profile } from '@/content/profile';
 
 export const metadata: Metadata = {
   title: 'CV',
   description:
-    'Printable CV for Mueez Ahmed — AI systems, product engineering, security education and applied research.',
+    'Printable CV for Mueez Ahmed — AI systems, backend platforms, automation, product engineering and applied research.',
   alternates: {
     canonical: '/cv',
   },
@@ -78,6 +78,9 @@ export default function CvPage() {
         <p className="mt-2 text-sm leading-relaxed text-zinc-300">
           {profile.thesis} {profile.intro}
         </p>
+        <p className="mt-3 font-mono text-[9px] uppercase leading-relaxed tracking-[0.06em] text-zinc-500">
+          {practiceAreas.map((area) => area.title).join(' · ')}
+        </p>
       </section>
 
       <section className="mt-7">
@@ -98,6 +101,9 @@ export default function CvPage() {
                   {project.status}
                 </span>
               </div>
+              <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-zinc-500">
+                {project.code} / {project.discipline}
+              </p>
               <p className="mt-1 text-xs leading-relaxed text-zinc-300">
                 {project.tagline}
               </p>

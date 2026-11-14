@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { LabExperience } from '@/components/interactive/LabExperience';
 import { SystemsIndex } from '@/components/interactive/SystemsIndex';
+import { PracticeAreas } from '@/components/site/PracticeAreas';
 import { ContactPanel } from '@/components/interactive/ContactPanel';
 import { profile } from '@/content/profile';
 
@@ -125,6 +126,7 @@ export default function HomePage() {
     <main id="main-content">
       <LabExperience />
       <SystemsIndex />
+      <PracticeAreas />
 
       <section
         id="approach"
@@ -142,7 +144,8 @@ export default function HomePage() {
             </h2>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
               The same three constraints show up whether I&apos;m building an
-              agent runtime, an automation platform or a browser prototype.
+              agent runtime, a backend platform, a commerce workflow or a
+              browser prototype.
             </p>
           </div>
 

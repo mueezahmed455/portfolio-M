@@ -1,11 +1,13 @@
 import { ImageResponse } from 'next/og';
+import { profile } from '@/content/profile';
 
-export const alt =
-  'Mueez Ahmed — the control layer between agents and action';
+export const alt = `${profile.name} — AI systems, backend platforms and automation`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 export default function OpenGraphImage() {
+  const site = profile.siteUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
   return new ImageResponse(
     (
       <div
@@ -61,7 +63,7 @@ export default function OpenGraphImage() {
               letterSpacing: '-2.5px',
             }}
           >
-            The control layer
+            I build the systems
           </div>
           <div
             style={{
@@ -73,7 +75,7 @@ export default function OpenGraphImage() {
               color: '#d8ef79',
             }}
           >
-            between agents and action.
+            between intent and action.
           </div>
           <div
             style={{
@@ -83,8 +85,7 @@ export default function OpenGraphImage() {
               color: '#8b909a',
             }}
           >
-            AI governance · automation platforms · security education · applied
-            research
+            AI systems · backend platforms · automation · embedded engineering
           </div>
         </div>
 
@@ -98,7 +99,7 @@ export default function OpenGraphImage() {
             color: '#8b909a',
           }}
         >
-          <span>portfolio-m.vercel.app</span>
+          <span>{site}</span>
           <span>INTEL ISEF · TEKNOFEST · HACK KEELE</span>
         </div>
       </div>

@@ -25,12 +25,18 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
 
   const actions = useMemo<PaletteAction[]>(
     () => [
-      { id: 'home', label: 'Home // Research lab', hint: '/', href: '/' },
+      { id: 'home', label: 'Home // Systems lab', hint: '/', href: '/' },
       {
         id: 'work',
         label: 'Selected systems',
         hint: '/#systems',
         href: '/#systems',
+      },
+      {
+        id: 'practice',
+        label: 'Practice areas // Stack depth',
+        hint: '/#practice',
+        href: '/#practice',
       },
       {
         id: 'case-studies',

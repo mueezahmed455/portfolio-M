@@ -169,31 +169,35 @@ export default async function ProjectPage({
 
         <aside className="lg:col-span-4">
           <div className="space-y-4 lg:sticky lg:top-24">
-            {project.facts.map((group) => (
-              <div
-                key={group.label}
-                className="rounded-xl border border-white/[0.08] bg-surface/60 p-4"
-              >
-                <h2 className="font-mono text-[9px] uppercase tracking-[0.12em] text-zinc-500">
-                  {group.label}
-                </h2>
-                {group.items && (
-                  <ul className="mt-3 space-y-1.5 text-[11px] leading-relaxed text-zinc-300">
-                    {group.items.map((item) => (
-                      <li key={item} className="flex gap-2">
-                        <span className="text-zinc-600">—</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {group.text && (
-                  <p className="mt-3 text-[11px] leading-relaxed text-zinc-400">
-                    {group.text}
-                  </p>
-                )}
-              </div>
-            ))}
+            {project.facts.map((group) => {
+              const text = 'text' in group ? group.text : undefined;
+
+              return (
+                <div
+                  key={group.label}
+                  className="rounded-xl border border-white/[0.08] bg-surface/60 p-4"
+                >
+                  <h2 className="font-mono text-[9px] uppercase tracking-[0.12em] text-zinc-500">
+                    {group.label}
+                  </h2>
+                  {group.items && (
+                    <ul className="mt-3 space-y-1.5 text-[11px] leading-relaxed text-zinc-300">
+                      {group.items.map((item) => (
+                        <li key={item} className="flex gap-2">
+                          <span className="text-zinc-600">—</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {text && (
+                    <p className="mt-3 text-[11px] leading-relaxed text-zinc-400">
+                      {text}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
 
             <div className="rounded-xl border border-white/[0.08] bg-surface/60 p-4">
               <h2 className="font-mono text-[9px] uppercase tracking-[0.12em] text-zinc-500">

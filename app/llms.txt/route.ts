@@ -1,4 +1,4 @@
-import { profile } from '@/content/profile';
+import { practiceAreas, profile } from '@/content/profile';
 
 export const dynamic = 'force-static';
 
@@ -6,7 +6,7 @@ export function GET() {
   const base = profile.siteUrl.replace(/\/$/, '');
 
   const lines = [
-    `# ${profile.name} — AI systems, control surfaces, product engineering`,
+    `# ${profile.name} — AI systems, backend platforms, automation`,
     '',
     `> ${profile.thesis} ${profile.intro}`,
     '',
@@ -21,6 +21,12 @@ export function GET() {
       `- ${project.name} [${project.discipline}; ${project.status}] — ${project.tagline}`,
       `  ${base}/projects/${project.slug}`,
       ...project.links.map((link) => `  ${link.label}: ${link.href}`),
+    ]),
+    '',
+    '## Practice areas',
+    ...practiceAreas.flatMap((area) => [
+      `- ${area.title} — ${area.summary}`,
+      ...area.slugs.map((slug) => `  ${base}/projects/${slug}`),
     ]),
     '',
     '## Research',

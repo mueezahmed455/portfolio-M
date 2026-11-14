@@ -2,17 +2,15 @@
 
 import { useState } from 'react';
 import { ProjectCard } from '@/components/site/ProjectCard';
-import { profile, type ProjectDiscipline } from '@/content/profile';
+import {
+  DISCIPLINES,
+  profile,
+  type ProjectDiscipline,
+} from '@/content/profile';
 
 type Filter = 'All' | ProjectDiscipline;
 
-const FILTERS: Filter[] = [
-  'All',
-  'AI infrastructure',
-  'Product engineering',
-  'Security education',
-  'Applied research',
-];
+const FILTERS: Filter[] = ['All', ...DISCIPLINES];
 
 export function SystemsIndex() {
   const [filter, setFilter] = useState<Filter>('All');
@@ -21,6 +19,7 @@ export function SystemsIndex() {
     filter === 'All'
       ? profile.projects
       : profile.projects.filter((project) => project.discipline === filter);
+  const liveCount = profile.projects.filter((project) => project.live).length;
 
   return (
     <section
@@ -31,17 +30,20 @@ export function SystemsIndex() {
       <div className="shell">
         <div className="flex flex-col gap-6 border-b border-white/[0.08] pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="mono-label">Selected systems / 2026</p>
+            <p className="mono-label">
+              Selected systems / {profile.projects.length} entries
+            </p>
             <h2
               id="systems-title"
               className="mt-3 font-display text-3xl font-medium tracking-[-0.05em] text-zinc-100 md:text-4xl"
             >
-              Selected systems and products.
+              Selected systems, by discipline.
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
-              A small selection of systems I&apos;ve been building. Each case
-              study is described at the level of its actual scope — including
-              what is still in progress.
+              {profile.projects.length} documented systems across{' '}
+              {DISCIPLINES.length} tracks, with {liveCount} live builds. Each
+              case study is described at the level of its actual scope —
+              including what is still in progress.
             </p>
           </div>
 

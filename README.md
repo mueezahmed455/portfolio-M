@@ -1,22 +1,45 @@
 # Mueez Ahmed — Engineering portfolio
 
 A dark research-lab portfolio built with Next.js 16, React 19, TypeScript and
-Tailwind CSS 4. It presents a small set of systems with explicit scope,
-architecture, trade-offs and evidence links.
+Tailwind CSS 4. It presents a working archive of AI systems, backend platforms,
+automation and product engineering with explicit scope, architecture,
+trade-offs and evidence links.
+
+Live: [portfolio-m-black.vercel.app](https://portfolio-m-black.vercel.app)
 
 ## What is here
 
+- Nine case studies across seven tracks: AI infrastructure, backend
+  engineering, automation & commerce, product engineering, security education,
+  applied research and embedded systems.
+- A practice-area matrix that maps AI control planes, backend/data platforms,
+  workflow automation, product surfaces and research/embedded work to specific
+  systems.
 - A homepage thesis, recognition strip and a live Three.js containment topology.
 - A four-domain interactive workbench backed by pure, unit-tested TypeScript
   engines: MCP policy evaluation, cosine retrieval with an evaluation gate,
   OWASP-style payload analysis, and a limit-order/double-entry ledger sandbox.
-- Five case studies written as engineering memos: problem, architecture,
-  hardest trade-off, ADR, scope and links.
 - A command palette (`⌘K` / `Ctrl+K`) for navigation, project jumps and copying
   the email address.
 - A single-source, print-optimised `/cv` route.
 - `/llms.txt`, `sitemap.xml`, `robots.txt`, generated Open Graph imagery and
   Person JSON-LD.
+
+## The archive
+
+- **Cognify OS** — policy, scoped identity, approvals and evidence at the MCP
+  tool-call boundary.
+- **WeBuyAnyVehicle** — Flask/PostgreSQL serverless platform with JWT admin
+  sessions, QStash email, Redis rate limits and production security controls.
+- **The Kebab Lab** — Next.js/Supabase commerce system with server-side
+  re-pricing, signed Stripe webhooks, kitchen workflow and admin analytics.
+- **X.Group** — multi-tenant automation infrastructure and product surface.
+- **AUZBIZ** — live travel-services application with customer and admin flows.
+- **PhishSwipe** — dependency-free security education prototype.
+- **Geo-Sense Africa** — ESP32 + Arduino multi-hazard early-warning prototype.
+- **SPECTRA-GNN** — graph-neural-network research in progress.
+- **Control Plane Lab** — the tested policy, retrieval, security and ledger core
+  behind the interactive workbench.
 
 ## Local development
 
@@ -37,36 +60,38 @@ npm run build
 ```
 
 Unit tests cover the policy, security, retrieval and ledger engines in
-`lib/lab-engines.ts`.
+`lib/lab-engines.ts`, plus content-integrity checks for the project archive and
+practice-area links.
 
 ## Deployment
 
-The project is configured for Vercel. Import the repository, let Vercel detect
-Next.js, and deploy. After the first deployment, set:
+The project is deployed on Vercel at
+`https://portfolio-m-black.vercel.app`. The production environment variable is:
 
 ```bash
-NEXT_PUBLIC_SITE_URL=https://your-domain.example
+NEXT_PUBLIC_SITE_URL=https://portfolio-m-black.vercel.app
 ```
 
-in Vercel Project Settings → Environment Variables so canonical URLs,
-`sitemap.xml`, `robots.txt` and `llms.txt` point at the live domain. The
-fallback is `https://portfolio-m.vercel.app`.
+Set it in Vercel Project Settings → Environment Variables so canonical URLs,
+`sitemap.xml`, `robots.txt` and `llms.txt` point at the live domain. For local
+builds, the fallback is `https://portfolio-m.vercel.app`.
 
 Because this repository was previously published with GitHub Pages, set
-**Settings → Pages → Source** to **None** (or replace it with an explicit
-GitHub Actions workflow) so GitHub stops attempting a Jekyll build on `main`.
+**Settings → Pages → Source** to **None** so GitHub stops attempting a Jekyll
+build on `main`.
 
 ## Structure
 
 - `content/profile.ts` — the single typed source of truth for profile, links,
-  recognition, stack and case studies.
+  recognition, stack, case studies and practice areas.
 - `lib/lab-engines.ts` — the deterministic workbench engines.
 - `components/three/` — client-only Three.js topology.
 - `components/interactive/` — workbench, command palette, contact channel and
   filterable index.
+- `components/site/PracticeAreas.tsx` — the cross-stack practice matrix.
 - `app/` — homepage, case studies, CV, generated metadata and machine-readable
   routes.
-- `tests/unit/` — Vitest coverage for the engines.
+- `tests/unit/` — Vitest coverage for the engines and content integrity.
 
 ## Content policy
 

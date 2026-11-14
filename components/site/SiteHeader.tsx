@@ -7,6 +7,7 @@ import { profile } from '@/content/profile';
 
 const NAV_LINKS = [
   { label: 'Work', href: '/#systems' },
+  { label: 'Practice', href: '/#practice' },
   { label: 'Case studies', href: '/projects' },
   { label: 'Research', href: '/#research' },
   { label: 'CV', href: '/cv' },
@@ -48,7 +49,7 @@ export function SiteHeader() {
                 {profile.name}
               </span>
               <span className="mt-0.5 font-mono text-[8px] uppercase tracking-[0.12em] text-zinc-500">
-                Software / systems / research
+                AI / backend / automation
               </span>
             </span>
           </Link>

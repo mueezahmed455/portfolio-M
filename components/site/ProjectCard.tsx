@@ -4,9 +4,12 @@ import type { Project, ProjectDiscipline } from '@/content/profile';
 
 const DISCIPLINE_TONE: Record<ProjectDiscipline, string> = {
   'AI infrastructure': 'border-signal/30 bg-signal/[0.06] text-signal',
+  'Backend engineering': 'border-sky-400/25 bg-sky-400/[0.06] text-sky-300',
+  'Automation & commerce': 'border-violet-400/25 bg-violet-400/[0.06] text-violet-300',
   'Product engineering': 'border-white/[0.12] bg-white/[0.04] text-zinc-300',
   'Security education': 'border-rose-400/25 bg-rose-400/[0.06] text-rose-300',
   'Applied research': 'border-amber-300/25 bg-amber-300/[0.06] text-amber-200',
+  'Embedded systems': 'border-emerald-400/25 bg-emerald-400/[0.06] text-emerald-300',
 };
 
 export function ProjectCard({ project }: { project: Project }) {
@@ -25,7 +28,15 @@ export function ProjectCard({ project }: { project: Project }) {
               {project.discipline}
             </span>
           </span>
-          <span>{project.status}</span>
+          <span className="flex items-center gap-1.5">
+            {project.live && (
+              <span
+                className="h-1 w-1 rounded-full bg-emerald-400"
+                aria-hidden="true"
+              />
+            )}
+            {project.status}
+          </span>
         </div>
 
         <div className="mt-5 flex items-start justify-between gap-4">
