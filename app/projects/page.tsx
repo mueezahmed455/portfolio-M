@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { ProjectCard } from '@/components/site/ProjectCard';
+import { RepositoryArchive } from '@/components/site/RepositoryArchive';
 import { DISCIPLINES, profile } from '@/content/profile';
 
 export const metadata: Metadata = {
@@ -67,6 +68,8 @@ export default function ProjectsPage() {
           not presented as proof of a production deployment.
         </p>
       </div>
+
+      <RepositoryArchive />
     </main>
   );
 }

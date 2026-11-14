@@ -56,6 +56,17 @@ export interface PracticeArea {
   slugs: string[];
 }
 
+export interface RepositoryEntry {
+  name: string;
+  year: string;
+  kind: 'Featured system' | 'Early experiment';
+  summary: string;
+  stack: string;
+  href: string;
+  live?: string;
+  caseStudy?: string;
+}
+
 export const DOMAIN_META: Record<
   WorkbenchDomain,
   { label: string; short: string; accentHex: string; description: string }
@@ -137,11 +148,27 @@ export const profile = {
     },
     {
       group: 'Product engineering',
-      items: ['Next.js', 'React', 'Tailwind CSS', 'Three.js', 'GSAP'],
+      items: [
+        'Next.js',
+        'React',
+        'Tailwind CSS',
+        'Three.js',
+        'GSAP',
+        'Service workers',
+        'i18n',
+      ],
     },
     {
       group: 'Backend & data',
-      items: ['PostgreSQL', 'Supabase', 'Drizzle ORM', 'Flask', 'REST APIs', 'pgvector'],
+      items: [
+        'PostgreSQL',
+        'Supabase',
+        'Drizzle ORM',
+        'Flask',
+        'REST APIs',
+        'pgvector',
+        'Firebase',
+      ],
     },
     {
       group: 'Automation & messaging',
@@ -158,7 +185,15 @@ export const profile = {
     },
     {
       group: 'Security & operations',
-      items: ['JWT', 'CSP / HSTS', 'Rate limiting', 'Sentry', 'Docker', 'Vitest / Jest'],
+      items: [
+        'JWT',
+        'CSP / HSTS',
+        'Rate limiting',
+        'Firestore rules',
+        'Sentry',
+        'Docker',
+        'Vitest / Jest',
+      ],
     },
     {
       group: 'Embedded',
@@ -268,12 +303,17 @@ export const profile = {
       code: 'SEC-01',
       name: 'PhishSwipe',
       discipline: 'Security education',
-      status: 'Browser prototype',
+      status: 'Live browser prototype',
+      live: true,
       role: 'Creator',
       tagline:
         'A swipe-based phishing-awareness game that turns fictional email and SMS scenarios into short, explainable learning rounds.',
       stack: ['HTML', 'CSS', 'Vanilla JavaScript', 'Local storage', 'GitHub Pages workflow'],
       links: [
+        {
+          label: 'Play the live prototype',
+          href: 'https://mueezahmed455.github.io/phishswipe.github.io/',
+        },
         {
           label: 'View source',
           href: 'https://github.com/mueezahmed455/phishswipe.github.io',
@@ -311,7 +351,7 @@ export const profile = {
         },
       ],
       scopeNote:
-        'Source and product documentation are public. A production deployment is not claimed here. The application is an educational prototype with fictional scenarios.',
+        'Live on GitHub Pages and public on GitHub. The application is an educational prototype with fictional scenarios; no organisational reporting, analytics or production security claim is made.',
     },
     {
       slug: 'auzbiz',
@@ -640,6 +680,75 @@ export const profile = {
       scopeNote:
         'A reference implementation embedded in this portfolio, not a production governance product. Vectors and payloads are illustrative; no accuracy, latency or benchmark claim is made.',
     },
+    {
+      slug: 'dragon-tech',
+      code: 'COM-01',
+      name: 'Dragon-Tech',
+      discipline: 'Automation & commerce',
+      status: 'Live storefront prototype',
+      live: true,
+      role: 'Storefront & frontend engineer',
+      tagline:
+        'A live 17-entry technology storefront with Firebase auth, synced carts, admin operations and a test-mode Stripe surface, built without a frontend framework.',
+      stack: [
+        'HTML',
+        'CSS',
+        'Vanilla JavaScript',
+        'Firebase Auth',
+        'Firestore',
+        'Stripe.js',
+        'Service Worker',
+        'GitHub Pages',
+      ],
+      links: [
+        {
+          label: 'Visit the live storefront',
+          href: 'https://mueezahmed455.github.io/ecommercestore.github.io/',
+        },
+        {
+          label: 'View source',
+          href: 'https://github.com/mueezahmed455/ecommercestore.github.io',
+        },
+      ],
+      problem:
+        'A storefront has to keep catalogue, cart, account and order state coherent across reloads and devices. With static hosting and no framework, the browser is not just a view: it owns interaction state, synchronises with Firestore and has to fail safely when auth, network or payment steps do not complete.',
+      architecture:
+        'A multi-page static application with a 17-entry catalogue, a local cart and a Firestore-backed cart for signed-in users. Firebase Auth handles email/password sessions; Firestore rules scope users, carts, orders, reviews and coupons, with admin access gated by a custom claim. The interface includes product search and category filters, wishlist, product modal, reviews, referrals, notifications, i18n, an admin dashboard over users, orders and coupons, and a service worker with cache strategies. Checkout uses Stripe Elements in test mode to create a payment method and writes an order record; it does not capture a charge.',
+      tradeoff:
+        'Static hosting and vanilla JavaScript keep the deployment portable, but the result is a large DOM-coupled surface: 21 JavaScript modules and roughly 6,000 lines, with cart state duplicated between local storage and Firestore. Firestore rules can protect documents; they cannot make a client-side payment authoritative. A production checkout needs a server-created PaymentIntent and a verified webhook, neither of which is part of this build.',
+      adr: {
+        code: 'ADR-009',
+        title: 'Static storefront, Firebase-owned mutable state',
+        decision:
+          'Serve the catalogue and interface from static hosting, and use Firebase Auth and Firestore for accounts, carts, orders and admin data instead of operating a custom application server.',
+        consequence:
+          'Deployment stays simple and cheap, but trust depends on client code plus security rules. Payment settlement and other privileged operations remain outside the current architecture.',
+      },
+      facts: [
+        {
+          label: 'Commerce surfaces',
+          items: [
+            '17-entry product catalogue with search and category filters',
+            'Local cart plus Firestore cart sync for signed-in users',
+            'Wishlist, product detail modal and reviews',
+            'Referrals, notifications and i18n',
+            'Admin views over users, orders and coupons',
+          ],
+        },
+        {
+          label: 'Runtime & boundary',
+          items: [
+            'Firebase Auth email/password sessions',
+            'Firestore security rules and admin custom claim',
+            'Stripe Elements test-mode payment method',
+            'Service-worker cache strategies',
+            'No charge capture, PaymentIntent or webhook settlement',
+          ],
+        },
+      ],
+      scopeNote:
+        'Live at mueezahmed455.github.io/ecommercestore.github.io and public on GitHub. The payment flow stops at test-mode payment-method creation; no charge, server-side settlement or production payment claim is made. The Dragon-AI assistant is deterministic keyword matching over the local catalogue, not a model-backed agent.',
+    },
   ] satisfies Project[],
 };
 
@@ -669,7 +778,7 @@ export const practiceAreas: PracticeArea[] = [
     summary:
       'Order state machines, kitchen queues, asynchronous email, payment events, delivery rules and operational dashboards. Automation treated as state, not a chain of cron jobs.',
     proof: 'State machines · events · ops',
-    slugs: ['kebab-lab', 'webuyanyvehicle', 'x-group'],
+    slugs: ['kebab-lab', 'dragon-tech', 'webuyanyvehicle', 'x-group'],
   },
   {
     id: 'product',
@@ -678,7 +787,7 @@ export const practiceAreas: PracticeArea[] = [
     summary:
       'Next.js and React surfaces with a real design system, accessible interactions, Three.js scenes and print-ready output. Interfaces built around the system’s actual states.',
     proof: 'Next.js · design systems · interaction',
-    slugs: ['x-group', 'auzbiz', 'phishswipe'],
+    slugs: ['x-group', 'auzbiz', 'phishswipe', 'dragon-tech'],
   },
   {
     id: 'research-edge',
@@ -688,5 +797,102 @@ export const practiceAreas: PracticeArea[] = [
       'Graph learning, sensor fusion and local-first alerting. Experiments and hardware documented at their actual maturity, with the caveats attached.',
     proof: 'GNN · ESP32 · sensor fusion',
     slugs: ['spectra-gnn', 'geo-sense'],
+  },
+];
+
+export const publicRepositories: RepositoryEntry[] = [
+  {
+    name: 'Dragon-Tech',
+    year: '2026',
+    kind: 'Featured system',
+    summary:
+      'A live 17-entry technology storefront with Firebase auth, local and cloud cart sync, reviews, referrals and an admin dashboard. Checkout is a test-mode Stripe Elements flow; the build does not include charge capture or server-side settlement.',
+    stack: 'HTML · CSS · Vanilla JavaScript · Firebase · Stripe.js',
+    href: 'https://github.com/mueezahmed455/ecommercestore.github.io',
+    live: 'https://mueezahmed455.github.io/ecommercestore.github.io/',
+    caseStudy: 'dragon-tech',
+  },
+  {
+    name: 'WeBuyAnyVehicle',
+    year: '2026',
+    kind: 'Featured system',
+    summary:
+      'A Flask/PostgreSQL platform for vehicle quotes, admin review, image uploads, QStash email and Redis-backed rate limits, deployed as a single Vercel Python function. The live build and public source are available under a proprietary licence.',
+    stack: 'Python · Flask · PostgreSQL · Vercel · QStash',
+    href: 'https://github.com/mueezahmed455/webuyanycar',
+    live: 'https://webuyanyvehicle.vercel.app',
+    caseStudy: 'webuyanyvehicle',
+  },
+  {
+    name: 'The Kebab Lab',
+    year: '2026',
+    kind: 'Featured system',
+    summary:
+      'A Next.js/Supabase restaurant commerce system with server-side menu re-pricing, delivery and promo validation, signed Stripe webhooks, order status history, kitchen display and admin analytics. Live at kebab-lab.vercel.app.',
+    stack: 'Next.js · Supabase · PostgreSQL · Stripe · Resend',
+    href: 'https://github.com/mueezahmed455/kebab-labs-main',
+    live: 'https://kebab-lab.vercel.app',
+    caseStudy: 'kebab-lab',
+  },
+  {
+    name: 'AUZBIZ',
+    year: '2026',
+    kind: 'Featured system',
+    summary:
+      'A Next.js travel-services application covering enquiries, sample fares, tours, visa content and administrative workflows, with route handlers and NextAuth. Live at auzbizgroup.com.',
+    stack: 'Next.js · React · TypeScript · NextAuth',
+    href: 'https://github.com/mueezahmed455/AuzBiz-website',
+    live: 'https://www.auzbizgroup.com',
+    caseStudy: 'auzbiz',
+  },
+  {
+    name: 'X.Group',
+    year: '2026',
+    kind: 'Featured system',
+    summary:
+      'A Next.js product site for a multi-tenant automation operating layer, using React Three Fiber, GSAP and Lenis for the interactive surface. Live at xgroup-web.vercel.app.',
+    stack: 'Next.js · TypeScript · Three.js · GSAP',
+    href: 'https://github.com/mueezahmed455/xgroup',
+    live: 'https://xgroup-web.vercel.app',
+    caseStudy: 'x-group',
+  },
+  {
+    name: 'PhishSwipe',
+    year: '2026',
+    kind: 'Featured system',
+    summary:
+      'A static phishing-awareness game with 12 fictional email and SMS scenarios, swipe and keyboard controls, scoring, evidence-led feedback and browser-local history. Live on GitHub Pages with no server, account or analytics.',
+    stack: 'HTML · CSS · Vanilla JavaScript · Local storage',
+    href: 'https://github.com/mueezahmed455/phishswipe.github.io',
+    live: 'https://mueezahmed455.github.io/phishswipe.github.io/',
+    caseStudy: 'phishswipe',
+  },
+  {
+    name: 'Geo-Sense Africa',
+    year: '2026',
+    kind: 'Featured system',
+    summary:
+      'An ESP32 + Arduino multi-hazard prototype with flood, drought, tilt and motion inputs, EMA risk logic, a local WiFi dashboard and autonomous alarms. A Hack Keele 2026 team build; award attribution is still being verified.',
+    stack: 'ESP32 · Arduino · C++ · Sensor fusion',
+    href: 'https://github.com/mueezahmed455/hack-keele-hackathon',
+    caseStudy: 'geo-sense',
+  },
+  {
+    name: 'Space Invaders',
+    year: '2022',
+    kind: 'Early experiment',
+    summary:
+      'A 2022 Pygame learning build with six respawning enemies, keyboard movement, a single-bullet state machine, distance-based collision, score rendering and sound effects. It is an early exercise in game-loop and sprite-state management, not a finished game.',
+    stack: 'Python · Pygame',
+    href: 'https://github.com/mueezahmed455/space-invader-type-game-pygame',
+  },
+  {
+    name: '3D ASCII Donut',
+    year: '2022',
+    kind: 'Early experiment',
+    summary:
+      'A 2022 terminal graphics study: a dependency-free Python implementation of the classic rotating-torus projection, with nested sine/cosine sampling, a z-buffer and luminance-mapped ASCII shading. It is a study in projection math, not a reusable renderer.',
+    stack: 'Python · ASCII rendering',
+    href: 'https://github.com/mueezahmed455/3D-DONUT-PY',
   },
 ];

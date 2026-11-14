@@ -2,16 +2,18 @@
 
 A dark research-lab portfolio built with Next.js 16, React 19, TypeScript and
 Tailwind CSS 4. It presents a working archive of AI systems, backend platforms,
-automation and product engineering with explicit scope, architecture,
+commerce, automation and product engineering with explicit scope, architecture,
 trade-offs and evidence links.
 
 Live: [portfolio-m-black.vercel.app](https://portfolio-m-black.vercel.app)
 
 ## What is here
 
-- Nine case studies across seven tracks: AI infrastructure, backend
+- Ten case studies across seven tracks: AI infrastructure, backend
   engineering, automation & commerce, product engineering, security education,
   applied research and embedded systems.
+- A complete public-repository index covering every original GitHub project,
+  including two explicitly labeled 2022 experiments.
 - A practice-area matrix that maps AI control planes, backend/data platforms,
   workflow automation, product surfaces and research/embedded work to specific
   systems.
@@ -33,13 +35,21 @@ Live: [portfolio-m-black.vercel.app](https://portfolio-m-black.vercel.app)
   sessions, QStash email, Redis rate limits and production security controls.
 - **The Kebab Lab** — Next.js/Supabase commerce system with server-side
   re-pricing, signed Stripe webhooks, kitchen workflow and admin analytics.
+- **Dragon-Tech** — live 17-entry Firebase storefront with synced carts,
+  admin tooling, a test-mode Stripe surface and a static-hosting boundary.
 - **X.Group** — multi-tenant automation infrastructure and product surface.
 - **AUZBIZ** — live travel-services application with customer and admin flows.
-- **PhishSwipe** — dependency-free security education prototype.
+- **PhishSwipe** — live, dependency-free security education prototype.
 - **Geo-Sense Africa** — ESP32 + Arduino multi-hazard early-warning prototype.
 - **SPECTRA-GNN** — graph-neural-network research in progress.
 - **Control Plane Lab** — the tested policy, retrieval, security and ledger core
   behind the interactive workbench.
+
+## Public repository index
+
+The bottom of `/projects` indexes all nine original public repositories: seven
+featured systems and two early 2022 experiments (a Pygame shooter and an ASCII
+donut renderer). Forked tooling and this portfolio's own source are excluded.
 
 ## Local development
 
@@ -60,8 +70,8 @@ npm run build
 ```
 
 Unit tests cover the policy, security, retrieval and ledger engines in
-`lib/lab-engines.ts`, plus content-integrity checks for the project archive and
-practice-area links.
+`lib/lab-engines.ts`, plus content-integrity checks for the project archive,
+practice-area links and public-repository references.
 
 ## Deployment
 
@@ -89,6 +99,7 @@ build on `main`.
 - `components/interactive/` — workbench, command palette, contact channel and
   filterable index.
 - `components/site/PracticeAreas.tsx` — the cross-stack practice matrix.
+- `components/site/RepositoryArchive.tsx` — the complete public GitHub index.
 - `app/` — homepage, case studies, CV, generated metadata and machine-readable
   routes.
 - `tests/unit/` — Vitest coverage for the engines and content integrity.

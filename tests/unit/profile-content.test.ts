@@ -3,6 +3,7 @@ import {
   DISCIPLINES,
   practiceAreas,
   profile,
+  publicRepositories,
 } from '../../content/profile';
 
 describe('profile content integrity', () => {
@@ -58,6 +59,32 @@ describe('profile content integrity', () => {
       expect(project.links.some((link) => link.href.startsWith('https://'))).toBe(
         true
       );
+    }
+  });
+
+  it('indexes unique public repositories with complete descriptions', () => {
+    const hrefs = publicRepositories.map((repository) => repository.href);
+    const projectSlugs = new Set(
+      profile.projects.map((project) => project.slug)
+    );
+
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    expect(publicRepositories.length).toBeGreaterThan(0);
+
+    for (const repository of publicRepositories) {
+      expect(repository.summary.length).toBeGreaterThan(80);
+      expect(repository.stack.length).toBeGreaterThan(0);
+      expect(repository.href).toMatch(
+        /^https:\/\/github\.com\/mueezahmed455\//
+      );
+
+      if (repository.live) {
+        expect(repository.live).toMatch(/^https:\/\//);
+      }
+
+      if (repository.caseStudy) {
+        expect(projectSlugs.has(repository.caseStudy)).toBe(true);
+      }
     }
   });
 });
