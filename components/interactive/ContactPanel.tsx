@@ -30,6 +30,12 @@ export function ContactPanel() {
         >
           {profile.email}
         </a>
+        <a
+          href={`tel:${profile.phone.replace(/\s+/g, '')}`}
+          className="mt-1 block font-mono text-xs text-zinc-400 transition-colors hover:text-signal"
+        >
+          {profile.phone}
+        </a>
         <p className="mt-3 max-w-lg text-sm leading-relaxed text-zinc-400">
           No contact form that pretends to send. Copy the address or open it
           directly in your mail app — the message either reaches me or it does
@@ -39,7 +45,7 @@ export function ContactPanel() {
           <span aria-live="polite">
             {copied && 'EMAIL COPIED TO CLIPBOARD'}
             {copyFailed && 'CLIPBOARD UNAVAILABLE — USE THE MAIL LINK'}
-            {!copied && !copyFailed && `${profile.location} · email is the reliable channel`}
+            {!copied && !copyFailed && `${profile.location} · email or direct call`}
           </span>
         </p>
       </div>

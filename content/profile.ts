@@ -92,6 +92,48 @@ export interface SkillGroup {
   slugs: string[];
 }
 
+export interface ProfileEducation {
+  degree: string;
+  institution: string;
+  period: string;
+  coursework: string;
+}
+
+export interface ProfileRecognitionItem {
+  title: string;
+  context: string;
+}
+
+export interface ProfileFrameworkGroup {
+  group: string;
+  items: string[];
+}
+
+export interface Profile {
+  name: string;
+  alias: string;
+  siteUrl: string;
+  headline: string;
+  thesis: string;
+  heroLineOne: string;
+  heroLineTwo: string;
+  intro: string;
+  summary: string;
+  currentFocus: string;
+  location: string;
+  phone: string;
+  email: string;
+  links: {
+    github: string;
+    linkedin: string;
+  };
+  education: ProfileEducation;
+  recognition: ProfileRecognitionItem[];
+  recognitionNote: string;
+  frameworks: ProfileFrameworkGroup[];
+  projects: Project[];
+}
+
 export const DOMAIN_META: Record<
   WorkbenchDomain,
   { label: string; short: string; accentHex: string; description: string }
@@ -126,41 +168,47 @@ export const DOMAIN_META: Record<
   },
 };
 
-export const profile = {
+export const profile: Profile = {
   name: 'Mueez Ahmed',
   alias: 'Mo',
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://portfolio-m.vercel.app',
-  headline: 'AI systems · backend platforms · automation',
+  siteUrl:
+    process.env.NEXT_PUBLIC_SITE_URL ?? 'https://portfolio-m-black.vercel.app',
+  headline: 'AI Systems Engineer · Full-Stack Developer · Automation Architect',
   thesis:
-    'Computer science student at Keele. Independent builder of AI governance runtimes, backend platforms and workflow automation.',
+    'Computer science student and full-stack engineer building AI-governed systems, backend platforms and automation. Founder of X.Group International and independent engineer for B2B clients.',
   heroLineOne: 'I build the systems',
   heroLineTwo: 'between intent and action.',
   intro:
-    'I work across the stack: policy at the agent/tool boundary, PostgreSQL-backed APIs, payment and order workflows, and the interfaces that make those states legible. The common thread is systems that can explain what they did.',
+    'Focus areas: policy and control at the boundary between AI agents and the tools they call, PostgreSQL-backed APIs, payment and order workflows, and interfaces that make system state visible. Available for contract, freelance and junior engineering roles in Manchester and remote.',
+  summary:
+    'Computer science student and full-stack engineer building AI-governed systems, backend platforms and automation. Founder of X.Group International and independent engineer for B2B clients. Focus areas: policy and control at the boundary between AI agents and the tools they call, PostgreSQL-backed APIs, payment and order workflows, and interfaces that make system state visible. Available for contract, freelance and junior engineering roles in Manchester and remote.',
   currentFocus:
     'Current focus: Cognify OS, backend platforms and the automation layer around them.',
-  location: 'United Kingdom',
+  location: 'Manchester, UK',
+  phone: '+44 7438 753540',
   email: 'mueezahmad69@gmail.com',
   links: {
     github: 'https://github.com/mueezahmed455',
-    linkedin: 'https://www.linkedin.com/in/mueezahmed/',
+    linkedin: 'https://www.linkedin.com/in/mueezahmed',
   },
   education: {
     degree: 'BSc (Hons) Computer Science',
     institution: 'Keele University',
-    period: '2025–2029',
+    period: '2025–2028',
+    coursework:
+      'Databases (Oracle SQL, PHP); Agentic AI in Cybersecurity (CSC-20047), delivered as a poster and live demo',
   },
   recognition: [
     {
       title: 'Intel ISEF',
-      context: 'National Champion',
+      context: 'National Champion (Pakistan)',
     },
     {
       title: 'TEKNOFEST',
       context: 'Global Top-3',
     },
     {
-      title: 'Hack Keele',
+      title: 'Hack Keele 2026',
       context: 'Winning team',
     },
   ],
@@ -169,60 +217,101 @@ export const profile = {
   frameworks: [
     {
       group: 'Languages',
-      items: ['TypeScript', 'JavaScript', 'Python', 'SQL', 'C++ (Arduino)'],
+      items: ['TypeScript', 'JavaScript', 'Python', 'SQL', 'Rust', 'C++', 'PHP'],
     },
     {
-      group: 'Product engineering',
+      group: 'Frontend',
       items: [
-        'Next.js',
         'React',
+        'Next.js (App Router)',
         'Tailwind CSS',
-        'Three.js',
+        'Three.js / React Three Fiber',
         'GSAP',
-        'Service workers',
-        'i18n',
+        'Framer Motion',
       ],
     },
     {
-      group: 'Backend & data',
+      group: 'Backend',
       items: [
-        'PostgreSQL',
-        'Supabase',
-        'Drizzle ORM',
+        'Node.js',
+        'Fastify',
+        'Express',
         'Flask',
         'REST APIs',
+        'Server-side route handlers',
+      ],
+    },
+    {
+      group: 'Data',
+      items: [
+        'PostgreSQL',
+        'Drizzle ORM',
+        'Prisma',
+        'Supabase',
+        'Redis',
         'pgvector',
-        'Firebase',
+        'Firebase / Firestore',
+        'Oracle SQL',
       ],
     },
     {
-      group: 'Automation & messaging',
-      items: ['Stripe', 'QStash', 'Resend', 'BullMQ', 'Webhooks', 'Order state machines'],
-    },
-    {
-      group: 'AI & retrieval',
+      group: 'Payments & automation',
       items: [
-        'Model Context Protocol',
-        'Agent governance',
-        'Retrieval evaluation',
-        'Graph neural networks',
+        'Stripe (webhooks, signature verification, idempotent processing)',
+        'QStash',
+        'BullMQ',
+        'n8n',
+        'Order state machines',
       ],
     },
     {
-      group: 'Security & operations',
+      group: 'AI & governance',
       items: [
-        'JWT',
-        'CSP / HSTS',
+        'Model Context Protocol (MCP)',
+        'Anthropic API',
+        'OpenAI API',
+        'LangChain',
+        'Policy evaluation',
+        'Scoped agent identity',
+        'Approval routing',
+      ],
+    },
+    {
+      group: 'Security',
+      items: [
+        'JWT authentication',
+        'CSP and HSTS headers',
+        'CSRF protection',
         'Rate limiting',
-        'Firestore rules',
-        'Sentry',
-        'Docker',
-        'Vitest / Jest',
+        'Firestore security rules',
       ],
     },
     {
-      group: 'Embedded',
-      items: ['ESP32', 'Arduino', 'Sensor fusion', 'I2C / SPI', 'Watchdog timers'],
+      group: 'Testing & delivery',
+      items: ['Vitest', 'Jest', 'Docker', 'Vercel', 'GitHub Pages'],
+    },
+    {
+      group: 'Embedded & hardware',
+      items: [
+        'ESP32',
+        'Arduino',
+        'Raspberry Pi 5',
+        'Pixhawk',
+        'Hailo-8L NPU',
+        'Sensor fusion',
+        'Serial telemetry',
+        'Watchdog timers',
+      ],
+    },
+    {
+      group: 'Research',
+      items: [
+        'Graph neural networks',
+        'Temporal graph learning',
+        'Fairness metrics',
+        'Lyapunov stability',
+        'Spectral graph methods',
+      ],
     },
   ],
   projects: [
@@ -231,14 +320,26 @@ export const profile = {
       code: 'SYS-01',
       name: 'Cognify OS',
       discipline: 'AI infrastructure',
-      status: 'Active development',
+      status: 'In development',
       live: true,
       role: 'Founder & systems architect',
       tagline:
-        'A control point between AI agents and the tools they call. Policy decisions, scoped identity, human approval and an auditable record sit on the execution path.',
-      stack: ['TypeScript', 'Next.js', 'MCP', 'PostgreSQL', 'Drizzle', 'pgvector', 'Redis', 'Docker'],
+        'A control point between AI agents and the tools they call. Policy evaluation, scoped agent identity, human approval routing and an append-only evidence log sit on the tool-call path. Founder preparing a Y Combinator S2026 application.',
+      stack: [
+        'TypeScript',
+        'Next.js',
+        'MCP',
+        'PostgreSQL',
+        'Drizzle',
+        'pgvector',
+        'Redis',
+        'Docker',
+      ],
       links: [
-        { label: 'Open live web app', href: 'https://cognify-os-seven.vercel.app' },
+        {
+          label: 'Open live web app',
+          href: 'https://cognify-os-seven.vercel.app',
+        },
       ],
       problem:
         'Giving an agent a tool is also giving it a capability. Prompt instructions alone are not an adequate control boundary for actions that can read data, modify records or trigger external systems. Cognify makes identity, policy and human approval part of the execution path.',
@@ -277,106 +378,174 @@ export const profile = {
     {
       slug: 'x-group',
       code: 'SYS-02',
-      name: 'X.Group',
+      name: 'X.Group International',
       discipline: 'Product engineering',
       status: 'Live web presence',
       live: true,
-      role: 'Founder-led product',
+      role: 'Founder and Lead Engineer',
       tagline:
-        'An operating layer for growing firms: workflow automation, multi-tenant isolation and a real-time control plane.',
-      stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Three.js', 'React Three Fiber', 'GSAP'],
+        'A multi-tenant automation platform for growing firms: workflow automation, workspace isolation and a real-time control plane.',
+      stack: [
+        'Next.js',
+        'TypeScript',
+        'Tailwind CSS',
+        'Three.js',
+        'GSAP',
+        'PostgreSQL',
+        'n8n',
+        'OpenAI API',
+      ],
       links: [
-        { label: 'Visit the product site', href: 'https://xgroup-web.vercel.app' },
-        { label: 'View source', href: 'https://github.com/mueezahmed455/xgroup' },
+        {
+          label: 'Visit the product site',
+          href: 'https://xgroup-web.vercel.app',
+        },
+        {
+          label: 'View source',
+          href: 'https://github.com/mueezahmed455/xgroup',
+        },
       ],
       problem:
-        'Automation products tend to accumulate disconnected shortcuts. X.Group approaches automation as infrastructure: a coherent operating layer where workflow boundaries and customer isolation are explicit.',
+        'Growing firms struggle with fragmented automation, leaky tenant boundaries and opaque execution. X.Group approaches automation as infrastructure: a multi-tenant platform where workspace isolation, automated prospecting and follow-ups are governed from a real-time control plane.',
       architecture:
-        'The current web application is built with the Next.js App Router and TypeScript. The interface uses Tailwind CSS, with Three.js / React Three Fiber and motion tooling shaping the product’s visual experience.',
+        'The Next.js and TypeScript application uses Tailwind CSS, Three.js and GSAP for an interactive control plane backed by PostgreSQL. Workflows for automated prospecting and follow-ups are orchestrated via n8n and the OpenAI API, isolating customer state across tenant workspaces.',
       tradeoff:
-        'The product direction is broader than the current build. This case study judges the shipped web presence, not the roadmap, and individual capabilities should be read from what is exposed in the product today.',
+        'Focusing on multi-tenant isolation and interactive control-plane visibility required formalizing schema boundaries before expanding the automation connector catalog.',
       adr: {
         code: 'ADR-002',
-        title: 'Tenant boundaries before workflow breadth',
+        title: 'Tenant isolation and control plane before connector breadth',
         decision:
-          'Establish workspace isolation and a control-plane model before expanding the automation catalogue.',
+          'Establish strict workspace isolation and real-time operational visibility before scaling out third-party automation connectors.',
         consequence:
-          'The current build demonstrates the product’s direction and interaction quality; integration depth should not be inferred from the broader vision.',
+          'Ensures customer data remains isolated across automated workflows, at the cost of requiring explicit configuration for new integration paths.',
       },
       facts: [
         {
-          label: 'Stack',
+          label: 'Platform capabilities',
           items: [
-            'Next.js App Router',
-            'TypeScript',
-            'Tailwind CSS',
-            'Three.js + React Three Fiber',
-            'GSAP + Framer Motion',
-            'Lenis scroll interaction',
+            'Next.js App Router and TypeScript frontend',
+            'Three.js and GSAP interactive visualization',
+            'PostgreSQL database and workspace isolation',
+            'n8n and OpenAI API automated prospecting pipelines',
           ],
         },
         {
           label: 'Product themes',
-          text: 'Workflow orchestration · tenant isolation · operational visibility · automation infrastructure',
+          text: 'Multi-tenant isolation · workflow automation · real-time control plane · automated prospecting and follow-ups',
         },
       ],
       scopeNote:
-        'The site is live and the repository is public. Individual product capabilities should be judged by what is exposed in the current build, not inferred from the broader roadmap.',
+        'The web presence is live at xgroup-web.vercel.app and source is available on GitHub. Platform features reflect deployed capabilities and client automation architectures.',
     },
     {
-      slug: 'phishswipe',
-      code: 'SEC-01',
-      name: 'PhishSwipe',
-      discipline: 'Security education',
-      status: 'Live browser prototype',
+      slug: 'control-plane-lab',
+      code: 'LAB-01',
+      name: 'Control Plane Lab',
+      discipline: 'AI infrastructure',
+      status: 'Live reference implementation',
       live: true,
-      role: 'Creator',
+      role: 'Designer & engineer',
       tagline:
-        'A swipe-based phishing-awareness game that turns fictional email and SMS scenarios into short, explainable learning rounds.',
-      stack: ['HTML', 'CSS', 'Vanilla JavaScript', 'Local storage', 'GitHub Pages workflow'],
+        'Deterministic reference implementation of the policy, retrieval, security and ledger core behind the Cognify workbench, with unit tests.',
+      stack: [
+        'TypeScript',
+        'Vitest',
+        'Cosine similarity',
+        'Policy evaluation',
+        'Next.js',
+      ],
       links: [
         {
-          label: 'Play the live prototype',
-          href: 'https://mueezahmed455.github.io/phishswipe.github.io/',
-        },
-        {
-          label: 'View source',
-          href: 'https://github.com/mueezahmed455/phishswipe.github.io',
+          label: 'Open the live workbench',
+          href: 'https://portfolio-m-black.vercel.app/#lab',
         },
       ],
       problem:
-        'Security training is often passive. PhishSwipe makes the judgement active: inspect a message, decide whether it is safe, then learn which signals support the answer.',
+        'Agent and retrieval demos often hide the decision boundary inside prompts or framework code. This lab isolates the semantics: who is acting, which tool is called, whether policy allows it, which documents clear a similarity gate, and how a ledger remains balanced after a fill.',
       architecture:
-        'A dependency-free static application built with HTML, CSS and vanilla JavaScript. Scenario metadata lives in the repository; profile details and the local leaderboard stay in the current browser. There is no account, database or server-side score service in this version.',
+        'Pure TypeScript functions evaluate scoped agent policy, compute cosine similarity over illustrative vectors, apply an explicit threshold, scan payloads for OWASP-style injection and exfiltration signatures, and match limit orders against a resting book with double-entry journal entries. The React workbench is a thin client; Vitest covers allow, deny and approval decisions, threshold pruning, blocked payloads and the zero-sum invariant.',
       tradeoff:
-        'Zero external dependencies guarantee portability and offline resilience, at the cost of centralised enterprise telemetry. That trade is explicit rather than accidental.',
+        'The core is deliberately pure: no persistence, identity provider, model inference or network calls. It demonstrates decision semantics and testability, not throughput or production governance. A production deployment would need auth, policy storage, immutable audit persistence and provider adapters.',
       adr: {
-        code: 'ADR-003',
-        title: 'Zero-dependency client runtime',
+        code: 'ADR-008',
+        title: 'Pure functions before platform adapters',
         decision:
-          'Ship a static bundle with local scoring instead of adding a database or third-party auth layer.',
+          'Keep policy, retrieval and ledger semantics in dependency-free TypeScript, with the interface as a consumer rather than the source of truth.',
         consequence:
-          'Instant cold start and no server-side attack surface, but no cross-device history or organisational reporting.',
+          'The behaviour is deterministic and easy to test, but every production integration has to be added as an explicit adapter instead of arriving through a framework.',
       },
       facts: [
         {
-          label: 'Documented features',
+          label: 'Engines',
           items: [
-            '12 fictional email and SMS scenarios',
-            'Pointer and touch drag gestures',
-            'Keyboard and button controls',
-            'Evidence-led feedback',
-            '10-question rounds and score breakdown',
-            'Browser-local profile and history',
+            'Scoped agent policy decisions',
+            'Cosine retrieval with an explicit threshold',
+            'OWASP-style payload analysis',
+            'Price-time order matching and double-entry journal',
           ],
         },
         {
-          label: 'Safety boundary',
-          text: 'Scenario domains are reserved examples, displayed as inert text. The app is an educational prototype, not a phishing detection service or a substitute for organisational controls.',
+          label: 'Verification & boundary',
+          items: [
+            '10 Vitest cases over the engine',
+            'Deterministic illustrative inputs',
+            'No model calls or persistence',
+            'No production identity or audit store',
+          ],
         },
       ],
       scopeNote:
-        'Live on GitHub Pages and public on GitHub. The application is an educational prototype with fictional scenarios; no organisational reporting, analytics or production security claim is made.',
+        'A reference implementation embedded in this portfolio, not a production governance product. Vectors and payloads are illustrative; no accuracy, latency or benchmark claim is made.',
+    },
+    {
+      slug: 'vantry-pos',
+      code: 'POS-01',
+      name: 'Vantry POS',
+      discipline: 'Product engineering',
+      status: 'In development',
+      live: false,
+      role: 'Systems & desktop engineer',
+      tagline:
+        'Point-of-sale system for UK off-licence retail, built with Rust and Tauri 2 for reliable offline-first execution and local hardware interfacing.',
+      stack: [
+        'Rust',
+        'Tauri 2',
+        'TypeScript',
+        'SQLite',
+        'Local-first architecture',
+      ],
+      links: [],
+      problem:
+        'UK off-licence retail environments require ultra-low latency transaction processing, offline fault tolerance, age-verification compliance prompts, and tight integration with ESC/POS receipt printers and barcode scanners without depending on continuous cloud availability.',
+      architecture:
+        'Built with Tauri 2 and Rust, combining a lightweight web frontend with a memory-safe native backend. SQLite provides transactional local persistence with write-ahead logging, while native Rust threads manage serial hardware peripherals and cashier drawer kickouts.',
+      tradeoff:
+        'A native desktop application via Tauri 2 eliminates cloud round trips for transactions, but requires managing client-side binary distributions and localized database schema migrations.',
+      adr: {
+        code: 'ADR-010',
+        title: 'Native Rust desktop core with Tauri 2',
+        decision:
+          'Implement transaction validation, peripheral communications and offline storage directly in Rust rather than an Electron wrapper or browser-only runtime.',
+        consequence:
+          'Achieves minimal memory footprint, instant startup, and direct serial I/O access, with the requirement of platform-specific cross-compilation.',
+      },
+      facts: [
+        {
+          label: 'Retail operational capabilities',
+          items: [
+            'Rapid barcode scanning and item lookup',
+            'Automated Challenge 25 age-verification alerts',
+            'Split-tender and cash handling workflows',
+            'ESC/POS receipt printer serial/USB driver',
+          ],
+        },
+        {
+          label: 'Architecture & storage',
+          text: 'Tauri 2 · Rust native core · SQLite write-ahead logging · IPC command routing · zero-cloud checkout path',
+        },
+      ],
+      scopeNote:
+        'In active development for UK off-licence retail workflows. Hardware peripheral integrations and local SQLite storage are built for offline reliability; production multi-terminal syncing is planned for future iterations.',
     },
     {
       slug: 'auzbiz',
@@ -387,8 +556,14 @@ export const profile = {
       live: true,
       role: 'Full-stack engineer',
       tagline:
-        'A travel-services application spanning enquiries, sample fare analysis, tours, visa information and content managed through an administrative interface.',
-      stack: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS 4', 'NextAuth'],
+        'Travel-services web application covering enquiries, fare analysis, tours, visa information and an administrative content interface.',
+      stack: [
+        'Next.js 16',
+        'React 19',
+        'TypeScript',
+        'Tailwind CSS 4',
+        'NextAuth',
+      ],
       links: [
         {
           label: 'Visit the live platform',
@@ -434,52 +609,226 @@ export const profile = {
         'The application is live at auzbizgroup.com and the source is public. Production traffic, conversion and operational scale are not asserted by this portfolio.',
     },
     {
+      slug: 'phishswipe',
+      code: 'SEC-01',
+      name: 'PhishSwipe',
+      discipline: 'Security education',
+      status: 'Live browser prototype',
+      live: true,
+      role: 'Creator',
+      tagline:
+        'Swipe-based phishing-awareness game with 12 fictional scenarios, keyboard and touch controls, and browser-local profiles.',
+      stack: [
+        'HTML',
+        'CSS',
+        'Vanilla JavaScript',
+        'Local storage',
+        'GitHub Pages workflow',
+      ],
+      links: [
+        {
+          label: 'Play the live prototype',
+          href: 'https://mueezahmed455.github.io/phishswipe.github.io/',
+        },
+        {
+          label: 'View source',
+          href: 'https://github.com/mueezahmed455/phishswipe.github.io',
+        },
+      ],
+      problem:
+        'Security training is often passive. PhishSwipe makes the judgement active: inspect a message, decide whether it is safe, then learn which signals support the answer.',
+      architecture:
+        'A dependency-free static application built with HTML, CSS and vanilla JavaScript. Scenario metadata lives in the repository; profile details and the local leaderboard stay in the current browser. There is no account, database or server-side score service in this version.',
+      tradeoff:
+        'Zero external dependencies guarantee portability and offline resilience, at the cost of centralised enterprise telemetry. That trade is explicit rather than accidental.',
+      adr: {
+        code: 'ADR-003',
+        title: 'Zero-dependency client runtime',
+        decision:
+          'Ship a static bundle with local scoring instead of adding a database or third-party auth layer.',
+        consequence:
+          'Instant cold start and no server-side attack surface, but no cross-device history or organisational reporting.',
+      },
+      facts: [
+        {
+          label: 'Documented features',
+          items: [
+            '12 fictional email and SMS scenarios',
+            'Pointer and touch drag gestures',
+            'Keyboard and button controls',
+            'Evidence-led feedback',
+            '10-question rounds and score breakdown',
+            'Browser-local profile and history',
+          ],
+        },
+        {
+          label: 'Safety boundary',
+          text: 'Scenario domains are reserved examples, displayed as inert text. The app is an educational prototype, not a phishing detection service or a substitute for organisational controls.',
+        },
+      ],
+      scopeNote:
+        'Live on GitHub Pages and public on GitHub. The application is an educational prototype with fictional scenarios; no organisational reporting, analytics or production security claim is made.',
+    },
+    {
+      slug: 'geo-sense',
+      code: 'EDGE-01',
+      name: 'Geo-Sense Africa',
+      discipline: 'Embedded systems',
+      status: 'Hackathon prototype',
+      role: 'Hardware & firmware engineer (team)',
+      tagline:
+        'Dual-board multi-hazard sensing prototype with telemetry over serial, EMA-smoothed risk logic, a local WiFi dashboard and watchdog recovery.',
+      stack: [
+        'C++',
+        'Arduino',
+        'ESP32',
+        'Sensor fusion',
+        'WiFi',
+        'WebServer',
+        'Chart.js',
+      ],
+      links: [
+        {
+          label: 'View source & build notes',
+          href: 'https://github.com/mueezahmed455/hack-keele-hackathon',
+        },
+      ],
+      problem:
+        'Early warning in low-connectivity settings cannot depend on a cloud round trip. The prototype asks whether two inexpensive boards can sense flood, drought, landslide and motion precursors, present them locally and raise an alarm without a network.',
+      architecture:
+        'An Arduino Uno slave samples water level, thermistor temperature, tilt interrupts and a calibration potentiometer, then streams a compact serial packet to an ESP32 master. The ESP32 fuses those readings with DHT11, ultrasonic, soil and PIR inputs, applies EMA smoothing and risk thresholds, hosts a local WiFi access point and dashboard, and drives OLED/LCD displays plus servo, relay and buzzer alerts. Watchdog timers and fail-safe states keep both boards recoverable.',
+      tradeoff:
+        'Local-first design works without cloud connectivity but has no fleet management, remote history or certified calibration. The sensing is prototype-grade, and the alert logic is not a substitute for civil-protection infrastructure.',
+      adr: {
+        code: 'ADR-007',
+        title: 'Keep detection and alerting on-device',
+        decision:
+          'Run sensor fusion, risk thresholds and the alarm path locally instead of making the cloud a dependency for warning people.',
+        consequence:
+          'The system remains useful when connectivity fails, but updates, monitoring and multi-site coordination require another layer that the prototype does not include.',
+      },
+      facts: [
+        {
+          label: 'Hazard inputs',
+          items: [
+            'Flood: water level and ultrasonic distance',
+            'Drought: soil moisture, air temperature and thermistor',
+            'Landslide: hardware tilt interrupt',
+            'Motion: PIR intrusion signal',
+          ],
+        },
+        {
+          label: 'Firmware & interface',
+          items: [
+            'ESP32 master + Arduino Uno slave',
+            'Serial telemetry protocol',
+            'EMA filtering and watchdog recovery',
+            'Local WiFi dashboard with Chart.js',
+          ],
+        },
+      ],
+      scopeNote:
+        'Hack Keele 2026 winning team prototype. The repository includes firmware, a wiring guide and build photographs. This is an educational hardware prototype, not a certified, field-deployed safety system.',
+    },
+    {
+      slug: 'autonomous-quadcopter',
+      code: 'EDGE-02',
+      name: 'Autonomous Quadcopter',
+      discipline: 'Embedded systems',
+      status: 'In development',
+      live: false,
+      role: 'Hardware & autonomy engineer',
+      tagline:
+        'Autonomous aerial platform integrating Raspberry Pi 5, Pixhawk flight controller, Hailo-8L NPU and Python for edge perception and flight control.',
+      stack: [
+        'Raspberry Pi 5',
+        'Pixhawk',
+        'Hailo-8L NPU',
+        'Python',
+        'MAVLink',
+        'OpenCV',
+      ],
+      links: [],
+      problem:
+        'Autonomous aerial navigation in GPS-denied or low-bandwidth environments requires high-throughput neural inference for visual odometry and obstacle avoidance without the latency or unreliability of cloud offloading.',
+      architecture:
+        'A Pixhawk flight controller handles low-level sensor fusion, PID attitude control and motor actuation, interfacing over high-speed MAVLink telemetry with a Raspberry Pi 5 companion computer. A Hailo-8L M.2 NPU accelerates real-time object detection and spatial reasoning in Python.',
+      tradeoff:
+        'Onboard NPU acceleration enables low-latency perception at 26 TOPS, but requires careful thermal management, power distribution budgeting and rigorous payload balancing.',
+      adr: {
+        code: 'ADR-011',
+        title: 'Companion computer with dedicated edge NPU',
+        decision:
+          'Offload visual perception and autonomy algorithms from the flight controller to a Raspberry Pi 5 coupled with a Hailo-8L NPU.',
+        consequence:
+          'Protects critical flight stabilization loops on the Pixhawk from computational overload while enabling high-framerate neural inference at the edge.',
+      },
+      facts: [
+        {
+          label: 'Hardware stack',
+          items: [
+            'Pixhawk flight controller with ArduPilot/PX4',
+            'Raspberry Pi 5 companion SBC',
+            'Hailo-8L NPU (up to 26 TOPS)',
+            'High-speed UART/MAVLink telemetry interface',
+          ],
+        },
+        {
+          label: 'Autonomy & perception',
+          text: 'Real-time obstacle detection · visual depth estimation · companion telemetry loop · failsafe return-to-launch logic',
+        },
+      ],
+      scopeNote:
+        'In development as an autonomous aerial systems platform. Sensor integration, NPU pipelines and MAVLink telemetry loops are tested on ground testbenches before flight trials; no public flight logs are claimed.',
+    },
+    {
       slug: 'spectra-gnn',
       code: 'RES-01',
       name: 'SPECTRA-GNN',
       discipline: 'Applied research',
-      status: 'Manuscript in progress',
-      role: 'Research collaborator',
+      status: 'In revision',
+      role: 'Independent researcher',
       tagline:
-        'An academic research project exploring graph neural network methods, with a manuscript being developed through academic collaboration.',
+        'Independent research paper on fairness in temporal graph neural networks, using Lyapunov stability theory and spectral graph methods. Targeting IEEE TNNLS or FAccT. In revision following detailed lecturer feedback.',
       stack: [
         'Graph neural networks',
-        'Relational learning',
-        'Model evaluation',
-        'Academic collaboration',
+        'Temporal graph learning',
+        'Fairness metrics',
+        'Lyapunov stability',
+        'Spectral graph methods',
       ],
       links: [],
       problem:
-        'The project reflects an interest in learning from relational structure: how entities, links and neighbourhood context can be represented for machine-learning tasks.',
+        'The paper investigates algorithmic fairness in dynamic and temporal graph neural networks, where topology and node attributes evolve over time. Traditional static fairness constraints fail under continuous distribution shifts and evolving graph neighborhoods.',
       architecture:
-        'The current work is a draft. As it matures, the research record can document the precise question, dataset and benchmark design, model formulation, ablation strategy and reproducible results — taken from the manuscript and experiments rather than assumed.',
+        'Formulates temporal graph representations using spectral graph theory combined with Lyapunov stability criteria to establish verifiable bounds on disparate impact across continuous time steps without degrading link-prediction utility.',
       tradeoff:
-        'No results, benchmarks or publication claims appear here. The research is documented at the level of direction until the manuscript and experiments are ready to share.',
+        'Lyapunov fairness bounds constrain representation drift at the cost of requiring temporal graph snapshots and continuous spectral matrix updates.',
       adr: {
         code: 'NOTE-001',
-        title: 'Publish after validation',
+        title: 'Theoretical formulation and lecturer feedback revision',
         decision:
-          'Keep this entry at research-note scope until the manuscript and experimental results are complete.',
+          'Target IEEE TNNLS / FAccT and incorporate lecturer feedback on Lyapunov stability proofs before public dissemination.',
         consequence:
-          'The page documents direction and intent without presenting an unpublished draft as a peer-reviewed contribution.',
+          'The work is maintained as an active research manuscript under revision, avoiding premature publication claims before formal review.',
       },
       facts: [
         {
-          label: 'Status',
+          label: 'Status & targeting',
           items: [
-            'Manuscript in development',
-            'Academic collaboration',
-            'Not yet a peer-reviewed publication',
-            'Results and citations to be added after validation',
+            'Independent research paper',
+            'In revision following detailed lecturer feedback',
+            'Targeting IEEE TNNLS or FAccT',
+            'Fairness in temporal graph learning',
           ],
         },
         {
-          label: 'Research interest',
-          text: 'Graph neural networks · relational learning · model evaluation · reproducible experimentation',
+          label: 'Theoretical tools',
+          text: 'Lyapunov stability theory · spectral graph methods · temporal graph neural networks · disparate impact metrics',
         },
       ],
       scopeNote:
-        'This is research in progress, not a published paper or a peer-reviewed result. The entry will be expanded when the technical paper and validated experimental results are ready to share.',
+        'Independent research paper currently in revision following lecturer feedback. It is targeting IEEE TNNLS or FAccT; no claim of accepted or peer-reviewed publication is made prior to formal review.',
     },
     {
       slug: 'webuyanyvehicle',
@@ -490,8 +839,17 @@ export const profile = {
       live: true,
       role: 'Backend & full-stack engineer',
       tagline:
-        'A serverless vehicle-buying platform: PostgreSQL-backed valuations, JWT admin access, asynchronous email and production security controls.',
-      stack: ['Python', 'Flask', 'PostgreSQL', 'JWT', 'Vercel', 'QStash', 'Redis', 'Sentry'],
+        'A serverless vehicle-buying platform: PostgreSQL-backed valuations, JWT admin sessions, asynchronous email through QStash, Redis rate limiting and production security headers.',
+      stack: [
+        'Python',
+        'Flask',
+        'PostgreSQL',
+        'JWT',
+        'Vercel',
+        'QStash',
+        'Redis',
+        'Sentry',
+      ],
       links: [
         {
           label: 'Visit the live platform',
@@ -548,8 +906,17 @@ export const profile = {
       live: true,
       role: 'Full-stack engineer',
       tagline:
-        'A restaurant commerce system with server-verified pricing, Stripe webhook settlement, kitchen workflow and operational admin.',
-      stack: ['Next.js 16', 'React 19', 'TypeScript', 'Supabase', 'PostgreSQL', 'Stripe', 'Resend', 'Zod'],
+        'A restaurant commerce system with server-side price validation, signed Stripe webhooks and an order status history. Delivered as a commercial full-stack package.',
+      stack: [
+        'Next.js 16',
+        'React 19',
+        'TypeScript',
+        'Supabase',
+        'PostgreSQL',
+        'Stripe',
+        'Resend',
+        'Zod',
+      ],
       links: [
         {
           label: 'Visit the live product',
@@ -599,113 +966,6 @@ export const profile = {
         'Live at kebab-lab.vercel.app; source is public. Transaction flows require Supabase, Stripe and Resend environment keys. The menu and restaurant content are demo data; no revenue or order-volume claim is made.',
     },
     {
-      slug: 'geo-sense',
-      code: 'EDGE-01',
-      name: 'Geo-Sense Africa',
-      discipline: 'Embedded systems',
-      status: 'Hackathon prototype',
-      role: 'Hardware & firmware engineer (team)',
-      tagline:
-        'A dual-board multi-hazard early-warning system built on ESP32 and Arduino, with local WiFi telemetry and autonomous alerts.',
-      stack: ['C++', 'Arduino', 'ESP32', 'Sensor fusion', 'WiFi', 'WebServer', 'Chart.js'],
-      links: [
-        {
-          label: 'View source & build notes',
-          href: 'https://github.com/mueezahmed455/hack-keele-hackathon',
-        },
-      ],
-      problem:
-        'Early warning in low-connectivity settings cannot depend on a cloud round trip. The prototype asks whether two inexpensive boards can sense flood, drought, landslide and motion precursors, present them locally and raise an alarm without a network.',
-      architecture:
-        'An Arduino Uno slave samples water level, thermistor temperature, tilt interrupts and a calibration potentiometer, then streams a compact serial packet to an ESP32 master. The ESP32 fuses those readings with DHT11, ultrasonic, soil and PIR inputs, applies EMA smoothing and risk thresholds, hosts a local WiFi access point and dashboard, and drives OLED/LCD displays plus servo, relay and buzzer alerts. Watchdog timers and fail-safe states keep both boards recoverable.',
-      tradeoff:
-        'Local-first design works without cloud connectivity but has no fleet management, remote history or certified calibration. The sensing is prototype-grade, and the alert logic is not a substitute for civil-protection infrastructure.',
-      adr: {
-        code: 'ADR-007',
-        title: 'Keep detection and alerting on-device',
-        decision:
-          'Run sensor fusion, risk thresholds and the alarm path locally instead of making the cloud a dependency for warning people.',
-        consequence:
-          'The system remains useful when connectivity fails, but updates, monitoring and multi-site coordination require another layer that the prototype does not include.',
-      },
-      facts: [
-        {
-          label: 'Hazard inputs',
-          items: [
-            'Flood: water level and ultrasonic distance',
-            'Drought: soil moisture, air temperature and thermistor',
-            'Landslide: hardware tilt interrupt',
-            'Motion: PIR intrusion signal',
-          ],
-        },
-        {
-          label: 'Firmware & interface',
-          items: [
-            'ESP32 master + Arduino Uno slave',
-            'Serial telemetry protocol',
-            'EMA filtering and watchdog recovery',
-            'Local WiFi dashboard with Chart.js',
-          ],
-        },
-      ],
-      scopeNote:
-        'Hack Keele 2026 team prototype. The repository includes firmware, a wiring guide and build photographs. Award attribution is still being verified; this is not a certified, field-deployed safety system.',
-    },
-    {
-      slug: 'control-plane-lab',
-      code: 'LAB-01',
-      name: 'Control Plane Lab',
-      discipline: 'AI infrastructure',
-      status: 'Live reference implementation',
-      live: true,
-      role: 'Designer & engineer',
-      tagline:
-        'The deterministic policy, retrieval, security and ledger core behind this site’s workbench — small enough to inspect, tested enough to trust.',
-      stack: ['TypeScript', 'Vitest', 'Cosine similarity', 'Policy evaluation', 'Next.js'],
-      links: [
-        {
-          label: 'Open the live workbench',
-          href: 'https://portfolio-m-black.vercel.app/#lab',
-        },
-      ],
-      problem:
-        'Agent and retrieval demos often hide the decision boundary inside prompts or framework code. This lab isolates the semantics: who is acting, which tool is called, whether policy allows it, which documents clear a similarity gate, and how a ledger remains balanced after a fill.',
-      architecture:
-        'Pure TypeScript functions evaluate scoped agent policy, compute cosine similarity over illustrative vectors, apply an explicit threshold, scan payloads for OWASP-style injection and exfiltration signatures, and match limit orders against a resting book with double-entry journal entries. The React workbench is a thin client; Vitest covers allow, deny and approval decisions, threshold pruning, blocked payloads and the zero-sum invariant.',
-      tradeoff:
-        'The core is deliberately pure: no persistence, identity provider, model inference or network calls. It demonstrates decision semantics and testability, not throughput or production governance. A production deployment would need auth, policy storage, immutable audit persistence and provider adapters.',
-      adr: {
-        code: 'ADR-008',
-        title: 'Pure functions before platform adapters',
-        decision:
-          'Keep policy, retrieval and ledger semantics in dependency-free TypeScript, with the interface as a consumer rather than the source of truth.',
-        consequence:
-          'The behaviour is deterministic and easy to test, but every production integration has to be added as an explicit adapter instead of arriving through a framework.',
-      },
-      facts: [
-        {
-          label: 'Engines',
-          items: [
-            'Scoped agent policy decisions',
-            'Cosine retrieval with an explicit threshold',
-            'OWASP-style payload analysis',
-            'Price-time order matching and double-entry journal',
-          ],
-        },
-        {
-          label: 'Verification & boundary',
-          items: [
-            '10 Vitest cases over the engine',
-            'Deterministic illustrative inputs',
-            'No model calls or persistence',
-            'No production identity or audit store',
-          ],
-        },
-      ],
-      scopeNote:
-        'A reference implementation embedded in this portfolio, not a production governance product. Vectors and payloads are illustrative; no accuracy, latency or benchmark claim is made.',
-    },
-    {
       slug: 'dragon-tech',
       code: 'COM-01',
       name: 'Dragon-Tech',
@@ -714,7 +974,7 @@ export const profile = {
       live: true,
       role: 'Storefront & frontend engineer',
       tagline:
-        'A live 17-entry technology storefront with Firebase auth, synced carts, admin operations and a test-mode Stripe surface, built without a frontend framework.',
+        'A technology storefront with Firebase Authentication, Firestore, synced carts, admin operations and a Stripe test-mode integration, using vanilla JavaScript.',
       stack: [
         'HTML',
         'CSS',
@@ -803,7 +1063,13 @@ export const practiceAreas: PracticeArea[] = [
     summary:
       'Order state machines, kitchen queues, asynchronous email, payment events, delivery rules and operational dashboards. Automation treated as state, not a chain of cron jobs.',
     proof: 'State machines · events · ops',
-    slugs: ['kebab-lab', 'dragon-tech', 'webuyanyvehicle', 'x-group'],
+    slugs: [
+      'kebab-lab',
+      'dragon-tech',
+      'webuyanyvehicle',
+      'x-group',
+      'vantry-pos',
+    ],
   },
   {
     id: 'product',
@@ -812,16 +1078,16 @@ export const practiceAreas: PracticeArea[] = [
     summary:
       'Next.js and React surfaces with a real design system, accessible interactions, Three.js scenes and print-ready output. Interfaces built around the system’s actual states.',
     proof: 'Next.js · design systems · interaction',
-    slugs: ['x-group', 'auzbiz', 'phishswipe', 'dragon-tech'],
+    slugs: ['x-group', 'auzbiz', 'phishswipe', 'dragon-tech', 'vantry-pos'],
   },
   {
     id: 'research-edge',
     index: '05',
     title: 'Research & embedded systems',
     summary:
-      'Graph learning, sensor fusion and local-first alerting. Experiments and hardware documented at their actual maturity, with the caveats attached.',
-    proof: 'GNN · ESP32 · sensor fusion',
-    slugs: ['spectra-gnn', 'geo-sense'],
+      'Graph learning, sensor fusion, edge NPU acceleration and local-first alerting. Experiments and hardware documented at their actual maturity, with the caveats attached.',
+    proof: 'GNN · ESP32 · Pixhawk · NPU',
+    slugs: ['spectra-gnn', 'geo-sense', 'autonomous-quadcopter'],
   },
 ];
 
@@ -897,7 +1163,7 @@ export const publicRepositories: RepositoryEntry[] = [
     year: '2026',
     kind: 'Featured system',
     summary:
-      'An ESP32 + Arduino multi-hazard prototype with flood, drought, tilt and motion inputs, EMA risk logic, a local WiFi dashboard and autonomous alarms. A Hack Keele 2026 team build; award attribution is still being verified.',
+      'An ESP32 + Arduino multi-hazard prototype with flood, drought, tilt and motion inputs, EMA risk logic, a local WiFi dashboard and autonomous alarms. Hack Keele 2026 winning team prototype.',
     stack: 'ESP32 · Arduino · C++ · Sensor fusion',
     href: 'https://github.com/mueezahmed455/hack-keele-hackathon',
     caseStudy: 'geo-sense',
@@ -924,20 +1190,34 @@ export const publicRepositories: RepositoryEntry[] = [
 
 export const experience: ExperienceEntry[] = [
   {
+    id: 'x-group',
+    role: 'Founder and Lead Engineer',
+    organization: 'X.Group International',
+    period: '2024 — Present',
+    kind: 'Product',
+    summary:
+      'Founder and lead engineer of a multi-tenant automation platform for growing firms, covering workflow automation, workspace isolation and a real-time control plane.',
+    highlights: [
+      'Built the Next.js and TypeScript web application with Tailwind CSS, Three.js and GSAP, backed by PostgreSQL.',
+      'Designed automated prospecting and follow-up workflows using n8n and the OpenAI API.',
+      'Architected workspace isolation and a real-time control plane for multi-tenant automation.',
+    ],
+    slugs: ['x-group'],
+  },
+  {
     id: 'independent-practice',
-    role: 'Independent software engineer',
+    role: 'Independent Software Engineer',
     organization: 'Independent practice',
     period: '2022 — Present',
     kind: 'Independent practice',
     summary:
-      'Public work dates to 2022. Since then I have designed, built and documented live systems across AI governance, backend platforms, commerce, security and embedded prototypes, with an emphasis on explicit boundaries and auditable state.',
+      'Independent engineer for B2B clients, building serverless backends, full-stack commerce platforms and web applications with production security headers, data integrity and auditable state.',
     highlights: [
-      'Shipped WeBuyAnyVehicle, a serverless Flask/PostgreSQL platform with JWT admin sessions, QStash email, Redis rate limits and production security headers.',
-      'Built The Kebab Lab, a Next.js/Supabase commerce system with server-side re-pricing, signed Stripe webhooks and an order status history.',
-      'Documented architecture, trade-offs, failure boundaries and evidence links for ten case studies instead of presenting roadmap work as shipped.',
-      'Maintain nine original public repositories; forked tooling is excluded from the portfolio.',
+      'Built WeBuyAnyVehicle, a serverless Flask and PostgreSQL platform with JWT admin sessions, asynchronous email through QStash, Redis rate limiting and production security headers.',
+      'Built The Kebab Lab, a Next.js and Supabase commerce system with server-side price validation, signed Stripe webhooks and an order status history. Delivered as a commercial full-stack package.',
+      'Built Dragon-Tech, a technology storefront with Firebase Authentication, Firestore, synced carts, admin operations and a Stripe test-mode integration, using vanilla JavaScript.',
     ],
-    slugs: ['webuyanyvehicle', 'kebab-lab', 'dragon-tech'],
+    slugs: ['webuyanyvehicle', 'kebab-lab', 'dragon-tech', 'auzbiz'],
   },
   {
     id: 'cognify-os',
@@ -946,9 +1226,9 @@ export const experience: ExperienceEntry[] = [
     period: 'Ongoing',
     kind: 'Product',
     summary:
-      'Building a control point between agents and the tools they call, with policy evaluation, scoped identity, human approval and append-only evidence on the execution path.',
+      'Building a control point between AI agents and the tools they call, with policy evaluation, scoped agent identity, human approval routing and append-only evidence logs on the execution path. Preparing a Y Combinator S2026 application.',
     highlights: [
-      'Designs the policy engine and approval model at the MCP tool-call boundary.',
+      'Designs the policy engine and approval routing at the MCP tool-call boundary.',
       'Keeps the enforcement boundary explicit: governed calls pass through Cognify, while arbitrary MCP traffic is not claimed to be intercepted.',
       'Pairs the control plane with a deterministic reference implementation and Vitest coverage in Control Plane Lab.',
     ],
@@ -956,15 +1236,15 @@ export const experience: ExperienceEntry[] = [
   },
   {
     id: 'spectra-gnn',
-    role: 'Research collaborator',
+    role: 'Independent researcher',
     organization: 'SPECTRA-GNN',
     period: 'Ongoing',
     kind: 'Research',
     summary:
-      'Contributing to an academic graph-neural-network manuscript focused on relational learning and reproducible model evaluation. The work is documented as research in progress, not a published result.',
+      'Author of an independent research paper on fairness in temporal graph neural networks, using Lyapunov stability theory and spectral graph methods. Targeting IEEE TNNLS or FAccT, currently in revision following detailed lecturer feedback.',
     highlights: [
-      'Explores graph-neural-network methods for relational data and neighbourhood-aware learning.',
-      'Keeps results, benchmarks and citations unpublished until the manuscript and experiments are validated.',
+      'Applies Lyapunov stability theory and spectral graph methods to ensure fairness under dynamic graph evolution.',
+      'Incorporating detailed lecturer feedback on stability proofs and benchmark evaluations prior to journal submission.',
     ],
     slugs: ['spectra-gnn'],
   },
@@ -975,11 +1255,11 @@ export const experience: ExperienceEntry[] = [
     period: '2026',
     kind: 'Team project',
     summary:
-      'A Hack Keele 2026 team prototype for local-first multi-hazard sensing, built on an ESP32 master and an Arduino Uno slave.',
+      'A Hack Keele 2026 winning team prototype for local-first multi-hazard sensing, built on an ESP32 master and an Arduino Uno slave.',
     highlights: [
       'Built the dual-board sensor telemetry path and EMA-smoothed risk logic for flood, drought, tilt and motion signals.',
       'Added a local WiFi dashboard, OLED/LCD displays, servo/relay/buzzer alerts and watchdog recovery.',
-      'Award attribution is still being verified; the system is a prototype, not certified safety infrastructure.',
+      'Delivered the prototype as a winning entry at Hack Keele 2026.',
     ],
     slugs: ['geo-sense'],
   },
@@ -987,102 +1267,131 @@ export const experience: ExperienceEntry[] = [
 
 export const skillGroups: SkillGroup[] = [
   {
-    id: 'ai-systems',
-    title: 'AI systems & policy',
+    id: 'ai-governance',
+    title: 'AI & governance',
     summary:
-      'Deterministic controls around model and tool behaviour, plus retrieval and relational-learning experiments.',
+      'Policy evaluation, scoped agent identity, approval routing, Model Context Protocol, and APIs for LLM-driven systems.',
     items: [
-      'MCP',
+      'Model Context Protocol (MCP)',
+      'Anthropic API',
+      'OpenAI API',
+      'LangChain',
       'Policy evaluation',
-      'Scoped identity',
+      'Scoped agent identity',
       'Approval routing',
-      'Retrieval evaluation',
-      'Graph neural networks',
     ],
-    slugs: ['cognify-os', 'control-plane-lab', 'spectra-gnn'],
+    slugs: ['cognify-os', 'control-plane-lab'],
   },
   {
     id: 'backend-data',
     title: 'Backend & data',
     summary:
-      'APIs, relational schemas and managed infrastructure with explicit auth and failure boundaries.',
+      'APIs, relational schemas, ORMs and managed infrastructure with explicit auth and failure boundaries.',
     items: [
-      'Python',
-      'Flask',
       'PostgreSQL',
+      'Drizzle ORM',
+      'Prisma',
       'Supabase',
-      'Firebase',
       'Redis',
+      'pgvector',
+      'Firebase / Firestore',
+      'Oracle SQL',
+      'Node.js',
+      'Fastify',
+      'Express',
+      'Flask',
       'REST APIs',
-      'Pooled connections',
-      'SQL',
+      'Server-side route handlers',
     ],
-    slugs: ['webuyanyvehicle', 'kebab-lab', 'dragon-tech'],
+    slugs: ['webuyanyvehicle', 'kebab-lab', 'auzbiz', 'x-group'],
   },
   {
-    id: 'automation-commerce',
-    title: 'Automation & commerce',
+    id: 'payments-automation',
+    title: 'Payments & automation',
     summary:
-      'Order and payment state, asynchronous messaging and server-side validation for commerce flows.',
+      'Order and payment state machines, signed webhooks, asynchronous messaging and workflow automation.',
     items: [
-      'Stripe',
-      'Stripe.js',
-      'Webhook verification',
-      'Idempotency',
+      'Stripe (webhooks, signature verification, idempotent processing)',
       'QStash',
-      'Resend',
+      'BullMQ',
+      'n8n',
       'Order state machines',
-      'Promo and delivery rules',
     ],
-    slugs: ['kebab-lab', 'webuyanyvehicle', 'dragon-tech'],
+    slugs: ['kebab-lab', 'webuyanyvehicle', 'x-group', 'dragon-tech'],
   },
   {
-    id: 'product-interface',
-    title: 'Product & interface',
+    id: 'frontend-product',
+    title: 'Frontend & product engineering',
     summary:
-      'Typed interfaces and interaction systems that keep complex state legible.',
+      'Typed interfaces, design systems, 3D scenes and interactions that make complex system state visible.',
     items: [
-      'TypeScript',
-      'Next.js',
       'React',
+      'Next.js (App Router)',
       'Tailwind CSS',
-      'Three.js / R3F',
+      'Three.js / React Three Fiber',
       'GSAP',
-      'i18n',
-      'Service workers',
+      'Framer Motion',
+      'TypeScript',
+      'JavaScript',
     ],
-    slugs: ['x-group', 'auzbiz', 'dragon-tech', 'phishswipe'],
+    slugs: ['x-group', 'auzbiz', 'dragon-tech', 'phishswipe', 'vantry-pos'],
   },
   {
-    id: 'security-reliability',
-    title: 'Security & reliability',
+    id: 'security-delivery',
+    title: 'Security, testing & delivery',
     summary:
-      'Defensive defaults, auth boundaries and tests that make failure modes visible.',
+      'Defensive security controls, automated test suites, containerization and continuous deployment.',
     items: [
-      'JWT',
-      'CSP / HSTS',
-      'CSRF',
+      'JWT authentication',
+      'CSP and HSTS headers',
+      'CSRF protection',
       'Rate limiting',
-      'Firestore rules',
-      'Structured logs',
-      'Sentry',
+      'Firestore security rules',
       'Vitest',
+      'Jest',
+      'Docker',
+      'Vercel',
+      'GitHub Pages',
     ],
-    slugs: ['webuyanyvehicle', 'dragon-tech', 'control-plane-lab'],
+    slugs: [
+      'webuyanyvehicle',
+      'control-plane-lab',
+      'phishswipe',
+      'dragon-tech',
+    ],
   },
   {
-    id: 'embedded-sensing',
-    title: 'Embedded & sensing',
+    id: 'embedded-hardware',
+    title: 'Embedded & hardware',
     summary:
-      'Local-first firmware and sensor pipelines built for constrained hardware.',
+      'Local-first firmware, flight controllers, companion compute, NPU acceleration and hardware interfaces.',
     items: [
-      'C++ (Arduino)',
       'ESP32',
+      'Arduino',
+      'Raspberry Pi 5',
+      'Pixhawk',
+      'Hailo-8L NPU',
       'Sensor fusion',
       'Serial telemetry',
-      'EMA filtering',
       'Watchdog timers',
+      'C++',
+      'Python',
+      'Rust',
     ],
-    slugs: ['geo-sense'],
+    slugs: ['geo-sense', 'autonomous-quadcopter', 'vantry-pos'],
+  },
+  {
+    id: 'research-learning',
+    title: 'Research & machine learning',
+    summary:
+      'Graph neural networks, dynamic and temporal graph learning, stability theory and fairness metrics.',
+    items: [
+      'Graph neural networks',
+      'Temporal graph learning',
+      'Fairness metrics',
+      'Lyapunov stability',
+      'Spectral graph methods',
+    ],
+    slugs: ['spectra-gnn'],
   },
 ];

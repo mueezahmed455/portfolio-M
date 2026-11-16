@@ -2,24 +2,121 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import {
-  experience,
-  practiceAreas,
   profile,
-  skillGroups,
 } from '@/content/profile';
 
 export const metadata: Metadata = {
   title: 'CV',
   description:
-    'Printable CV for Mueez Ahmed — experience, AI systems, backend platforms, automation, product engineering and applied research.',
+    'Curriculum Vitae for Mueez Ahmed — AI Systems Engineer, Full-Stack Developer, and Automation Architect.',
   alternates: {
     canonical: '/cv',
   },
 };
 
+const CV_EXPERIENCE = [
+  {
+    role: 'Founder and Lead Engineer',
+    organization: 'X.Group International',
+    period: '2024–Present',
+    location: 'Manchester (Remote)',
+    bullets: [
+      'Founder and lead engineer of a multi-tenant automation platform for growing firms, covering workflow automation, workspace isolation and a real-time control plane.',
+      'Built the Next.js and TypeScript web application with Tailwind CSS, Three.js and GSAP, backed by PostgreSQL.',
+      'Designed automated prospecting and follow-up workflows using n8n and the OpenAI API.',
+    ],
+  },
+  {
+    role: 'Independent Software Engineer',
+    organization: 'Independent Engineering',
+    period: '2022–Present',
+    location: 'Remote',
+    bullets: [
+      'Built WeBuyAnyVehicle, a serverless Flask and PostgreSQL platform with JWT admin sessions, asynchronous email through QStash, Redis rate limiting and production security headers.',
+      'Built The Kebab Lab, a Next.js and Supabase commerce system with server-side price validation, signed Stripe webhooks and an order status history. Delivered as a commercial full-stack package.',
+      'Built Dragon-Tech, a technology storefront with Firebase Authentication, Firestore, synced carts, admin operations and a Stripe test-mode integration, using vanilla JavaScript.',
+    ],
+  },
+];
+
+const CV_PROJECTS = [
+  {
+    name: 'Cognify OS',
+    status: 'in development',
+    stack: 'TypeScript, Next.js, MCP, PostgreSQL, Drizzle',
+    description:
+      'A control point between AI agents and the tools they call. Policy evaluation, scoped agent identity, human approval routing and an append-only evidence log sit on the tool-call path. Founder preparing a Y Combinator S2026 application.',
+  },
+  {
+    name: 'Control Plane Lab',
+    stack: 'TypeScript, Vitest, Next.js',
+    description:
+      'Deterministic reference implementation of the policy, retrieval, security and ledger core behind the Cognify workbench, with unit tests.',
+  },
+  {
+    name: 'Vantry POS',
+    status: 'in development',
+    stack: 'Rust, Tauri 2',
+    description: 'Point-of-sale system for UK off-licence retail.',
+  },
+  {
+    name: 'AUZBIZ',
+    stack: 'Next.js 16, React 19, TypeScript, Tailwind CSS 4, NextAuth',
+    description:
+      'Travel-services web application covering enquiries, fare analysis, tours, visa information and an administrative content interface.',
+  },
+  {
+    name: 'PhishSwipe',
+    stack: 'HTML, CSS, vanilla JavaScript',
+    description:
+      'Swipe-based phishing-awareness game with 12 fictional scenarios, keyboard and touch controls, and browser-local profiles.',
+  },
+  {
+    name: 'Geo-Sense Africa',
+    status: 'Hack Keele 2026, team prototype',
+    stack: 'C++, Arduino, ESP32',
+    description:
+      'Dual-board multi-hazard sensing prototype with telemetry over serial, EMA-smoothed risk logic, a local WiFi dashboard and watchdog recovery.',
+  },
+  {
+    name: 'Autonomous Quadcopter',
+    status: 'in development',
+    stack: 'Raspberry Pi 5, Pixhawk, Hailo-8L NPU, Python',
+    description:
+      'Autonomous flight and edge-perception platform integrating Pixhawk attitude stabilization with Hailo-8L NPU neural vision on Raspberry Pi 5.',
+  },
+  {
+    name: 'WeBuyAnyVehicle',
+    stack: 'Python, Flask, PostgreSQL, JWT, QStash, Redis',
+    description:
+      'Serverless vehicle-buying platform with JWT admin sessions, asynchronous email through QStash, Redis rate limiting and production security headers.',
+  },
+  {
+    name: 'The Kebab Lab',
+    stack: 'Next.js 16, React 19, TypeScript, Supabase, PostgreSQL, Stripe',
+    description:
+      'Restaurant commerce system with server-side price validation, signed Stripe webhooks and an order status history.',
+  },
+  {
+    name: 'Dragon-Tech',
+    stack: 'HTML, CSS, vanilla JavaScript, Firebase Auth, Firestore, Stripe.js',
+    description:
+      'Technology storefront with Firebase Authentication, Firestore, synced carts, admin operations and a Stripe test-mode integration, using vanilla JavaScript.',
+  },
+];
+
+const CV_RESEARCH = {
+  title: 'SPECTRA-GNN',
+  summary:
+    'Independent research paper on fairness in temporal graph neural networks, using Lyapunov stability theory and spectral graph methods. Targeting IEEE TNNLS or FAccT. In revision following detailed lecturer feedback.',
+};
+
 export default function CvPage() {
   return (
-    <main id="main-content" className="shell cv-page max-w-[880px] py-12 md:py-16">
+    <main
+      id="main-content"
+      className="shell cv-page max-w-[880px] py-12 md:py-16 text-zinc-200"
+    >
       <div className="print-hide mb-8 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.08em]">
         <Link
           href="/"
@@ -33,28 +130,41 @@ export default function CvPage() {
         </span>
       </div>
 
+      {/* HEADER */}
       <header className="border-b border-white/[0.12] pb-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <h1 className="font-display text-4xl font-medium tracking-[-0.055em] text-zinc-50">
-              {profile.name}
+            <h1 className="font-display text-3xl font-medium tracking-[-0.04em] text-zinc-50 sm:text-4xl">
+              {profile.name.toUpperCase()}
             </h1>
-            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-zinc-400">
+            <p className="mt-1 font-mono text-[11px] font-medium tracking-[0.04em] text-signal">
               {profile.headline}
             </p>
           </div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-zinc-500">
-            {profile.location}
+          <p className="font-mono text-[11px] text-zinc-400">
+            {profile.location} · {profile.phone}
           </p>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-zinc-400">
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-zinc-400">
           <a
             href={`mailto:${profile.email}`}
             className="transition-colors hover:text-signal"
           >
             {profile.email}
           </a>
+          <span className="text-zinc-700">·</span>
+          <span>
+            Portfolio:{' '}
+            <a
+              href={profile.siteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-zinc-300 transition-colors hover:text-signal"
+            >
+              portfolio-m-black.vercel.app
+            </a>
+          </span>
           <span className="text-zinc-700">·</span>
           <a
             href={profile.links.github}
@@ -76,123 +186,142 @@ export default function CvPage() {
         </div>
       </header>
 
-      <section className="mt-7">
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
-          Profile
+      {/* SUMMARY */}
+      <section className="mt-6">
+        <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+          Summary
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-          {profile.thesis} {profile.intro}
-        </p>
-        <p className="mt-3 font-mono text-[9px] uppercase leading-relaxed tracking-[0.06em] text-zinc-500">
-          {practiceAreas.map((area) => area.title).join(' · ')}
+        <p className="mt-2 text-xs leading-relaxed text-zinc-300 sm:text-[13px]">
+          {profile.summary}
         </p>
       </section>
 
-      <section className="mt-7">
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
+      {/* EDUCATION */}
+      <section className="mt-6 border-t border-white/[0.08] pt-4">
+        <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+          Education
+        </h2>
+        <div className="mt-2 text-xs leading-relaxed sm:text-[13px]">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+            <span className="font-medium text-zinc-100">
+              {profile.education.institution},{' '}
+              <span className="text-zinc-300">
+                {profile.education.degree}
+              </span>
+            </span>
+            <span className="font-mono text-[10px] text-zinc-400">
+              {profile.education.period}
+            </span>
+          </div>
+          <p className="mt-1 text-zinc-400">
+            <span className="text-zinc-300 font-medium">Relevant coursework:</span>{' '}
+            {profile.education.coursework.replace(/^Relevant coursework:\s*/i, '')}
+          </p>
+        </div>
+      </section>
+
+      {/* EXPERIENCE */}
+      <section className="mt-6 border-t border-white/[0.08] pt-4">
+        <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
           Experience
         </h2>
-        <div className="mt-2 space-y-3">
-          {experience.map((entry) => (
-            <article
-              key={entry.id}
-              className="break-inside-avoid border-b border-white/[0.07] pb-3 last:border-0"
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="font-display text-sm font-medium text-zinc-100">
-                  {entry.role} — {entry.organization}
+        <div className="mt-3 space-y-4">
+          {CV_EXPERIENCE.map((entry) => (
+            <article key={entry.organization} className="break-inside-avoid">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <h3 className="text-xs font-semibold text-zinc-100 sm:text-[13px]">
+                  {entry.role},{' '}
+                  <span className="font-normal text-zinc-300">
+                    {entry.organization}
+                  </span>
                 </h3>
-                <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-zinc-500">
-                  {entry.period}
+                <span className="font-mono text-[10px] text-zinc-400">
+                  {entry.period} · {entry.location}
                 </span>
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-300">
-                {entry.summary}
+              <ul className="mt-1.5 space-y-1 pl-4 text-xs leading-relaxed text-zinc-300 sm:text-[13px]">
+                {entry.bullets.map((bullet, idx) => (
+                  <li key={idx} className="list-disc text-zinc-300">
+                    {bullet}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* PROJECTS */}
+      <section className="mt-6 border-t border-white/[0.08] pt-4">
+        <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+          Projects
+        </h2>
+        <div className="mt-3 space-y-3">
+          {CV_PROJECTS.map((project) => (
+            <article key={project.name} className="break-inside-avoid">
+              <div className="text-xs leading-snug sm:text-[13px]">
+                <span className="font-semibold text-zinc-100">
+                  {project.name}
+                </span>
+                {project.status && (
+                  <span className="text-zinc-400"> ({project.status})</span>
+                )}{' '}
+                <span className="text-zinc-500">·</span>{' '}
+                <span className="font-mono text-[11px] text-zinc-400">
+                  {project.stack}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs leading-relaxed text-zinc-300 sm:text-[12.5px]">
+                {project.description}
               </p>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="mt-7">
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
-          Selected engineering work
+      {/* RESEARCH */}
+      <section className="mt-6 border-t border-white/[0.08] pt-4">
+        <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+          Research
         </h2>
-        <div className="mt-2 space-y-3">
-          {profile.projects.map((project) => (
-            <article
-              key={project.slug}
-              className="cv-card break-inside-avoid border-b border-white/[0.07] pb-3 last:border-0"
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="font-display text-sm font-medium text-zinc-100">
-                  {project.name} — {project.role}
-                </h3>
-                <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-zinc-500">
-                  {project.status}
-                </span>
-              </div>
-              <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-zinc-500">
-                {project.code} / {project.discipline}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-300">
-                {project.tagline}
-              </p>
-              <p className="mt-1 font-mono text-[10px] leading-relaxed text-zinc-500">
-                {project.stack.join(' · ')}
-              </p>
-            </article>
+        <div className="mt-2 text-xs leading-relaxed sm:text-[13px]">
+          <span className="font-semibold text-zinc-100">
+            {CV_RESEARCH.title}:
+          </span>{' '}
+          <span className="text-zinc-300">{CV_RESEARCH.summary}</span>
+        </div>
+      </section>
+
+      {/* TECHNICAL SKILLS */}
+      <section className="mt-6 border-t border-white/[0.08] pt-4">
+        <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+          Technical Skills
+        </h2>
+        <div className="mt-2.5 space-y-1 text-xs leading-relaxed sm:text-[12.5px]">
+          {profile.frameworks.map((group) => (
+            <p key={group.group}>
+              <span className="font-medium text-zinc-200">
+                {group.group}:
+              </span>{' '}
+              <span className="text-zinc-400">{group.items.join(', ')}</span>
+            </p>
           ))}
         </div>
       </section>
 
-      <div className="mt-7 grid gap-6 sm:grid-cols-2">
-        <section>
-          <h2 className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
-            Education
-          </h2>
-          <div className="mt-2">
-            <h3 className="font-display text-sm font-medium text-zinc-100">
-              {profile.education.degree}
-            </h3>
-            <p className="mt-1 text-xs text-zinc-300">
-              {profile.education.institution} · {profile.education.period}
-            </p>
-          </div>
-        </section>
-
-        <section>
-          <h2 className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
-            Recognition
-          </h2>
-          <ul className="mt-2 space-y-1.5 text-xs text-zinc-300">
-            {profile.recognition.map((item) => (
-              <li key={item.title} className="flex flex-wrap gap-x-2">
-                <span className="text-zinc-100">{item.title}</span>
-                <span className="text-zinc-500">{item.context}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="cv-muted mt-2 font-mono text-[9px] leading-relaxed text-zinc-600">
-            {profile.recognitionNote}
-          </p>
-        </section>
-      </div>
-
-      <section className="mt-7">
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
-          Technical range
+      {/* RECOGNITION */}
+      <section className="mt-6 border-t border-white/[0.08] pt-4">
+        <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+          Recognition
         </h2>
-        <div className="mt-2 space-y-1.5">
-          {skillGroups.map((group) => (
-            <p key={group.id} className="text-xs leading-relaxed">
-              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-zinc-500">
-                {group.title}:{' '}
-              </span>
-              <span className="text-zinc-300">{group.items.join(' · ')}</span>
-            </p>
+        <ul className="mt-2 space-y-1 text-xs sm:text-[13px]">
+          {profile.recognition.map((item) => (
+            <li key={item.title} className="flex flex-wrap gap-x-2">
+              <span className="font-medium text-zinc-100">{item.title},</span>
+              <span className="text-zinc-400">{item.context}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       <footer className="mt-8 border-t border-white/[0.08] pt-4 font-mono text-[9px] leading-relaxed text-zinc-600">

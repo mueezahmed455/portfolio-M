@@ -11,12 +11,13 @@ export function GET() {
   const base = profile.siteUrl.replace(/\/$/, '');
 
   const lines = [
-    `# ${profile.name} — AI systems, backend platforms, automation`,
+    `# ${profile.name} — ${profile.headline}`,
     '',
-    `> ${profile.thesis} ${profile.intro}`,
+    `> ${profile.summary}`,
     '',
     `Canonical: ${base}`,
     `Contact: ${profile.email}`,
+    `Phone: ${profile.phone}`,
     `Location: ${profile.location}`,
     `GitHub: ${profile.links.github}`,
     `LinkedIn: ${profile.links.linkedin}`,
@@ -48,10 +49,10 @@ export function GET() {
     ),
     '',
     '## Research',
-    '- SPECTRA-GNN — an academic graph-neural-network research project with a manuscript in development. Not a published paper or a peer-reviewed result.',
+    '- SPECTRA-GNN: Independent research paper on fairness in temporal graph neural networks, using Lyapunov stability theory and spectral graph methods. Targeting IEEE TNNLS or FAccT. In revision following detailed lecturer feedback.',
     '',
     '## Education',
-    `- ${profile.education.degree}, ${profile.education.institution} (${profile.education.period})`,
+    `- ${profile.education.degree}, ${profile.education.institution} (${profile.education.period}). ${profile.education.coursework}`,
     '',
     '## Recognition',
     ...profile.recognition.map(

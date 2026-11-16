@@ -81,6 +81,14 @@ export default function ExperiencePage() {
             <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.06em] text-zinc-500">
               {profile.education.period} / {profile.location}
             </p>
+            {profile.education.coursework && (
+              <p className="mt-3 border-t border-white/[0.06] pt-3 text-xs leading-relaxed text-zinc-400">
+                <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-zinc-500">
+                  Coursework:{' '}
+                </span>
+                {profile.education.coursework.replace(/^Relevant coursework:\s*/i, '')}
+              </p>
+            )}
           </section>
 
           <section className="rounded-xl border border-white/[0.08] bg-surface/70 p-5">
@@ -104,13 +112,19 @@ export default function ExperiencePage() {
           </section>
 
           <section className="rounded-xl border border-white/[0.08] bg-surface/70 p-5">
-            <p className="mono-label">Links</p>
+            <p className="mono-label">Links &amp; Contact</p>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[11px] text-zinc-400">
               <a
                 href={`mailto:${profile.email}`}
                 className="transition-colors hover:text-signal"
               >
                 Email
+              </a>
+              <a
+                href={`tel:${profile.phone.replace(/\s+/g, '')}`}
+                className="transition-colors hover:text-signal"
+              >
+                {profile.phone}
               </a>
               <a
                 href={profile.links.github}

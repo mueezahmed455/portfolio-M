@@ -67,8 +67,8 @@ function ResearchSection() {
             </Link>
 
             <div className="mt-6 border-t border-white/[0.08] pt-4 font-mono text-[10px] leading-relaxed text-zinc-500">
-              Manuscript in development through academic collaboration. Not a
-              published paper or a peer-reviewed result.
+              Targeting IEEE TNNLS or FAccT. In revision following detailed
+              lecturer feedback.
             </div>
           </div>
 

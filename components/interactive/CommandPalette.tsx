@@ -75,6 +75,12 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
         hint: 'CLIPBOARD',
         copyEmail: true,
       },
+      {
+        id: 'call-phone',
+        label: `Call phone // ${profile.phone}`,
+        hint: 'TEL',
+        href: `tel:${profile.phone.replace(/\s+/g, '')}`,
+      },
     ],
     []
   );
