@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
+import { EffectComposer, Bloom, Vignette, Noise, SMAA } from '@react-three/postprocessing';
 import { DOMAIN_META, type WorkbenchDomain } from '@/content/profile';
 
 function useReducedMotion() {
@@ -47,29 +47,51 @@ export const gameState = {
 };
 
 export const lastInputAt = { t: 0 };
+
+let gameVersion = 0;
+const gameSubs = new Set<() => void>();
+export function subscribeGame(cb: () => void) {
+  gameSubs.add(cb);
+  return () => {
+    gameSubs.delete(cb);
+  };
+}
+export function getGameVersion() {
+  return gameVersion;
+}
+function bumpGame() {
+  gameVersion += 1;
+  gameSubs.forEach((cb) => cb());
+}
 function touchInput() {
   lastInputAt.t = performance.now();
   if (typeof window !== 'undefined' && !gameState.started) {
     gameState.started = true;
     gameState.muted = false;
+    bumpGame();
   }
 }
 
 function useDriveKeys() {
-  useMemo(() => {
+  useEffect(() => {
     if (typeof window === 'undefined') return;
     lastInputAt.t = performance.now();
     const down = (e: KeyboardEvent) => {
       if (e.code === 'KeyR') {
+        touchInput();
         gameState.resetRequested = true;
+        bumpGame();
         return;
       }
       if (e.code === 'KeyC') {
+        touchInput();
         gameState.camera = gameState.camera === 'chase' ? 'hood' : 'chase';
+        bumpGame();
         return;
       }
       if (e.code === 'KeyM') {
         gameState.muted = !gameState.muted;
+        bumpGame();
         return;
       }
       if (e.repeat) return;
@@ -125,11 +147,17 @@ function useDriveKeys() {
           break;
       }
     };
+    const clear = () => {
+      driveInput.forward = driveInput.back = driveInput.left = driveInput.right = driveInput.boost = false;
+    };
+    const onBlur = () => clear();
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
+    window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', onBlur);
     };
   }, []);
 }
@@ -186,6 +214,33 @@ function makeSignTexture(text: string, color: string): THREE.CanvasTexture {
   return tex;
 }
 
+function makeRoadTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#151a24';
+  g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) {
+    const v = 18 + Math.random() * 26;
+    g.fillStyle = `rgb(${v},${v + 3},${v + 8})`;
+    g.fillRect(Math.random() * 256, Math.random() * 256, 1.6, 1.6);
+  }
+  g.fillStyle = '#e8e8ea';
+  g.fillRect(124, 18, 8, 60);
+  g.fillRect(124, 150, 8, 60);
+  g.fillStyle = '#ff5e7a';
+  g.fillRect(6, 0, 4, 256);
+  g.fillRect(246, 0, 4, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 28);
+  tex.anisotropy = 8;
+  return tex;
+}
+
 function makeGlowTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 128;
@@ -211,7 +266,7 @@ function Env() {
     const pmrem = new THREE.PMREMGenerator(gl);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.06).texture;
     scene.environment = envTex;
-    scene.environmentIntensity = 0.5;
+    scene.environmentIntensity = 0.75;
     return () => {
       scene.environment = null;
       envTex.dispose();
@@ -339,6 +394,7 @@ function Ocean() {
 /* ---------------- city ---------------- */
 
 function Ground() {
+  const roadTex = useMemo(() => (typeof document === 'undefined' ? null : makeRoadTexture()), []);
   return (
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-16, -0.12, 0]} receiveShadow>
@@ -355,7 +411,11 @@ function Ground() {
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-6, -0.05, 0]} receiveShadow>
         <planeGeometry args={[10, 220]} />
-        <meshStandardMaterial color="#141821" roughness={0.32} metalness={0.6} />
+        {roadTex ? (
+          <meshStandardMaterial map={roadTex} roughness={0.38} metalness={0.55} envMapIntensity={0.9} />
+        ) : (
+          <meshStandardMaterial color="#141821" roughness={0.38} metalness={0.55} envMapIntensity={0.9} />
+        )}
       </mesh>
       {[-48, -16, 16, 48].map((z) => (
         <mesh key={z} rotation={[-Math.PI / 2, 0, 0]} position={[26, -0.04, z]} receiveShadow>
@@ -826,18 +886,19 @@ function StreetCar({
     }
 
     const boosting = driveInput.boost && driveInput.forward;
-    const maxSpeed = boosting ? 30 : 16;
-    const accel = driveInput.forward ? (boosting ? 24 : 15) : 0;
-    const brake = driveInput.back ? 24 : 0;
-    s.speed += (accel - brake - s.speed * 0.85) * dt;
-    if (!driveInput.forward && !driveInput.back) s.speed *= 1 - 0.7 * dt;
-    s.speed = THREE.MathUtils.clamp(s.speed, -7, maxSpeed);
+    const maxSpeed = boosting ? 44 : 26;
+    const accel = driveInput.forward ? (boosting ? 36 : 24) : 0;
+    const brake = driveInput.back ? 32 : 0;
+    s.speed += (accel - brake - s.speed * 0.55) * dt;
+    if (!driveInput.forward && !driveInput.back) s.speed *= 1 - 0.45 * dt;
+    s.speed = THREE.MathUtils.clamp(s.speed, -10, maxSpeed);
 
     const steerInput = (driveInput.left ? 1 : 0) - (driveInput.right ? 1 : 0);
-    const driftingNow = Math.abs(s.speed) > 10 && steerInput !== 0;
-    const grip = driftingNow ? 0.55 : 1;
-    if (Math.abs(s.speed) > 0.2) {
-      s.heading += steerInput * dt * (1.9 + Math.min(Math.abs(s.speed) / 11, 1.1)) * grip;
+    const driftingNow = Math.abs(s.speed) > 12 && steerInput !== 0;
+    const grip = driftingNow ? 0.62 : 1;
+    if (Math.abs(s.speed) > 0.15) {
+      const spdF = Math.min(Math.abs(s.speed) / 14, 1.35);
+      s.heading += steerInput * dt * (2.5 + spdF) * grip;
     }
     gameState.drift = driftingNow;
 
@@ -860,6 +921,7 @@ function StreetCar({
           gameState.toast = 'WALL HIT -25';
           gameState.toastAt = Date.now();
           gameState.toastId += 1;
+          bumpGame();
         }
         s.speed *= 0.5;
       }
@@ -935,13 +997,14 @@ function StreetCar({
         best = dist;
         district = d.name;
       }
-      if (idx === gameState.checkpoint % DISTRICTS.length && dist < 3.6) {
+      if (idx === gameState.checkpoint % DISTRICTS.length && dist < 5.2) {
         gameState.checkpoint += 1;
         const pts = boosting ? 250 : 100;
         gameState.score += pts;
         gameState.toast = `CHECKPOINT +${pts} — ${d.name}`;
         gameState.toastAt = Date.now();
         gameState.toastId += 1;
+        bumpGame();
         if (gameState.checkpoint % DISTRICTS.length === 0) gameState.lap += 1;
       }
     });
@@ -963,17 +1026,17 @@ function StreetCar({
         {/* lower body */}
         <mesh position={[0, 0.5, 0.1]} castShadow={shadows}>
           <boxGeometry args={[1.95, 0.5, 4.35]} />
-          <meshStandardMaterial color="#0c0f16" metalness={0.9} roughness={0.25} envMapIntensity={1.2} />
+          <meshPhysicalMaterial color="#0c0f16" metalness={0.9} roughness={0.22} clearcoat={1} clearcoatRoughness={0.08} envMapIntensity={1.6} />
         </mesh>
         {/* nose wedge */}
         <mesh position={[0, 0.42, 2.15]} castShadow={shadows}>
           <boxGeometry args={[1.8, 0.34, 0.7]} />
-          <meshStandardMaterial color="#0c0f16" metalness={0.9} roughness={0.25} envMapIntensity={1.2} />
+          <meshPhysicalMaterial color="#0c0f16" metalness={0.9} roughness={0.22} clearcoat={1} clearcoatRoughness={0.08} envMapIntensity={1.6} />
         </mesh>
         {/* glass canopy */}
         <mesh position={[0, 0.92, -0.25]}>
           <boxGeometry args={[1.5, 0.46, 2.0]} />
-          <meshStandardMaterial color="#24405e" metalness={1} roughness={0.08} transparent opacity={0.85} envMapIntensity={1.6} />
+          <meshPhysicalMaterial color="#1c3a5e" metalness={1} roughness={0.05} transparent opacity={0.9} clearcoat={1} envMapIntensity={2.0} />
         </mesh>
         {/* side skirts */}
         {[-1.02, 1.02].map((x) => (
@@ -1057,7 +1120,9 @@ function StreetCar({
             </group>
           ))}
         </group>
-        <pointLight position={[0, 1.4, 3.2]} intensity={26} distance={24} color="#ffe9b8" />
+        <pointLight position={[0, 1.4, 3.2]} intensity={30} distance={26} color="#ffe9b8" />
+        <spotLight position={[0, 1.1, 2.2]} angle={0.55} penumbra={0.7} intensity={120} distance={34} color="#ffedd0" />
+        <pointLight position={[0, 0.7, -2.4]} intensity={10} distance={9} color="#ff2d55" />
       </group>
       <DriftSmoke carRef={car} />
     </>
@@ -1336,7 +1401,7 @@ export function MiamiDriveHUD({
               {(['cinematic', 'balanced', 'performance'] as QualityMode[]).map((q) => (
                 <button
                   key={q}
-                  onClick={() => onQuality(q)}
+                  onClick={(e) => { onQuality(q); e.currentTarget.blur(); }}
                   className={`rounded px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] ${
                     quality === q ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
                   }`}
@@ -1346,9 +1411,11 @@ export function MiamiDriveHUD({
               ))}
               <span className="px-1 font-mono text-[9px] text-zinc-500">{fps}fps</span>
               <button
-                onClick={() => {
+                onClick={(e) => {
                   gameState.muted = !gameState.muted;
                   setMuted(gameState.muted);
+                  bumpGame();
+                  e.currentTarget.blur();
                 }}
                 className="rounded px-2 py-1 font-mono text-[9px] text-zinc-300 hover:text-white"
                 aria-label="toggle sound"
@@ -1356,10 +1423,12 @@ export function MiamiDriveHUD({
                 {muted ? '🔇' : '🔊'}
               </button>
               <button
-                onClick={() => {
+                onClick={(e) => {
                   const nextCam: CameraMode = gameState.camera === 'chase' ? 'hood' : 'chase';
                   gameState.camera = nextCam;
                   setCam(nextCam);
+                  bumpGame();
+                  e.currentTarget.blur();
                 }}
                 className="rounded px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-zinc-300 hover:text-white"
                 aria-label="toggle camera"
@@ -1415,6 +1484,7 @@ export function MiamiDriveHUD({
 }
 
 function StartOverlay() {
+  useSyncExternalStore(subscribeGame, getGameVersion);
   if (gameState.started) return null;
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/45 p-6 backdrop-blur-[2px]">
@@ -1432,6 +1502,7 @@ function StartOverlay() {
             gameState.started = true;
             gameState.muted = false;
             lastInputAt.t = performance.now();
+            bumpGame();
           }}
           className="mt-5 w-full rounded-full bg-[#ff5e7a] px-6 py-3.5 font-mono text-[12px] font-bold uppercase tracking-[0.18em] text-black transition-transform hover:scale-[1.02] active:scale-[0.98]"
         >
@@ -1446,9 +1517,9 @@ function StartOverlay() {
 }
 
 const QUALITY: Record<QualityMode, { dpr: [number, number]; shadows: boolean; fogNear: number; fogFar: number; bloom: number }> = {
-  cinematic: { dpr: [1, 2], shadows: true, fogNear: 42, fogFar: 150, bloom: 1.0 },
-  balanced: { dpr: [1, 1.5], shadows: false, fogNear: 34, fogFar: 120, bloom: 0.8 },
-  performance: { dpr: [1, 1], shadows: false, fogNear: 26, fogFar: 95, bloom: 0.55 },
+  cinematic: { dpr: [1, 2], shadows: true, fogNear: 46, fogFar: 165, bloom: 1.05 },
+  balanced: { dpr: [1, 1.5], shadows: false, fogNear: 36, fogFar: 130, bloom: 0.85 },
+  performance: { dpr: [1, 1], shadows: false, fogNear: 28, fogFar: 100, bloom: 0.6 },
 };
 
 function HudBridge({
@@ -1461,8 +1532,14 @@ function HudBridge({
   onQuality: (q: QualityMode) => void;
 }) {
   const [, tick] = React.useState(0);
+  const [, setHud] = React.useState(0);
+  useSyncExternalStore(subscribeGame, getGameVersion);
   const fpsRef = useRef(60);
   const autoDropped = useRef(false);
+  useEffect(() => {
+    const id = window.setInterval(() => setHud((n) => (n + 1) % 1000), 120);
+    return () => window.clearInterval(id);
+  }, []);
   useEffect(() => {
     let frames = 0;
     let last = performance.now();
@@ -1582,31 +1659,34 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
       <Canvas
         frameloop={inView ? 'always' : 'never'}
         dpr={q.dpr}
-        shadows={q.shadows ? 'basic' : false}
-        camera={{ position: [-6, 3.6, 26], fov: 62 }}
+        shadows={q.shadows ? true : false}
+        camera={{ position: [-6, 3.6, 26], fov: 62, near: 0.1, far: 400 }}
         gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
           gl.setClearColor('#060313');
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMappingExposure = 1.18;
           if (q.shadows) {
             gl.shadowMap.enabled = true;
-            gl.shadowMap.type = THREE.BasicShadowMap;
+            gl.shadowMap.type = THREE.PCFSoftShadowMap;
           }
         }}
       >
-        <fog attach="fog" args={['#3a1545', q.fogNear, q.fogFar]} />
-        <hemisphereLight args={['#9a86ff', '#1a0b1e', 0.85]} />
+        <fog attach="fog" args={['#2c1038', q.fogNear, q.fogFar]} />
+        <hemisphereLight args={['#9a86ff', '#1a0b1e', 1.0]} />
         <directionalLight
-          position={[-24, 20, -36]}
-          intensity={1.7}
+          position={[-24, 22, -36]}
+          intensity={2.4}
           color="#ffb36b"
           castShadow={q.shadows}
-          shadow-mapSize={[1024, 1024]}
+          shadow-mapSize={[2048, 2048]}
           shadow-camera-left={-60}
           shadow-camera-right={60}
           shadow-camera-top={60}
           shadow-camera-bottom={-60}
         />
-        <pointLight position={[-6, 7, 20]} intensity={40} distance={48} color={accent} />
+        <pointLight position={[-6, 7, 20]} intensity={60} distance={55} color={accent} />
+        <directionalLight position={[30, 14, 40]} intensity={0.7} color="#7df9ff" />
         <Env />
         <SunsetDome />
         <Clouds />
@@ -1621,8 +1701,10 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
         <StreetCar accent={accent} shadows={q.shadows} onMove={() => {}} />
         <EngineAudio />
         <EffectComposer key={quality} multisampling={q.shadows ? 4 : 0}>
-          <Bloom intensity={q.bloom} luminanceThreshold={0.55} luminanceSmoothing={0.25} mipmapBlur />
-          <Vignette darkness={0.62} offset={0.22} />
+          {q.shadows ? null : <SMAA />}
+          <Bloom intensity={q.bloom * 1.25} luminanceThreshold={0.5} luminanceSmoothing={0.28} mipmapBlur radius={0.75} />
+          <Noise opacity={0.055} />
+          <Vignette darkness={0.68} offset={0.2} />
         </EffectComposer>
       </Canvas>
       )}
