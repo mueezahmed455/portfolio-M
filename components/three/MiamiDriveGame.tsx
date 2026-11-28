@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { EffectComposer, Bloom, Vignette, Noise, SMAA } from '@react-three/postprocessing';
+import { EffectComposer, Bloom, Vignette, Noise, SMAA, ToneMapping } from '@react-three/postprocessing';
+import { ToneMappingMode } from 'postprocessing';
 import { DOMAIN_META, type WorkbenchDomain } from '@/content/profile';
 
 function useReducedMotion() {
@@ -697,10 +698,10 @@ function BeachProps({ shadows }: { shadows: boolean }) {
 }
 
 const DISTRICTS = [
-  { name: 'BACKEND BAY', x: 8, z: -52 },
-  { name: 'RUST ROW', x: 30, z: -18 },
-  { name: 'KERNEL KEYS', x: 12, z: 18 },
-  { name: 'SHIPYARD', x: 34, z: 52 },
+  { name: 'BACKEND BAY', x: -6, z: -60 },
+  { name: 'RUST ROW', x: -6, z: -20 },
+  { name: 'KERNEL KEYS', x: -6, z: 20 },
+  { name: 'SHIPYARD', x: -6, z: 60 },
 ];
 
 const BUILDING_BOXES = (() => {
@@ -723,7 +724,83 @@ const BUILDING_BOXES = (() => {
   return boxes;
 })();
 
+/* ---------------- golden gate bridge (procedural, lit for night) ---------------- */
+
+function GoldenGateBridge3D() {
+  const glowTex = useMemo(() => (typeof document === 'undefined' ? null : makeGlowTexture()), []);
+  const cables = useMemo(() => {
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const z = -110 + t * 220;
+      const sag = Math.abs(t - 0.5) * 2;
+      const y = 13.5 - sag * 7.5 + Math.pow(Math.abs(t - 0.5) * 2, 2) * 6.5;
+      pts.push(new THREE.Vector3(-46, y, z));
+    }
+    return new THREE.CatmullRomCurve3(pts).getPoints(80);
+  }, []);
+  const lineGeo = useMemo(() => new THREE.BufferGeometry().setFromPoints(cables), [cables]);
+  const lamps = useMemo(() => Array.from({ length: 24 }, (_, i) => -104 + i * 9), []);
+  return (
+    <group>
+      {/* deck across the bay */}
+      <mesh position={[-46, 4.2, 0]}>
+        <boxGeometry args={[3.2, 0.7, 224]} />
+        <meshStandardMaterial color="#7a2b16" roughness={0.6} metalness={0.35} emissive="#ff5a26" emissiveIntensity={0.32} />
+      </mesh>
+      {/* towers */}
+      {[-55, 55].map((z) => (
+        <group key={z} position={[-46, 0, z]}>
+          <mesh position={[-1.1, 11, 0]}>
+            <boxGeometry args={[0.9, 22, 0.9]} />
+            <meshStandardMaterial color="#8a2f16" roughness={0.55} metalness={0.4} emissive="#ff5a26" emissiveIntensity={0.5} />
+          </mesh>
+          <mesh position={[1.1, 11, 0]}>
+            <boxGeometry args={[0.9, 22, 0.9]} />
+            <meshStandardMaterial color="#8a2f16" roughness={0.55} metalness={0.4} emissive="#ff5a26" emissiveIntensity={0.5} />
+          </mesh>
+          {[16.5, 12.5].map((y) => (
+            <mesh key={y} position={[0, y, 0]}>
+              <boxGeometry args={[3.1, 0.9, 0.9]} />
+              <meshStandardMaterial color="#8a2f16" roughness={0.55} metalness={0.4} emissive="#ff5a26" emissiveIntensity={0.5} />
+            </mesh>
+          ))}
+          <mesh position={[0, 22.6, 0]}>
+            <sphereGeometry args={[0.35, 10, 10]} />
+            <meshBasicMaterial color="#ffb36b" />
+          </mesh>
+          {glowTex && (
+            <sprite position={[0, 22.6, 0]} scale={[7, 7, 1]}>
+              <spriteMaterial map={glowTex} color="#ff8a4d" transparent opacity={0.5} depthWrite={false} blending={THREE.AdditiveBlending} />
+            </sprite>
+          )}
+        </group>
+      ))}
+      {/* main cable */}
+      <line>
+        <primitive object={lineGeo} attach="geometry" />
+        <lineBasicMaterial attach="material" color="#ffb36b" transparent opacity={0.9} />
+      </line>
+      {/* suspender + deck lamps */}
+      {lamps.map((z) => (
+        <mesh key={z} position={[-46, 5.1, z]}>
+          <sphereGeometry args={[0.14, 8, 8]} />
+          <meshBasicMaterial color="#ffd9a0" />
+        </mesh>
+      ))}
+      {glowTex &&
+        lamps.filter((_, i) => i % 3 === 0).map((z) => (
+          <sprite key={z} position={[-46, 5.4, z]} scale={[4.5, 4.5, 1]}>
+            <spriteMaterial map={glowTex} color="#ff9d5c" transparent opacity={0.28} depthWrite={false} blending={THREE.AdditiveBlending} />
+          </sprite>
+        ))}
+    </group>
+  );
+}
+
 /* ---------------- traffic ---------------- */
+
+export const trafficState: { x: number; z: number }[] = [];
 
 function Traffic({ shadows }: { shadows: boolean }) {
   const group = useRef<THREE.Group>(null);
@@ -748,6 +825,7 @@ function Traffic({ shadows }: { shadows: boolean }) {
       if (cfg.z > 95) cfg.z = -95;
       if (cfg.z < -95) cfg.z = 95;
       car.position.set(cfg.lane, 0, cfg.z);
+      trafficState[i] = { x: cfg.lane, z: cfg.z };
     });
   });
   return (
@@ -924,6 +1002,21 @@ function StreetCar({
           bumpGame();
         }
         s.speed *= 0.5;
+      }
+    }
+    for (let i = 0; i < trafficState.length; i++) {
+      const t = trafficState[i];
+      if (!t) continue;
+      const dx = Math.abs(s.x - t.x);
+      const dz = Math.abs(s.z - t.z);
+      if (dx < 1.9 && dz < 3.4 && Math.abs(s.speed) > 4) {
+        gameState.score = Math.max(0, gameState.score - 10);
+        gameState.toast = 'TRAFFIC HIT -10';
+        gameState.toastAt = Date.now();
+        gameState.toastId += 1;
+        bumpGame();
+        s.speed *= 0.45;
+        s.x += (s.x < t.x ? -1 : 1) * 0.6;
       }
     }
     s.x = THREE.MathUtils.clamp(s.x, -13, 60);
@@ -1664,8 +1757,7 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
         gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
           gl.setClearColor('#060313');
-          gl.toneMapping = THREE.ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.18;
+          gl.toneMapping = THREE.NoToneMapping;
           if (q.shadows) {
             gl.shadowMap.enabled = true;
             gl.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1691,6 +1783,7 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
         <SunsetDome />
         <Clouds />
         <Ocean />
+        <GoldenGateBridge3D />
         <Ground />
         <StreetLamps />
         <CityBlocks accent={accent} shadows={q.shadows} />
@@ -1700,11 +1793,12 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
         <CheckpointRings accent={accent} />
         <StreetCar accent={accent} shadows={q.shadows} onMove={() => {}} />
         <EngineAudio />
-        <EffectComposer key={quality} multisampling={q.shadows ? 4 : 0}>
+        <EffectComposer key={quality} multisampling={q.shadows ? 4 : 0} frameBufferType={THREE.HalfFloatType}>
           {q.shadows ? null : <SMAA />}
-          <Bloom intensity={q.bloom * 1.25} luminanceThreshold={0.5} luminanceSmoothing={0.28} mipmapBlur radius={0.75} />
-          <Noise opacity={0.055} />
-          <Vignette darkness={0.68} offset={0.2} />
+          <Bloom intensity={q.bloom * 1.1} luminanceThreshold={0.72} luminanceSmoothing={0.32} mipmapBlur radius={0.72} />
+          <Noise opacity={0.05} />
+          <Vignette darkness={0.62} offset={0.22} />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
         </EffectComposer>
       </Canvas>
       )}
