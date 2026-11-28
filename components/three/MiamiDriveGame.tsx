@@ -1111,7 +1111,7 @@ function EngineAudio() {
   }>({ ctx: null, osc: null, sub: null, gain: null, skidGain: null, lastCheckpoint: 0 });
   useFrame(() => {
     const r = refs.current;
-    if (gameState.muted || typeof window === 'undefined' || !gameState.started) {
+    if (gameState.muted || typeof window === 'undefined' || !gameState.started || document.hidden) {
       if (r.gain) r.gain.gain.value = 0;
       if (r.skidGain) r.skidGain.gain.value = 0;
       return;
@@ -1317,6 +1317,9 @@ export function MiamiDriveHUD({
           <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
             Next → <span style={{ color: accent }}>{next}</span> · WASD · SHIFT boost · R reset · C cam
           </div>
+          <div className="mt-1 font-mono text-[11px] font-bold sm:hidden" style={{ color: accent }}>
+            {Math.round(speed)} km/h
+          </div>
           {gameState.drift && (
             <div className="mt-1 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-[#ff5e7a]">
               DRIFT
@@ -1401,6 +1404,7 @@ export function MiamiDriveHUD({
             onMouseDown={() => press(key, true)}
             onMouseUp={() => press(key, false)}
             onMouseLeave={() => press(key, false)}
+            onContextMenu={(e) => e.preventDefault()}
           >
             {label}
           </button>
@@ -1411,11 +1415,6 @@ export function MiamiDriveHUD({
 }
 
 function StartOverlay() {
-  const [, tick] = React.useState(0);
-  useEffect(() => {
-    const id = window.setInterval(() => tick((n) => (n + 1) % 1000), 400);
-    return () => window.clearInterval(id);
-  }, []);
   if (gameState.started) return null;
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/45 p-6 backdrop-blur-[2px]">
@@ -1480,10 +1479,8 @@ function HudBridge({
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    const id = window.setInterval(() => tick((n) => (n + 1) % 1000), 500);
     return () => {
       cancelAnimationFrame(raf);
-      window.clearInterval(id);
     };
   }, []);
   useEffect(() => {
@@ -1510,11 +1507,36 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
   const [quality, setQuality] = React.useState<QualityMode>(() =>
     typeof window !== 'undefined' && window.innerWidth < 768 ? 'balanced' : 'cinematic'
   );
-  const [, force] = React.useState(0);
   const q = QUALITY[quality];
+  const [webglReady, setWebglReady] = React.useState(false);
+  const [inView, setInView] = React.useState(true);
+
+  // Idle-gate WebGL: first paint / LCP never waits on shader compile
+  React.useEffect(() => {
+    let done = false;
+    const go = () => {
+      if (!done) {
+        done = true;
+        setWebglReady(true);
+      }
+    };
+    if (document.readyState === 'complete') {
+      if ('requestIdleCallback' in window) {
+        (window as unknown as { requestIdleCallback: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback(go, { timeout: 2500 });
+      }
+      const fallback = window.setTimeout(go, 900);
+      return () => window.clearTimeout(fallback);
+    }
+    const onLoad = () => window.setTimeout(go, 600);
+    window.addEventListener('load', onLoad, { once: true });
+    const fallback = window.setTimeout(go, 4500);
+    return () => {
+      window.removeEventListener('load', onLoad);
+      window.clearTimeout(fallback);
+    };
+  }, []);
 
   React.useEffect(() => {
-    const id = window.setInterval(() => force((n) => (n + 1) % 1000), 300);
     const vis = () => {
       if (document.hidden) {
         driveInput.forward = driveInput.back = driveInput.left = driveInput.right = driveInput.boost = false;
@@ -1523,7 +1545,9 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
     document.addEventListener('visibilitychange', vis);
     const io = new IntersectionObserver(
       (entries) => {
-        if (!entries[0].isIntersecting) {
+        const visible = entries[0].isIntersecting;
+        setInView(visible);
+        if (!visible) {
           driveInput.forward = driveInput.back = driveInput.left = driveInput.right = driveInput.boost = false;
         }
       },
@@ -1532,7 +1556,6 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
     const el = document.getElementById('vice-bay-canvas');
     if (el) io.observe(el);
     return () => {
-      window.clearInterval(id);
       document.removeEventListener('visibilitychange', vis);
       io.disconnect();
     };
@@ -1551,7 +1574,13 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
 
   return (
     <div className="relative h-full w-full" id="vice-bay-canvas">
+      {!webglReady ? (
+        <div className="grid h-full w-full place-items-center bg-gradient-to-b from-[#060313] via-[#521a68] to-[#ff5e7a]">
+          <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/85">Warming up Vice Bay…</div>
+        </div>
+      ) : (
       <Canvas
+        frameloop={inView ? 'always' : 'never'}
         dpr={q.dpr}
         shadows={q.shadows ? 'basic' : false}
         camera={{ position: [-6, 3.6, 26], fov: 62 }}
@@ -1596,6 +1625,7 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
           <Vignette darkness={0.62} offset={0.22} />
         </EffectComposer>
       </Canvas>
+      )}
       <HudBridge accent={accent} quality={quality} onQuality={setQuality} />
       <StartOverlay />
       <BoostVignette />
