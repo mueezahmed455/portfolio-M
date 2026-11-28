@@ -1,27 +1,79 @@
-/* 3D hero + WeBuy visuals */
-.hero { position: relative; overflow: hidden; }
+/* Seamless full-viewport 3D hero */
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 100px 0 0;
+}
+
 .hero-canvas {
-  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-.hero-canvas canvas { width: 100% !important; height: 100% !important; display: block; }
-.hero-layout, .hero-bottom, .hero-gridline { position: relative; z-index: 2; }
+
+.hero-canvas canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.hero::before { opacity: 0.12; z-index: 1; }
+.hero::after { z-index: 1; opacity: 0.5; }
+.hero-gridline { z-index: 1; opacity: 0.5; }
+.hero-layout, .hero-bottom { position: relative; z-index: 2; }
+.hero-layout {
+  min-height: calc(100vh - 200px);
+  min-height: calc(100dvh - 200px);
+  align-items: center;
+}
+
+.hero-copy { position: relative; }
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  inset: -40px -60px -40px -40px;
+  background: radial-gradient(ellipse at 30% 50%, rgba(17, 27, 36, 0.75) 0%, rgba(17, 27, 36, 0.35) 55%, transparent 75%);
+  pointer-events: none;
+  z-index: -1;
+}
+
 .hero-art-3d {
-  min-height: 380px; display: flex; flex-direction: column; justify-content: space-between;
-  background: rgba(12, 22, 30, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(216, 239, 121, 0.18);
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: rgba(12, 22, 30, 0.42);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(216, 239, 121, 0.16);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
-.hero-art-3d .art-title-row h2 { font-size: 22px; }
+.hero-art-3d .art-title-row h2 { font-size: clamp(20px, 2.2vw, 26px); }
+
 @media (max-width: 900px) {
-  .hero-art-3d { min-height: 280px; }
-  .hero-canvas { opacity: 0.7; }
+  .hero { min-height: auto; padding-top: 80px; }
+  .hero-layout { min-height: auto; grid-template-columns: 1fr; }
+  .hero-art-3d { min-height: 220px; order: -1; }
+  .hero-canvas { opacity: 0.55; }
 }
+
 .project-card {
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.25s ease;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.25s ease;
 }
-.project-card:hover { transform: translateY(-8px) scale(1.01); }
+.project-card:hover { transform: translateY(-8px) scale(1.008); }
+
 .js [data-reveal] {
-  opacity: 0; transform: translateY(28px);
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .js [data-reveal].is-visible { opacity: 1; transform: none; }
 
@@ -40,16 +92,17 @@
 .webuy-bar > span { width: 5px; height: 5px; border-radius: 50%; background: #7d918b; }
 .webuy-bar small { margin-left: 6px; color: #82958d; font-family: var(--mono); font-size: 8px; }
 .webuy-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
-.webuy-row b {
-  color: var(--lime); font-family: var(--display); font-size: 28px; letter-spacing: -0.04em;
-}
+.webuy-row b { color: var(--lime); font-family: var(--display); font-size: 28px; letter-spacing: -0.04em; }
 .webuy-row span { color: #8fa09b; font-family: var(--mono); font-size: 9px; }
-.webuy-meta {
-  color: #758b86; font-family: var(--mono); font-size: 8px;
-  letter-spacing: 0.06em; margin-bottom: 12px;
-}
+.webuy-meta { color: #758b86; font-family: var(--mono); font-size: 8px; letter-spacing: 0.06em; margin-bottom: 12px; }
 .webuy-shield {
   display: inline-block; padding: 5px 10px;
   border: 1px solid rgba(216, 239, 121, 0.35);
   color: var(--lime); font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em;
+}
+
+.hero-scan {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  opacity: 0.4; mix-blend-mode: multiply;
 }
