@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { LabExperience } from '@/components/interactive/LabExperience';
+import { ViceBaySection } from '@/components/interactive/ViceBaySection';
 import { SystemsIndex } from '@/components/interactive/SystemsIndex';
 import { PracticeAreas } from '@/components/site/PracticeAreas';
 import { ExperiencePreview } from '@/components/site/ExperiencePreview';
@@ -41,7 +42,7 @@ function ResearchSection() {
       <div className="shell">
         <div className="grid overflow-hidden rounded-xl border border-white/[0.09] bg-elevated/60 lg:grid-cols-2">
           <div className="p-6 sm:p-8 md:p-10">
-            <p className="mono-label">Research &amp; learning</p>
+            <p className="mono-label">Research & learning</p>
             <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-600">
               {research.code} / research note 001
             </p>
@@ -126,6 +127,7 @@ export default function HomePage() {
   return (
     <main id="main-content">
       <LabExperience />
+      <ViceBaySection />
       <SystemsIndex />
       <PracticeAreas />
       <ExperiencePreview />
@@ -145,7 +147,7 @@ export default function HomePage() {
               How I tend to work.
             </h2>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
-              The same three constraints show up whether I&apos;m building an
+              The same three constraints show up whether I'm building an
               agent runtime, a backend platform, a commerce workflow or a
               browser prototype.
             </p>
