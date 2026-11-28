@@ -79,7 +79,15 @@ function useDriveKeys() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     lastInputAt.t = performance.now();
+    const isTyping = (t: EventTarget | null) => {
+      const el = t as HTMLElement | null;
+      if (!el) return false;
+      if (el.isContentEditable) return true;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
+      return !!el.closest?.('[role="dialog"], input, textarea, select');
+    };
     const down = (e: KeyboardEvent) => {
+      if (isTyping(e.target)) return;
       if (e.code === 'KeyR') {
         touchInput();
         gameState.resetRequested = true;
@@ -125,6 +133,7 @@ function useDriveKeys() {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     };
     const up = (e: KeyboardEvent) => {
+      if (isTyping(e.target)) return;
       touchInput();
       switch (e.code) {
         case 'KeyW':
@@ -1691,9 +1700,38 @@ export function MiamiDriveHUD({
 
 function StartOverlay() {
   useSyncExternalStore(subscribeGame, getGameVersion);
+  const btnRef = React.useRef<HTMLButtonElement>(null);
+  const start = React.useCallback(() => {
+    if (gameState.started) return;
+    gameState.started = true;
+    gameState.muted = false;
+    lastInputAt.t = performance.now();
+    bumpGame();
+  }, []);
+
+  React.useEffect(() => {
+    if (gameState.started) return;
+    btnRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+        e.preventDefault();
+        start();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [start]);
+
   if (gameState.started) return null;
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/45 p-6 backdrop-blur-[2px]">
+    <div
+      className="absolute inset-0 z-30 flex items-center justify-center bg-black/45 p-6 backdrop-blur-[2px] pointer-events-auto"
+      onPointerDown={(e) => {
+        if (e.target === e.currentTarget) start();
+      }}
+    >
       <div className="max-w-md rounded-2xl border border-white/15 bg-black/75 p-8 text-center shadow-2xl backdrop-blur-xl">
         <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#ff5e7a]">Vice Bay // sunset strip</div>
         <h2 className="mt-2 font-display text-4xl font-bold tracking-tight text-white">
@@ -1704,21 +1742,51 @@ function StartOverlay() {
           SHIPYARD — to stack score and laps.
         </p>
         <button
-          onClick={() => {
-            gameState.started = true;
-            gameState.muted = false;
-            lastInputAt.t = performance.now();
-            bumpGame();
-          }}
-          className="mt-5 w-full rounded-full bg-[#ff5e7a] px-6 py-3.5 font-mono text-[12px] font-bold uppercase tracking-[0.18em] text-black transition-transform hover:scale-[1.02] active:scale-[0.98]"
+          ref={btnRef}
+          type="button"
+          onClick={start}
+          className="mt-5 w-full rounded-full bg-[#ff5e7a] px-6 py-3.5 font-mono text-[12px] font-bold uppercase tracking-[0.18em] text-black transition-transform hover:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.98]"
         >
           Start engine
         </button>
         <div className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
-          WASD / arrows · SHIFT boost · R reset · C camera · M mute
+          Enter or click to start · WASD / arrows · SHIFT boost · R reset · C camera · M mute
         </div>
       </div>
     </div>
+  );
+}
+
+function PostChain({
+  quality,
+  q,
+}: {
+  quality: QualityMode;
+  q: (typeof QUALITY)[QualityMode];
+}) {
+  const gl = useThree((state) => state.gl);
+  // Half-float colour buffers need EXT_color_buffer_float. Without it the composer
+  // can present a black frame, so fall back to LDR instead of failing silently.
+  const halfFloat = React.useMemo(() => {
+    const ctx = gl.getContext() as WebGL2RenderingContext | WebGLRenderingContext;
+    if (!ctx) return false;
+    const ext = (ctx.getExtension('EXT_color_buffer_half_float') ||
+      ctx.getExtension('EXT_color_buffer_float')) as unknown;
+    return !!ext;
+  }, [gl]);
+
+  return (
+    <EffectComposer
+      key={`${quality}-${halfFloat ? 'hdr' : 'ldr'}`}
+      multisampling={q.shadows ? 4 : 0}
+      frameBufferType={halfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType}
+    >
+      {q.shadows ? null : <SMAA />}
+      <Bloom intensity={q.bloom * 1.1} luminanceThreshold={0.72} luminanceSmoothing={0.32} mipmapBlur radius={0.72} />
+      {quality !== 'performance' && <Noise opacity={0.05} />}
+      <Vignette darkness={0.62} offset={0.22} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+    </EffectComposer>
   );
 }
 
@@ -1793,6 +1861,8 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
   const q = QUALITY[quality];
   const [webglReady, setWebglReady] = React.useState(false);
   const [inView, setInView] = React.useState(true);
+  const [hidden, setHidden] = React.useState(false);
+  const rootRef = React.useRef<HTMLDivElement>(null);
 
   // Idle-gate WebGL: first paint / LCP never waits on shader compile
   React.useEffect(() => {
@@ -1805,9 +1875,9 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
     };
     if (document.readyState === 'complete') {
       if ('requestIdleCallback' in window) {
-        (window as unknown as { requestIdleCallback: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback(go, { timeout: 2500 });
+        (window as unknown as { requestIdleCallback: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback(go, { timeout: 1200 });
       }
-      const fallback = window.setTimeout(go, 900);
+      const fallback = window.setTimeout(go, 500);
       return () => window.clearTimeout(fallback);
     }
     const onLoad = () => window.setTimeout(go, 600);
@@ -1820,29 +1890,38 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
   }, []);
 
   React.useEffect(() => {
-    const vis = () => {
-      if (document.hidden) {
-        driveInput.forward = driveInput.back = driveInput.left = driveInput.right = driveInput.boost = false;
-      }
+    const clearInput = () => {
+      driveInput.forward = driveInput.back = driveInput.left = driveInput.right = driveInput.boost = false;
     };
+    const vis = () => {
+      setHidden(document.hidden);
+      if (document.hidden) clearInput();
+    };
+    setHidden(document.hidden);
     document.addEventListener('visibilitychange', vis);
+    return () => document.removeEventListener('visibilitychange', vis);
+  }, []);
+
+  // Observe the real root element (not a document lookup), after the node exists.
+  // rootMargin keeps the loop alive through small scroll jitter; a visible element
+  // can never leave the scene stuck on 'never'.
+  React.useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    setInView(true);
+    if (!('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries[0].isIntersecting;
-        setInView(visible);
-        if (!visible) {
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        if (!entry.isIntersecting) {
           driveInput.forward = driveInput.back = driveInput.left = driveInput.right = driveInput.boost = false;
         }
       },
-      { threshold: 0 }
+      { threshold: 0, rootMargin: '240px 0px' }
     );
-    const el = document.getElementById('vice-bay-canvas');
-    if (el) io.observe(el);
-    return () => {
-      document.removeEventListener('visibilitychange', vis);
-      io.disconnect();
-    };
-  }, []);
+    io.observe(el);
+    return () => io.disconnect();
+  }, [webglReady]);
 
   if (reduced) {
     return (
@@ -1856,14 +1935,20 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
   }
 
   return (
-    <div className="relative h-full w-full" id="vice-bay-canvas">
+    <div
+      ref={rootRef}
+      id="vice-bay-canvas"
+      tabIndex={-1}
+      onPointerDown={() => rootRef.current?.focus({ preventScroll: true })}
+      className="relative h-full w-full outline-none"
+    >
       {!webglReady ? (
         <div className="grid h-full w-full place-items-center bg-gradient-to-b from-[#060313] via-[#521a68] to-[#ff5e7a]">
           <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/85">Warming up Vice Bay…</div>
         </div>
       ) : (
       <Canvas
-        frameloop={inView ? 'always' : 'never'}
+        frameloop={!hidden && inView ? 'always' : 'never'}
         dpr={q.dpr}
         shadows={q.shadows ? true : false}
         camera={{ position: [-6, 3.6, 26], fov: 62, near: 0.1, far: 400 }}
@@ -1909,13 +1994,7 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
         <CheckpointRings accent={accent} />
         <StreetCar accent={accent} shadows={q.shadows} onMove={() => {}} />
         <EngineAudio />
-        <EffectComposer key={quality} multisampling={q.shadows ? 4 : 0} frameBufferType={THREE.HalfFloatType}>
-          {q.shadows ? null : <SMAA />}
-          <Bloom intensity={q.bloom * 1.1} luminanceThreshold={0.72} luminanceSmoothing={0.32} mipmapBlur radius={0.72} />
-          {quality !== 'performance' && <Noise opacity={0.05} />}
-          <Vignette darkness={0.62} offset={0.22} />
-          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-        </EffectComposer>
+        <PostChain quality={quality} q={q} />
       </Canvas>
       )}
       <HudBridge accent={accent} quality={quality} onQuality={setQuality} />

@@ -1,21 +1,21 @@
-# Vice Bay playability fix (applied locally as 7aff0d8)
+# Vice Bay playability
 
-## Root causes
-1. IntersectionObserver used getElementById before stable layout; frameloop could stick on `never`.
-2. Start overlay lacked explicit pointer-events-auto in some stacking contexts.
-3. EffectComposer HalfFloatType blacks out on some GPUs.
-4. Mobile help chrome could compete with touch pads.
-5. Keyboard handlers were passive so preventDefault failed for arrows.
+## Fixed
+1. **Frameloop freeze.** The observer now watches the game root ref (not a `getElementById`
+   lookup) and re-arms once WebGL is ready, with a 240px rootMargin. The loop is
+   `!document.hidden && inView`, so a hidden tab or a scrolled-off hero stops rendering
+   but a visible canvas can never stick on `never`.
+2. **Start control.** Overlay is `pointer-events-auto`, the button autofocuses, Enter
+   starts, and a click on the backdrop starts. The game root takes focus on pointer down.
+3. **Dead frame on some GPUs.** `PostChain` probes `EXT_color_buffer_half_float` /
+   `EXT_color_buffer_float` and only uses `HalfFloatType` when the context advertises it;
+   otherwise it renders LDR. ACES tonemapping runs either way.
+4. **Keyboard.** Drive handlers ignore events originating in inputs, textareas, selects,
+   contenteditable or dialogs, so typing in the command palette or contact form never
+   drives the car and never has Space preventDefault-ed.
+5. **Mobile.** The wrapper help bar is removed; the game HUD owns controls and the touch
+   pads are the only bottom chrome below `sm`.
 
-## Fixes in MiamiDriveGame.tsx (local commit 7aff0d8)
-- rootRef + IntersectionObserver after webglReady
-- shouldLoop = inView || playing
-- faster idle-gate (400ms/2s)
-- StartOverlay pointer-events-auto, Enter/click to start
-- keydown/keyup passive:false, preventDefault on all drive keys
-- EffectComposer without HalfFloatType
-- tabIndex + focus on pointer down
-
-TopologyWrapper.tsx already pushed: mobile chrome hidden, z-index fixed.
-
-Pull/push local branch commit 7aff0d8 to finish deploy.
+## Deliberately unchanged
+- Hidden tab pauses rendering; it does not tear down the scene.
+- Reduced motion keeps the static poster instead of the canvas.

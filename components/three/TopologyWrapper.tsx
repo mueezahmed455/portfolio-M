@@ -98,11 +98,6 @@ export function TopologyWrapper({
       <div className="absolute inset-0 z-0">
         <MiamiDriveGame activeDomain={activeDomain} />
       </div>
-
-      <div className="pointer-events-none absolute inset-x-4 bottom-3 z-[5] hidden flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-black/55 px-3 py-2.5 font-mono text-[9px] uppercase tracking-[0.08em] text-zinc-400 backdrop-blur-xl sm:flex">
-        <span className="truncate">{meta.description}</span>
-        <span className="shrink-0 text-zinc-500">WASD · SHIFT boost · R reset · C camera · chase the rings</span>
-      </div>
       </div>
     </div>
   );
