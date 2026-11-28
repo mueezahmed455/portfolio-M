@@ -73,7 +73,7 @@ export function TopologyWrapper({
           Vice Bay // {meta.short}
         </span>
         <span className="hidden rounded-full border border-white/10 bg-black/40 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-zinc-400 backdrop-blur-md sm:inline">
-          60fps · WebGL2 · free drive
+          bloom · reflections · free drive
         </span>
       </div>
 
@@ -88,7 +88,7 @@ export function TopologyWrapper({
 
       <div className="pointer-events-none absolute inset-x-4 bottom-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-black/55 px-3 py-2.5 font-mono text-[9px] uppercase tracking-[0.08em] text-zinc-400 backdrop-blur-xl">
         <span className="truncate">{meta.description}</span>
-        <span className="shrink-0 text-zinc-500">WASD / arrows · SHIFT boost · drive to districts</span>
+        <span className="shrink-0 text-zinc-500">WASD · SHIFT boost · R reset · C camera · chase the rings</span>
       </div>
     </div>
   );
