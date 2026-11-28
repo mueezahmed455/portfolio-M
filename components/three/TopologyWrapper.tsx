@@ -3,15 +3,15 @@
 import dynamic from 'next/dynamic';
 import { DOMAIN_META, type WorkbenchDomain } from '@/content/profile';
 
-const SystemTopologyCanvas = dynamic(
-  () => import('@/components/three/SystemTopologyCanvas'),
+const MiamiDriveGame = dynamic(
+  () => import('@/components/three/MiamiDriveGame'),
   {
     ssr: false,
     loading: () => (
       <div className="flex h-full w-full flex-col items-center justify-center gap-3">
-        <div className="h-10 w-10 animate-spin rounded-full border border-white/10 border-t-[#d8ef79]" />
+        <div className="h-10 w-10 animate-spin rounded-full border border-white/10 border-t-[#ff5e7a]" />
         <div className="font-mono text-[10px] tracking-[0.2em] text-zinc-600">
-          INITIALISING FOUNDRY…
+          LOADING VICE BAY…
         </div>
       </div>
     ),
@@ -70,25 +70,25 @@ export function TopologyWrapper({
             className="h-1.5 w-1.5 animate-pulse rounded-full"
             style={{ backgroundColor: meta.accentHex }}
           />
-          Live render // {meta.short}
+          Vice Bay // {meta.short}
         </span>
         <span className="hidden rounded-full border border-white/10 bg-black/40 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-zinc-400 backdrop-blur-md sm:inline">
-          60fps · WebGL2 · shader core
+          60fps · WebGL2 · free drive
         </span>
       </div>
 
       <div className="pointer-events-none absolute right-4 top-4 z-10 hidden flex-col items-end gap-1 font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-500 sm:flex">
-        <span className="tick">SYS.CORE — v2027.1</span>
-        <span style={{ color: meta.accentHex }}>● tracking pointer</span>
+        <span className="tick">VICE.BAY — v2027.1</span>
+        <span style={{ color: meta.accentHex }}>● WASD to drive</span>
       </div>
 
       <div className="absolute inset-0 pt-8">
-        <SystemTopologyCanvas activeDomain={activeDomain} />
+        <MiamiDriveGame activeDomain={activeDomain} />
       </div>
 
       <div className="pointer-events-none absolute inset-x-4 bottom-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-black/55 px-3 py-2.5 font-mono text-[9px] uppercase tracking-[0.08em] text-zinc-400 backdrop-blur-xl">
         <span className="truncate">{meta.description}</span>
-        <span className="shrink-0 text-zinc-500">Drag to orbit · move to parallax</span>
+        <span className="shrink-0 text-zinc-500">WASD / arrows · SHIFT boost · drive to districts</span>
       </div>
     </div>
   );

@@ -277,8 +277,30 @@ export const profile: Profile = {
         'C++ (programming since Year 6)',
         'Lock-free & bounded concurrent data structures',
         'WAL/SSTable storage, AES-256-GCM at rest',
+        'Custom async executor: wakers, epoll reactor, Loom',
+        'Userspace TCP/IP with retransmit + loss injection',
         'Criterion benchmarks & reproducible measurement',
         'Linux perf, flamegraphs & bottleneck analysis',
+      ],
+    },
+    {
+      group: 'Backend problem-solving',
+      items: [
+        'Axum + Tower: timeouts, tracing, rate limits',
+        'SQLx compile-checked queries + transactional outbox',
+        'Idempotency keys & exactly-once billing paths',
+        'p99 budgets, EXPLAIN ANALYZE, k6 profiles',
+        'Backpressure, deadlines & saga compensation',
+        'Wireshark-verified protocol fixtures',
+      ],
+    },
+    {
+      group: 'Bare metal & OS',
+      items: [
+        'x86_64 UEFI boot, GDT/TSS, 4-level paging',
+        'Rust no_std, slab allocator, preemptive scheduler',
+        'Virtio-block/net drivers + policy syscall gate',
+        'QEMU serial logs, page-fault + preemption traces',
       ],
     },
     {
@@ -2057,6 +2079,182 @@ export const profile: Profile = {
       scopeNote:
         'Storage-engine reference build verified under fault injection on a single test cluster. Key-management integration surface is documented for operators; no production durability SLA is claimed beyond the tested harness.',
     },
+    {
+      slug: 'forge-microkernel',
+      code: 'OS-02',
+      name: 'Forge Microkernel',
+      discipline: 'Embedded systems',
+      status: 'Boots on QEMU',
+      live: false,
+      role: 'OS & systems engineer',
+      tagline:
+        'Bare-metal x86_64 microkernel in Rust: UEFI boot, 4-level paging, preemptive scheduler, virtio drivers and a policy syscall gate for agent actions.',
+      stack: ['Rust', 'no_std', 'x86_64', 'UEFI', 'virtio', 'QEMU'],
+      links: [],
+      problem:
+        'A general-purpose Linux kernel is millions of lines of trusted code that autonomous agents and payment paths must blindly trust, with no auditable boundary where a policy engine can approve or deny a driver or disk action. A minimal bare-metal kernel gives founders a verifiable base where every privileged transition passes through an explicit policy check.',
+      architecture:
+        'Rust no_std kernel booting via UEFI into 64-bit long mode with GDT and TSS isolation, remapped dual-PIC interrupts and a 4-level page table with physical-offset translation. A slab allocator backs a round-robin preemptive scheduler with SysV64 context switches, while a virtio-block and virtio-net driver layer feeds an in-memory virtual filesystem and shell. Every driver I/O syscall traps through a capability-checked policy gate before touching hardware.',
+      tradeoff:
+        'A microkernel with IPC message passing costs extra context switches versus a monolithic design, but fault isolation and a single auditable gate outweigh raw syscall speed for a policy-first control plane.',
+      adr: {
+        code: 'ADR-032',
+        title: 'Microkernel IPC gate over monolithic syscalls',
+        decision:
+          'Isolate drivers in separate protection rings and force all I/O through a capability-checked IPC gate.',
+        consequence:
+          'Every privileged action becomes inspectable and deniable; IPC latency is accepted as the price of verifiability.',
+      },
+      facts: [
+        {
+          label: 'Kernel primitives',
+          items: [
+            'UEFI boot with GDT/TSS isolation',
+            '4-level paging with offset translation',
+            'Preemptive scheduler with context switches',
+            'Virtio drivers with policy syscall gate',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'QEMU boot log with serial output, page-fault handler tests and scheduler preemption traces proving deterministic task switches.',
+        },
+      ],
+      scopeNote:
+        'Bare-metal reference kernel booting on QEMU x86_64 with documented hardware limits. No SMP, userspace process model or production driver coverage is claimed beyond the tested build.',
+    },
+    {
+      slug: 'axum-billing-core',
+      code: 'BE-02',
+      name: 'Axum Billing Core',
+      discipline: 'Backend engineering',
+      status: 'Verified backend service',
+      live: false,
+      role: 'Backend & Rust engineer',
+      tagline:
+        'Hardened Rust billing API on Axum and Postgres: JWT auth, transactional outbox, idempotent webhooks and p99 latency budgets.',
+      stack: ['Rust', 'Axum', 'Tokio', 'PostgreSQL', 'SQLx', 'Stripe'],
+      links: [],
+      problem:
+        'Billing endpoints that accept retries, duplicate webhooks and slow queries will double-charge customers or time out under load, and stringly-typed errors hide whether a failure was a validation bug, an auth gap or a database race. A backend must prove exactly-once money movement with typed errors and replayable tests.',
+      architecture:
+        'Axum service on Tokio with Tower middleware for timeouts, tracing and per-tenant rate limits, backed by PostgreSQL through SQLx compile-checked queries. Writes flow through a transactional outbox so webhook handlers and ledger inserts commit atomically, guarded by idempotency keys with unique constraints. Criterion and k6 harnesses assert p99 latency while fault-injection replays duplicate and out-of-order webhooks.',
+      tradeoff:
+        'Compile-checked SQL and transactional outbox writes add migration discipline and an extra table write per request, but eliminate an entire class of double-charge and lost-write bugs found in ORM-string query stacks.',
+      adr: {
+        code: 'ADR-033',
+        title: 'Transactional outbox with idempotency keys over fire-and-forget handlers',
+        decision:
+          'Commit every side effect through a durable outbox row with a unique idempotency key inside the same database transaction.',
+        consequence:
+          'Retries become safe replays with byte-identical outcomes; each request pays one extra indexed write.',
+      },
+      facts: [
+        {
+          label: 'Backend guarantees',
+          items: [
+            'Typed errors with thiserror and IntoResponse',
+            'JWT middleware with scoped claims',
+            'Transactional outbox with idempotency keys',
+            'k6 p99 budgets with EXPLAIN ANALYZE plans',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Replay suite proving duplicate webhooks produce single payouts, plus load profile documenting p99 latency under sustained concurrent billing traffic.',
+        },
+      ],
+      scopeNote:
+        'Backend reference service verified with replay and load suites on a seeded database. No PCI scope, live money movement or production SLO is claimed beyond the tested harness.',
+    },
+    {
+      slug: 'rust-async-executor',
+      code: 'SYS-05',
+      name: 'Rust Async Executor',
+      discipline: 'Backend engineering',
+      status: 'Verified runtime primitive',
+      live: false,
+      role: 'Systems engineer',
+      tagline:
+        'From-scratch async executor in Rust: custom waker, intrusive task queue, reactor with epoll and Loom-checked concurrency.',
+      stack: ['Rust', 'epoll', 'Waker', 'Loom', 'Criterion', 'Unsafe'],
+      links: [],
+      problem:
+        'Using Tokio as a black box hides how futures are polled, how wakeups avoid lost notifications and how a reactor scales with thousands of sockets, leaving engineers unable to debug stalls or reason about backpressure. Building a minimal executor exposes the exact machinery behind async Rust.',
+      architecture:
+        'Single-threaded and multi-threaded executor with an intrusive lock-free ready queue, manual Waker vtable with reference-counted task handles and an epoll-based reactor translating readiness into wakeups. A timer wheel supports sleep futures while backpressure is enforced through bounded channels. Loom model-checks the queue under preemption and Criterion compares spawn, yield and echo throughput against Tokio on loopback sockets.',
+      tradeoff:
+        'A hand-rolled waker and intrusive queue demand careful unsafe reasoning about pinning and lifetimes, but produce a fully auditable runtime with no hidden task allocation or scheduler magic.',
+      adr: {
+        code: 'ADR-034',
+        title: 'Intrusive ready queue with manual wakers over boxed task lists',
+        decision:
+          'Store task links inside task allocations and implement the Waker vtable manually with atomic refcounts.',
+        consequence:
+          'Zero-allocation wake paths and exact drop semantics; unsafe code is fenced behind a small audited module with Miri checks.',
+      },
+      facts: [
+        {
+          label: 'Runtime primitives',
+          items: [
+            'Custom Waker with atomic refcounts',
+            'Lock-free intrusive ready queue',
+            'epoll reactor with timer wheel',
+            'Bounded channels with backpressure',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Loom preemption tests with zero data races plus Criterion echo benchmarks comparing throughput and tail latency against Tokio baselines.',
+        },
+      ],
+      scopeNote:
+        'Runtime study verified with model checking and benchmarks on Linux. No production scheduler fairness, work-stealing or I/O breadth is claimed beyond the tested executor.',
+    },
+    {
+      slug: 'tcp-from-scratch',
+      code: 'NET-01',
+      name: 'TCP From Scratch',
+      discipline: 'Backend engineering',
+      status: 'Verified network stack',
+      live: false,
+      role: 'Network systems engineer',
+      tagline:
+        'Userspace IPv4/TCP and HTTP/1.1 stack in Rust: handshake state machine, retransmit timers, zero-copy parsing and loss-injection proofs.',
+      stack: ['Rust', 'TUN/TAP', 'TCP', 'HTTP/1.1', 'DNS', 'Wireshark'],
+      links: [],
+      problem:
+        'Backend engineers who have never implemented retransmission, window management or zero-copy parsing cannot reason about tail latency, head-of-line blocking or why a proxy stalls under packet loss. A from-scratch stack makes every byte, timer and state transition visible and testable.',
+      architecture:
+        'Userspace IPv4 stack on TUN/TAP with ARP resolution, a TCP state machine covering SYN, ESTABLISHED, FIN and RST paths, retransmission timers with exponential backoff and receive-window flow control. HTTP/1.1 parsing uses zero-copy slices over the reassembly buffer, while a minimal DNS client resolves test domains. Loss-injection harnesses drop, duplicate and reorder packets against fixtures verified with packet captures.',
+      tradeoff:
+        'Userspace packet processing pays extra copies and context switches versus the kernel fast path, but every timer and transition becomes unit-testable without root or kernel modules.',
+      adr: {
+        code: 'ADR-035',
+        title: 'Userspace TCP on TUN over kernel bypass frameworks',
+        decision:
+          'Implement TCP in userspace on a TUN device with plain sockets instead of DPDK or kernel modules.',
+        consequence:
+          'The stack runs anywhere with TUN access and stays fully testable; peak packet rates trail kernel and DPDK paths by design.',
+      },
+      facts: [
+        {
+          label: 'Protocol coverage',
+          items: [
+            'TCP handshake, teardown and RST paths',
+            'Retransmit timers with backoff',
+            'Zero-copy HTTP/1.1 response parsing',
+            'DNS resolution with capture fixtures',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Interop suite against curl fixtures plus loss-injection runs proving correct reassembly and identical fetched bytes under drop and reorder faults.',
+        },
+      ],
+      scopeNote:
+        'Protocol study verified against local fixtures and packet captures. No congestion-control tuning, TLS or high-pps performance claim is made beyond the tested harness.',
+    },
   ] satisfies Project[],
 };
 
@@ -2082,9 +2280,13 @@ export const practiceAreas: PracticeArea[] = [
     title: 'Backend, systems & security',
     summary:
       'PostgreSQL with row-level security, zero-trust mTLS gateways, SLSA supply-chain gates, encrypted storage engines, io_uring transfer paths, distributed tracing and presigned upload pipelines.',
-    proof: 'Postgres · RLS · mTLS · SLSA · io_uring',
+    proof: 'Postgres · RLS · mTLS · SLSA · io_uring · no_std',
     slugs: [
       'multitenant-saas-starter',
+      'axum-billing-core',
+      'rust-async-executor',
+      'tcp-from-scratch',
+      'forge-microkernel',
       'zero-trust-api-gateway',
       'supply-chain-attestor',
       'encrypted-kv-store',
@@ -2292,7 +2494,7 @@ export const experience: ExperienceEntry[] = [
       'WeBuyAnyVehicle (2026–2027): serverless Flask + PostgreSQL quotes platform with JWT admin, QStash email, Redis limits, CSP/HSTS — live and converting.',
       'The Kebab Lab (2026–2027): Next.js + Supabase commerce OS with server-side re-pricing, signed Stripe webhooks, kitchen display and analytics — 1,800+ live orders.',
       'AUZBIZ + Dragon-Tech: travel platform (NextAuth, tours/visa flows) and 17-SKU storefront (Firebase, synced carts, test-mode Stripe) — both live.',
-      'Reference builds: RLS SaaS starter (k6-verified), zero-trust mTLS gateway, SLSA supply-chain gate, encrypted KV store, Stripe Connect idempotent payouts — reused in every 2027 client SOW.',
+      'Reference builds: RLS SaaS starter (k6-verified), Axum billing core, async executor, userspace TCP, Forge microkernel, zero-trust mTLS gateway, SLSA supply-chain gate, encrypted KV store, Stripe Connect payouts — reused in every 2027 client SOW.',
     ],
     slugs: [
       'webuyanyvehicle',
@@ -2300,6 +2502,10 @@ export const experience: ExperienceEntry[] = [
       'dragon-tech',
       'auzbiz',
       'multitenant-saas-starter',
+      'axum-billing-core',
+      'rust-async-executor',
+      'tcp-from-scratch',
+      'forge-microkernel',
       'zero-trust-api-gateway',
       'supply-chain-attestor',
       'encrypted-kv-store',
@@ -2361,9 +2567,12 @@ export const skillGroups: SkillGroup[] = [
     id: 'backend-data',
     title: 'Backend and data platforms',
     summary:
-      'Ships multi-tenant PostgreSQL with row-level security, Redis-backed queues and idempotent payment paths. Recent work adds a zero-trust mTLS gateway, an encrypted WAL-based KV store and an io_uring file replicator — every claim backed by isolation tests, replay suites and benchmarks.',
+      'Ships multi-tenant PostgreSQL with row-level security, Rust Axum billing cores, custom async runtimes and from-scratch TCP — plus a zero-trust mTLS gateway, encrypted WAL-based KV store and io_uring replicator. Every claim backed by isolation tests, replay suites, Loom checks and benchmarks.',
     items: [
       'PostgreSQL: row-level security, indexing, EXPLAIN ANALYZE query plans',
+      'Rust Axum + SQLx: typed errors, transactional outbox, p99 budgets',
+      'Custom async executor: wakers, epoll reactor, Loom model-checks',
+      'Userspace TCP/HTTP with retransmit timers + loss injection',
       'Drizzle ORM and zero-downtime migrations',
       'Redis: caching, pub/sub, per-tenant token-bucket limits',
       'Message queues and background jobs (BullMQ / Postgres-backed + DLQ)',
@@ -2373,6 +2582,9 @@ export const skillGroups: SkillGroup[] = [
     ],
     slugs: [
       'multitenant-saas-starter',
+      'axum-billing-core',
+      'rust-async-executor',
+      'tcp-from-scratch',
       'zero-trust-api-gateway',
       'encrypted-kv-store',
       'io-uring-replicator',
@@ -2475,16 +2687,21 @@ export const skillGroups: SkillGroup[] = [
     id: 'systems-embedded',
     title: 'Systems engineering & embedded',
     summary:
-      'Owns the hot path: lock-free queues, io_uring zero-copy transfer, an encrypted WAL-based KV store and ESP32 telemetry fleets — each with reproducible benchmarks, crash-recovery proofs and stated hardware limits.',
+      'Owns the hot path: bare-metal microkernel, lock-free queues, io_uring zero-copy transfer, custom async executor, userspace TCP and an encrypted WAL-based KV store — each with reproducible benchmarks, crash-recovery proofs and stated hardware limits.',
     items: [
-      'Rust (Tokio, io_uring) and C++ (programming since Year 6)',
+      'Rust (Tokio, io_uring, no_std) and C++ (programming since Year 6)',
+      'Bare-metal x86_64: UEFI, paging, scheduler, virtio + policy gate',
       'Lock-free queues, WAL/SSTables, AES-256-GCM storage engines',
+      'Custom wakers, epoll reactor, userspace TCP retransmission',
       'Zero-copy I/O, checksummed chunking, crash-safe resume',
       'Criterion benchmarks with documented hardware baselines',
       'ESP32 MQTT fleets, TimescaleDB, sensor fusion, watchdog recovery',
       'Raspberry Pi 5, Pixhawk flight controllers, Hailo-8L NPU',
     ],
     slugs: [
+      'forge-microkernel',
+      'rust-async-executor',
+      'tcp-from-scratch',
       'io-uring-replicator',
       'encrypted-kv-store',
       'systems-queue-benchmark',
