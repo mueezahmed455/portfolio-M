@@ -1420,7 +1420,7 @@ export function MiamiDriveHUD({
                 className="rounded px-2 py-1 font-mono text-[9px] text-zinc-300 hover:text-white"
                 aria-label="toggle sound"
               >
-                {muted ? '🔇' : '🔊'}
+                {muted ? 'Muted' : 'Sound'}
               </button>
               <button
                 onClick={(e) => {
@@ -1433,7 +1433,7 @@ export function MiamiDriveHUD({
                 className="rounded px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-zinc-300 hover:text-white"
                 aria-label="toggle camera"
               >
-                {cam === 'chase' ? '🎥' : '🏎️'}
+                {cam === 'chase' ? 'Chase' : 'Hood'}
               </button>
             </div>
           </div>
@@ -1506,7 +1506,7 @@ function StartOverlay() {
           }}
           className="mt-5 w-full rounded-full bg-[#ff5e7a] px-6 py-3.5 font-mono text-[12px] font-bold uppercase tracking-[0.18em] text-black transition-transform hover:scale-[1.02] active:scale-[0.98]"
         >
-          🏁 Start engine
+          Start engine
         </button>
         <div className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
           WASD / arrows · SHIFT boost · R reset · C camera · M mute

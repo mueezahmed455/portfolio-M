@@ -768,7 +768,7 @@ export const profile: Profile = {
         },
         {
           label: 'Verification & proof',
-          text: 'Demonstrated multi-browser concurrent update recording with seamless disconnection/reconnection recovery tests.',
+          text: 'Demonstrated multi-browser concurrent update recording with disconnection/reconnection recovery tests covering missed-event replay.',
         },
       ],
       scopeNote:
@@ -1009,7 +1009,7 @@ export const profile: Profile = {
         decision:
           'Store all user actions immediately in local IndexedDB before background sync, resolving conflicts via version vectors.',
         consequence:
-          'Application functions seamlessly completely offline; requires server-side conflict detection and state reconciliation logic.',
+          'Application keeps the local queue usable offline; requires server-side conflict detection and state reconciliation logic.',
       },
       facts: [
         {
@@ -1315,7 +1315,7 @@ export const profile: Profile = {
         decision:
           'Use Yjs CRDTs for local-first peer synchronization rather than complex central Operational Transformation (OT) servers.',
         consequence:
-          'Enables seamless offline editing and p2p convergence with zero central server lock bottleneck.',
+          'Enables offline editing and p2p convergence without a central server lock bottleneck.',
       },
       facts: [
         {

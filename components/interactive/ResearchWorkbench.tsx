@@ -21,6 +21,7 @@ import {
   DOMAIN_META,
   type WorkbenchDomain,
 } from '@/content/profile';
+import { MacTrafficLights } from '@/components/site/MacWindow';
 
 const DOMAINS = Object.keys(DOMAIN_META) as WorkbenchDomain[];
 
@@ -63,8 +64,19 @@ export function ResearchWorkbench({
     <section
       id="lab"
       aria-labelledby="lab-title"
-      className="scroll-mt-24 overflow-hidden rounded-xl border border-white/[0.09] bg-surface/80"
+      className="mac-window scroll-mt-24 overflow-hidden"
     >
+      <div className="mac-titlebar">
+        <MacTrafficLights />
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-20">
+          <span className="truncate font-mono text-[10px] tracking-[0.08em] text-zinc-300">
+            research-workbench — {meta.short} — async
+          </span>
+        </div>
+        <span className="hidden font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-500 sm:block">
+          client-side · live
+        </span>
+      </div>
       <div className="flex flex-col gap-5 border-b border-white/[0.08] p-5 sm:p-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-xl">
           <p className="mono-label">Interactive workbench / client-side</p>

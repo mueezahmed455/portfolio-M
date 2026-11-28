@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { DOMAIN_META, type WorkbenchDomain } from '@/content/profile';
+import { MacTrafficLights } from '@/components/site/MacWindow';
 
 const MiamiDriveGame = dynamic(
   () => import('@/components/three/MiamiDriveGame'),
@@ -29,8 +30,20 @@ export function TopologyWrapper({
     <div
       role="img"
       aria-label={`Interactive 3D topology for ${meta.short}: ${meta.description}`}
-      className="group relative h-[420px] w-full select-none overflow-hidden rounded-2xl border border-white/[0.1] bg-[#07090c] shadow-[0_40px_120px_-40px_rgba(216,239,121,0.25)] sm:h-[520px] lg:h-[600px]"
+      className="mac-window group relative w-full select-none overflow-hidden"
     >
+      <div className="mac-titlebar">
+        <MacTrafficLights />
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-20">
+          <span className="truncate font-mono text-[10px] tracking-[0.08em] text-zinc-300">
+            vice-bay — {meta.short} — 80×24
+          </span>
+        </div>
+        <span className="hidden font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-500 sm:block">
+          bloom · reflections
+        </span>
+      </div>
+      <div className="relative h-[420px] w-full sm:h-[520px] lg:h-[600px]">
       {/* ambient glow follows domain accent */}
       <div
         aria-hidden="true"
@@ -82,13 +95,14 @@ export function TopologyWrapper({
         <span style={{ color: meta.accentHex }}>● WASD to drive</span>
       </div>
 
-      <div className="absolute inset-0 pt-8">
+      <div className="absolute inset-0">
         <MiamiDriveGame activeDomain={activeDomain} />
       </div>
 
       <div className="pointer-events-none absolute inset-x-4 bottom-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-black/55 px-3 py-2.5 font-mono text-[9px] uppercase tracking-[0.08em] text-zinc-400 backdrop-blur-xl">
         <span className="truncate">{meta.description}</span>
         <span className="shrink-0 text-zinc-500">WASD · SHIFT boost · R reset · C camera · chase the rings</span>
+      </div>
       </div>
     </div>
   );

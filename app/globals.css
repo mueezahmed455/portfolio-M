@@ -266,3 +266,160 @@
     color: #555555 !important;
   }
 }
+
+/* ---- macOS Golden Gate synthetic desktop ---- */
+.gg-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 34% at 50% 62%, rgba(255, 122, 89, 0.5), transparent 70%),
+    radial-gradient(ellipse 90% 30% at 50% 66%, rgba(255, 94, 122, 0.32), transparent 70%),
+    linear-gradient(to bottom,
+      #04030c 0%,
+      #0b0630 26%,
+      #3b1a5e 44%,
+      #93386b 56%,
+      #ff7a59 64%,
+      #2a1440 66%,
+      #0a0718 100%);
+}
+.gg-wallpaper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.75) 1px, transparent 1.4px);
+  background-size: 130px 130px;
+  background-position: 0 0, 40px 60px;
+  opacity: 0.35;
+  mask-image: linear-gradient(to bottom, black 0%, black 38%, transparent 46%);
+}
+.gg-sun {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: min(34vw, 340px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff7d6 0%, #ffd166 34%, #ff7a59 62%, rgba(255,122,89,0) 72%);
+  filter: blur(0.4px);
+  opacity: 0.95;
+}
+.gg-sunlane {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  width: min(30vw, 300px);
+  height: 34%;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, rgba(255,209,102,0.5), rgba(255,94,122,0.16) 55%, transparent 85%);
+  filter: blur(6px);
+}
+.gg-bridge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18%;
+  width: 100%;
+  height: min(30vh, 320px);
+  opacity: 0.96;
+}
+.gg-water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20%;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255,255,255,0.05) 0 1px, transparent 1px 7px),
+    linear-gradient(to bottom, rgba(20,8,28,0.1), rgba(4,3,12,0.88));
+}
+.gg-fog {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 22% at 50% 64%, rgba(255,183,140,0.22), transparent 70%),
+    linear-gradient(to bottom, rgba(4,3,12,0.25), transparent 30%, transparent 62%, rgba(4,3,12,0.55));
+  backdrop-filter: blur(0.2px);
+}
+
+.mac-window {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: linear-gradient(180deg, rgba(28,30,42,0.72), rgba(10,12,18,0.82));
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,0.75), 0 0 0 1px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+}
+.mac-titlebar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.09);
+  background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02));
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+.mac-statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  background: rgba(0,0,0,0.28);
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8b909a;
+}
+
+.mac-menubar {
+  background: rgba(12,12,20,0.55);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.mac-dock {
+  background: rgba(16,16,26,0.55);
+  backdrop-filter: blur(26px) saturate(1.6);
+  -webkit-backdrop-filter: blur(26px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 20px 60px -12px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+
+.mac-dock-icon {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mac-dock-icon:hover {
+  transform: translateY(-6px) scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gg-sun, .gg-sunlane { animation: none; }
+}
+
+/* async window-open: synthetic, staggered, non-blocking */
+@keyframes window-open {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.mac-window {
+  animation: window-open 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mac-window { animation: none; }
+}

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { DM_Mono, DM_Sans, Space_Grotesk } from 'next/font/google';
 import { profile } from '@/content/profile';
 import { SiteHeader } from '@/components/site/SiteHeader';
+import { GoldenGateWallpaper } from '@/components/site/GoldenGateWallpaper';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import './globals.css';
 
@@ -96,7 +97,9 @@ export default function RootLayout({
       lang="en-GB"
       className={`${sans.variable} ${mono.variable} ${display.variable}`}
     >
-      <body className="min-h-screen bg-obsidian font-sans text-zinc-100 antialiased">
+      <body className="min-h-screen bg-[#04030c] font-sans text-zinc-100 antialiased">
+        <GoldenGateWallpaper />
+        <div className="relative" style={{ zIndex: 1 }}>
         <a
           href="#main-content"
           className="fixed left-3 top-3 z-[100] -translate-y-24 rounded-md bg-signal px-3 py-2 font-mono text-xs font-medium text-obsidian transition-transform focus:translate-y-0 print-hide"
@@ -106,6 +109,7 @@ export default function RootLayout({
         <SiteHeader />
         {children}
         <SiteFooter />
+        </div>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

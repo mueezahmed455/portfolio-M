@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Download, Sparkles, MapPin } from 'lucide-react';
 import { TopologyWrapper } from '@/components/three/TopologyWrapper';
+import { MacTrafficLights } from '@/components/site/MacWindow';
 import { ResearchWorkbench } from '@/components/interactive/ResearchWorkbench';
 import {
   DISCIPLINES,
@@ -49,8 +50,14 @@ export function LabExperience() {
           </span>
         </div>
 
-        <div className="shell grid gap-10 py-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-16">
-          <div className="lg:col-span-6">
+        <div className="shell grid gap-10 py-12 lg:grid-cols-12 lg:items-start lg:gap-10 lg:py-16">
+          <div className="mac-window p-6 sm:p-8 lg:col-span-6">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <MacTrafficLights />
+              <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-zinc-500">
+                mueez — zsh
+              </span>
+            </div>
             <p className="hero-rise mono-label flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-signal/30 bg-signal/[0.07] px-2.5 py-1 text-[9px] tracking-[0.14em] text-signal">
                 <Sparkles className="h-3 w-3" /> YC W27 applicant · 2x founder
@@ -71,8 +78,8 @@ export function LabExperience() {
               I&apos;m <span className="font-semibold text-white">Mueez Ahmed</span> — founder of{' '}
               <span className="text-signal">Cognify OS</span> (AI governance) and{' '}
               <span className="text-white">X.Group</span> (automation OS). 26 shipped systems,
-              6 live products, 2,400+ real orders through client builds. From MCP policy
-              gateways to Rust POS terminals — if it touches money, data or agents, I&apos;ve shipped it.
+              6 live products, 2,400+ real orders through client builds. Recent work spans MCP policy
+              gateways, Postgres-backed backends, and Rust POS terminals.
             </p>
 
             <div className="hero-rise-delay-2 mt-8 flex flex-wrap items-center gap-3">
@@ -106,7 +113,7 @@ export function LabExperience() {
               {[
                 { value: `${profile.projects.length}`, label: 'systems shipped' },
                 { value: `${liveCount}`, label: 'live products' },
-                { value: '2.4k+', label: 'orders processed' },
+                { value: '2,400+', label: 'client orders' },
                 { value: `${DISCIPLINES.length}`, label: 'tracks' },
               ].map((stat) => (
                 <div key={stat.label} className="px-4 first:pl-0 last:pr-0">
