@@ -31,6 +31,8 @@ export const driveInput = {
   boost: false,
 };
 
+export const cameraShake = { v: 0 };
+
 export const gameState = {
   speedKmh: 0,
   district: 'OCEAN DRIVE',
@@ -325,6 +327,82 @@ function SunsetDome() {
   );
 }
 
+function LiquidRibbons() {
+  const group = useRef<THREE.Group>(null);
+  const ribbons = useMemo(() => {
+    const mk = (w: number, h: number, curve: number) => {
+      const geo = new THREE.PlaneGeometry(w, h, 48, 1);
+      const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        pos.setZ(i, Math.sin((x / w) * Math.PI) * curve);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    };
+    return [
+      { geo: mk(150, 7, 10), color: '#ffd9a8', opacity: 0.10, pos: [-10, 30, -120] as const, drift: 0.24 },
+      { geo: mk(170, 9, -13), color: '#ff8a7a', opacity: 0.09, pos: [6, 36, -128] as const, drift: -0.18 },
+      { geo: mk(130, 6, 8), color: '#d8ef79', opacity: 0.06, pos: [-24, 24, -112] as const, drift: 0.3 },
+      { geo: mk(190, 11, 15), color: '#7d7bff', opacity: 0.08, pos: [10, 44, -138] as const, drift: -0.12 },
+      { geo: mk(140, 5, -9), color: '#ff5e7a', opacity: 0.07, pos: [0, 27, -118] as const, drift: 0.2 },
+    ];
+  }, []);
+  useFrame((st, delta) => {
+    if (!group.current) return;
+    const dt = Math.min(delta, 0.05);
+    const t = st.clock.elapsedTime;
+    group.current.children.forEach((m, i) => {
+      m.position.x += ribbons[i].drift * dt;
+      if (m.position.x > 30) m.position.x = -30;
+      if (m.position.x < -30) m.position.x = 30;
+      m.rotation.z = Math.sin(t * 0.08 + i * 1.4) * 0.03;
+    });
+  });
+  return (
+    <group ref={group}>
+      {ribbons.map((r, i) => (
+        <mesh key={i} geometry={r.geo} position={[r.pos[0], r.pos[1], r.pos[2]]}>
+          <meshBasicMaterial color={r.color} transparent opacity={r.opacity} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} fog={false} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function AtmosphericDust({ count = 180 }: { count?: number }) {
+  const ref = useRef<THREE.Points>(null);
+  const { pos, seed } = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    const seed = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = -30 + Math.random() * 70;
+      pos[i * 3 + 1] = 0.5 + Math.random() * 22;
+      pos[i * 3 + 2] = -100 + Math.random() * 200;
+      seed[i] = Math.random() * 100;
+    }
+    return { pos, seed };
+  }, [count]);
+  useFrame((st) => {
+    if (!ref.current) return;
+    const t = st.clock.elapsedTime;
+    const a = ref.current.geometry.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < count; i++) {
+      a.setX(i, pos[i * 3] + Math.sin(t * 0.22 + seed[i]) * 1.6);
+      a.setY(i, pos[i * 3 + 1] + Math.sin(t * 0.16 + seed[i] * 1.7) * 0.9);
+    }
+    a.needsUpdate = true;
+  });
+  return (
+    <points ref={ref}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[pos, 3]} />
+      </bufferGeometry>
+      <pointsMaterial color="#ffd9b0" size={0.22} transparent opacity={0.5} depthWrite={false} blending={THREE.AdditiveBlending} sizeAttenuation />
+    </points>
+  );
+}
+
 function Clouds() {
   const tex = useMemo(() => (typeof document === 'undefined' ? null : makeGlowTexture()), []);
   const group = useRef<THREE.Group>(null);
@@ -484,6 +562,14 @@ function StreetLamps({ count = 30 }: { count?: number }) {
               <spriteMaterial map={glowTex} color="#ffbe78" transparent opacity={0.35} depthWrite={false} blending={THREE.AdditiveBlending} />
             </sprite>
           ))}
+      {spots
+        .filter((_, i) => i % 2 === 0)
+        .map((s, i) => (
+          <mesh key={`pool-${i}`} rotation={[-Math.PI / 2, 0, 0]} position={[-4.5, 0.02, s.z]}>
+            <planeGeometry args={[9, 5]} />
+            <meshBasicMaterial color="#ff9d5c" transparent opacity={0.07} depthWrite={false} blending={THREE.AdditiveBlending} />
+          </mesh>
+        ))}
       {/* fake volumetric cones */}
       {spots
         .filter((_, i) => i % 3 === 0)
@@ -1002,6 +1088,7 @@ function StreetCar({
           bumpGame();
         }
         s.speed *= 0.5;
+        cameraShake.v = Math.min(cameraShake.v + 0.7, 1.2);
       }
     }
     for (let i = 0; i < trafficState.length; i++) {
@@ -1016,6 +1103,7 @@ function StreetCar({
         gameState.toastId += 1;
         bumpGame();
         s.speed *= 0.45;
+        cameraShake.v = Math.min(cameraShake.v + 0.5, 1.0);
         s.x += (s.x < t.x ? -1 : 1) * 0.6;
       }
     }
@@ -1061,15 +1149,17 @@ function StreetCar({
       lookAt.set(s.x, 1.1, s.z);
       frame.camera.lookAt(lookAt);
     } else {
+      cameraShake.v *= 1 - Math.min(dt * 3.2, 0.9);
       const camDist = 8.6 + Math.min(Math.abs(s.speed) / 30, 1) * 1.8;
       const camH = 3.5 + Math.min(Math.abs(s.speed) / 30, 1) * 0.55;
       const lateral = -steerInput * Math.min(Math.abs(s.speed) / 14, 1) * 1.1;
       const tx = s.x - Math.sin(s.heading) * camDist + Math.cos(s.heading) * lateral;
       const tz = s.z - Math.cos(s.heading) * camDist - Math.sin(s.heading) * lateral;
+      const shake = cameraShake.v * 0.35 + (boosting ? 0.045 : 0);
       camPos.set(
-        tx + (Math.random() - 0.5) * (boosting ? 0.09 : 0),
-        camH,
-        tz + (Math.random() - 0.5) * (boosting ? 0.09 : 0)
+        tx + (Math.random() - 0.5) * shake,
+        camH + (Math.random() - 0.5) * shake,
+        tz + (Math.random() - 0.5) * shake
       );
       frame.camera.position.lerp(camPos, 1 - Math.pow(0.0008, dt));
       lookAt.set(s.x + Math.sin(s.heading) * 5.5, 1.15, s.z + Math.cos(s.heading) * 5.5);
@@ -1223,6 +1313,28 @@ function StreetCar({
 }
 
 const ringScaleTarget = new THREE.Vector3();
+function NextRingBeacon({ accent }: { accent: string }) {
+  const ref = useRef<THREE.Mesh>(null);
+  const glowTex = useMemo(() => (typeof document === 'undefined' ? null : makeGlowTexture()), []);
+  useFrame((st) => {
+    const d = DISTRICTS[gameState.checkpoint % DISTRICTS.length];
+    if (ref.current) {
+      ref.current.position.set(d.x, 8, d.z);
+      const m = ref.current.material as THREE.MeshBasicMaterial;
+      m.opacity = 0.10 + Math.abs(Math.sin(st.clock.elapsedTime * 2.4)) * 0.08;
+    }
+  });
+  return (
+    <group>
+      <mesh ref={ref} position={[-6, 8, -60]}>
+        <cylinderGeometry args={[1.9, 2.6, 26, 20, 1, true]} />
+        <meshBasicMaterial color={accent} transparent opacity={0.14} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} fog={false} />
+      </mesh>
+      {glowTex && <sprite position={[-6, 1.8, -60]} scale={[0, 0, 1]}><spriteMaterial map={glowTex} color={accent} transparent opacity={0} depthWrite={false} /></sprite>}
+    </group>
+  );
+}
+
 function CheckpointRings({ accent }: { accent: string }) {
   const group = useRef<THREE.Group>(null);
   useFrame((s) => {
@@ -1781,9 +1893,12 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
         <directionalLight position={[30, 14, 40]} intensity={0.7} color="#7df9ff" />
         <Env />
         <SunsetDome />
+        <LiquidRibbons />
+        <AtmosphericDust count={q.shadows ? 180 : 80} />
         <Clouds />
         <Ocean />
         <GoldenGateBridge3D />
+        <NextRingBeacon accent={accent} />
         <Ground />
         <StreetLamps />
         <CityBlocks accent={accent} shadows={q.shadows} />
