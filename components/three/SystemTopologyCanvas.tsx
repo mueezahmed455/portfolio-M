@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { DOMAIN_META, type WorkbenchDomain } from '@/content/profile';
@@ -298,6 +298,13 @@ function HeroCore({ accentHex, reducedMotion }: { accentHex: string; reducedMoti
 }
 
 export default function SystemTopologyCanvas({ activeDomain }: { activeDomain: WorkbenchDomain }) {
+  const [inView, setInView] = useState(true);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0 });
+    const el = document.getElementById('system-topology-canvas');
+    if (el) io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion,
     getReducedMotionSnapshot,
@@ -305,9 +312,10 @@ export default function SystemTopologyCanvas({ activeDomain }: { activeDomain: W
   );
   const accentHex = DOMAIN_META[activeDomain].accentHex;
   return (
-    <div className="h-full w-full">
+    <div className="h-full w-full" id="system-topology-canvas">
       <Canvas
-        dpr={[1, 2]}
+        frameloop={inView && !reducedMotion ? 'always' : 'never'}
+        dpr={[1, 1.75]}
         camera={{ position: [0, 0, 5.4], fov: 40 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         fallback={

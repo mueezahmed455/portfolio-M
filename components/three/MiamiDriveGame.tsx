@@ -348,6 +348,7 @@ function LiquidRibbons() {
       { geo: mk(140, 5, -9), color: '#ff5e7a', opacity: 0.07, pos: [0, 27, -118] as const, drift: 0.2 },
     ];
   }, []);
+  React.useEffect(() => () => { ribbons.forEach((r) => r.geo.dispose()); }, [ribbons]);
   useFrame((st, delta) => {
     if (!group.current) return;
     const dt = Math.min(delta, 0.05);
@@ -888,19 +889,19 @@ function GoldenGateBridge3D() {
 
 export const trafficState: { x: number; z: number }[] = [];
 
-function Traffic({ shadows }: { shadows: boolean }) {
+function Traffic({ shadows, count = 6 }: { shadows: boolean; count?: number }) {
   const group = useRef<THREE.Group>(null);
   const glowTex = useMemo(() => (typeof document === 'undefined' ? null : makeGlowTexture()), []);
   const cars = useMemo(
     () =>
-      Array.from({ length: 6 }, (_, i) => ({
+      Array.from({ length: count }, (_, i) => ({
         lane: i % 2 === 0 ? -8.4 : -3.6,
         z: -80 + i * 28,
         speed: 7 + (i % 3) * 2.5,
-        color: ['#5b2333', '#1e3a5f', '#4a4a12', '#2d3a4a', '#3a1e4a', '#5f2d12'][i],
-        trim: ['#ff5e7a', '#7df9ff', '#ffd166', '#c4b5fd', '#d8ef79', '#ff9f1c'][i],
+        color: ['#5b2333', '#1e3a5f', '#4a4a12', '#2d3a4a', '#3a1e4a', '#5f2d12'][i % 6],
+        trim: ['#ff5e7a', '#7df9ff', '#ffd166', '#c4b5fd', '#d8ef79', '#ff9f1c'][i % 6],
       })),
-    []
+    [count]
   );
   useFrame((_, delta) => {
     if (!group.current) return;
@@ -1722,7 +1723,7 @@ function StartOverlay() {
 }
 
 const QUALITY: Record<QualityMode, { dpr: [number, number]; shadows: boolean; fogNear: number; fogFar: number; bloom: number }> = {
-  cinematic: { dpr: [1, 2], shadows: true, fogNear: 46, fogFar: 165, bloom: 1.05 },
+  cinematic: { dpr: [1, 1.75], shadows: true, fogNear: 46, fogFar: 165, bloom: 1.05 },
   balanced: { dpr: [1, 1.5], shadows: false, fogNear: 36, fogFar: 130, bloom: 0.85 },
   performance: { dpr: [1, 1], shadows: false, fogNear: 28, fogFar: 100, bloom: 0.6 },
 };
@@ -1904,14 +1905,14 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
         <CityBlocks accent={accent} shadows={q.shadows} />
         <Palms shadows={q.shadows} />
         <BeachProps shadows={q.shadows} />
-        <Traffic shadows={q.shadows} />
+        <Traffic shadows={q.shadows} count={quality === 'cinematic' ? 6 : quality === 'balanced' ? 4 : 3} />
         <CheckpointRings accent={accent} />
         <StreetCar accent={accent} shadows={q.shadows} onMove={() => {}} />
         <EngineAudio />
         <EffectComposer key={quality} multisampling={q.shadows ? 4 : 0} frameBufferType={THREE.HalfFloatType}>
           {q.shadows ? null : <SMAA />}
           <Bloom intensity={q.bloom * 1.1} luminanceThreshold={0.72} luminanceSmoothing={0.32} mipmapBlur radius={0.72} />
-          <Noise opacity={0.05} />
+          {quality !== 'performance' && <Noise opacity={0.05} />}
           <Vignette darkness={0.62} offset={0.22} />
           <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
         </EffectComposer>
@@ -1927,7 +1928,9 @@ export default function MiamiDriveGame({ activeDomain }: { activeDomain: Workben
 function BoostVignette() {
   const [, tick] = React.useState(0);
   React.useEffect(() => {
-    const id = window.setInterval(() => tick((n) => (n + 1) % 100), 150);
+    const id = window.setInterval(() => {
+      if (!document.hidden) tick((n) => (n + 1) % 100);
+    }, 150);
     return () => window.clearInterval(id);
   }, []);
   const active = driveInput.boost && driveInput.forward && gameState.speedKmh > 45;
