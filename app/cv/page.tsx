@@ -115,6 +115,30 @@ const CV_PROJECTS = [
       'Built a file upload service with presigned URLs, server-side validation and expiring download links, with a documented threat model.',
   },
   {
+    name: 'Zero-Trust API Gateway',
+    stack: 'TypeScript, Fastify, mTLS, Redis, PostgreSQL, OpenTelemetry',
+    description:
+      'Built a zero-trust edge gateway with mTLS service identity, scoped short-lived JWTs, per-tenant rate limits, replay protection and a signed audit trail — verified by adversarial replay suites.',
+  },
+  {
+    name: 'Supply-Chain Attestor (SLSA)',
+    stack: 'GitHub Actions, Sigstore/Cosign, SBOM (SPDX), OPA/Rego',
+    description:
+      'Built a supply-chain pipeline generating SBOMs, Sigstore-signing images and gating deployments on signature + policy checks that refuse tampered or unsigned artifacts.',
+  },
+  {
+    name: 'Encrypted KV Store',
+    stack: 'Rust, AES-256-GCM, WAL + SSTables, mTLS replication',
+    description:
+      'Built an encrypted key-value store with WAL crash recovery, per-record authenticated encryption and mTLS WAL shipping — chaos-tested for zero lost acknowledged writes.',
+  },
+  {
+    name: 'io_uring File Replicator',
+    stack: 'Rust, io_uring, Tokio, BLAKE3, Criterion',
+    description:
+      'Built a zero-copy async file replicator over io_uring with checksummed chunking and crash-safe resume, benchmarked against blocking I/O on fixed hardware.',
+  },
+  {
     name: 'Vector Search with Hybrid Ranking',
     stack: 'PostgreSQL, pgvector, tsvector, Reciprocal Rank Fusion (RRF)',
     description:

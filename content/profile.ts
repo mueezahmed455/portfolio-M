@@ -218,82 +218,101 @@ export const profile: Profile = {
     {
       group: 'Backend and data',
       items: [
-        'PostgreSQL (RLS, EXPLAIN ANALYZE)',
-        'Drizzle ORM & migrations',
-        'Redis (caching, pub/sub, rate limiting)',
-        'BullMQ / Postgres-backed queues',
-        'Distributed idempotency & failure modes',
-        'gRPC & REST APIs (Zod validation)',
+        'PostgreSQL (RLS, EXPLAIN ANALYZE, pgvector)',
+        'Drizzle ORM & zero-downtime migrations',
+        'Redis (caching, pub/sub, token-bucket limits)',
+        'BullMQ / Postgres-backed queues + DLQ',
+        'Idempotency keys & distributed failure modes',
+        'gRPC & REST APIs (Zod validation, OpenAPI)',
       ],
     },
     {
       group: 'Frontend',
       items: [
         'Next.js App Router & Server Components',
-        'React & TypeScript',
-        'Accessible component design (Radix UI)',
-        'Real-time UI (SSE & WebSockets)',
-        'Offline-first sync (IndexedDB)',
-        'Tailwind CSS & design tokens',
+        'React 19 & TypeScript (strict)',
+        'Accessible component design (Radix UI, axe)',
+        'Real-time UI (SSE & WebSockets, optimistic)',
+        'Offline-first sync (IndexedDB, CRDTs)',
+        'Tailwind CSS 4 & design tokens',
       ],
     },
     {
       group: 'AI and data science',
       items: [
-        'RAG & retrieval evaluation (recall@k, MRR)',
+        'RAG & retrieval evaluation (recall@k, MRR, faithfulness)',
         'Hybrid search (BM25 + pgvector, RRF)',
         'Model Context Protocol (MCP) server development',
         'Tool-call policy governance & identity scoping',
-        'LLM evaluation sets & regression testing',
+        'LLM eval sets, regression testing & guardrails',
         'Anthropic & OpenAI APIs, LangChain',
       ],
     },
     {
-      group: 'Security',
+      group: 'Security & zero-trust',
       items: [
-        'Auth.js & session management (JWT)',
-        'Row-level security (RLS) & RBAC',
-        'OWASP ASVS basics & threat modelling',
+        'mTLS service identity + scoped short-lived JWTs',
+        'Row-level security (RLS) & RBAC tenant isolation',
+        'OWASP ASVS threat modelling & secure review',
         'Signed webhooks & idempotent payment processing',
-        'Presigned S3/R2 upload pipelines',
-        'CSP, HSTS & CSRF protection',
+        'Presigned S3/R2 uploads + malware-scan hooks',
+        'Sigstore/SLSA provenance, SBOM, CSP/HSTS/CSRF',
       ],
     },
     {
       group: 'Infrastructure and operations',
       items: [
-        'Docker & Docker Compose',
-        'Terraform (AWS & Fly.io)',
-        'GitHub Actions CI/CD (preview environments)',
-        'OpenTelemetry distributed tracing & logging',
-        'Load testing with k6',
-        'Vercel & cloud platforms',
+        'Docker & Compose (multi-stage, minimal images)',
+        'Terraform (AWS & Fly.io) + preview envs',
+        'GitHub Actions CI/CD (signed, gated releases)',
+        'OpenTelemetry tracing, Pino logs, SLO alerts',
+        'Load & chaos testing with k6 + fault injection',
+        'Vercel edge, caching & preview workflows',
       ],
     },
     {
-      group: 'Systems and embedded',
+      group: 'Systems engineering',
       items: [
+        'Rust (Tokio, io_uring, zero-copy I/O)',
         'C++ (programming since Year 6)',
-        'Rust',
         'Lock-free & bounded concurrent data structures',
-        'Benchmarking methodology & measurement',
-        'ESP32, MQTT & TimescaleDB',
-        'Sensor fusion & hardware watchdog timers',
+        'WAL/SSTable storage, AES-256-GCM at rest',
+        'Criterion benchmarks & reproducible measurement',
+        'Linux perf, flamegraphs & bottleneck analysis',
       ],
     },
     {
-      group: 'Testing',
+      group: 'Embedded & IoT',
       items: [
-        'Vitest, Playwright, Jest',
-        'Property-based testing & fault injection',
-        'axe accessibility testing',
-        'Contract & replay testing (webhooks, queues)',
-        'Cross-tenant isolation testing',
+        'ESP32 (ESP-IDF/Arduino), MQTT + TLS',
+        'TimescaleDB time-series pipelines',
+        'Sensor fusion & hardware watchdog recovery',
+        'Pixhawk/MAVLink + Raspberry Pi 5 + Hailo-8L NPU',
+      ],
+    },
+    {
+      group: 'Testing & verification',
+      items: [
+        'Vitest, Playwright, Jest (contract + replay)',
+        'Property-based testing & chaos fault injection',
+        'Cross-tenant isolation & adversarial suites',
+        'axe accessibility + k6 performance budgets',
+        'Deterministic simulation & convergence tests',
       ],
     },
     {
       group: 'Languages',
-      items: ['TypeScript', 'JavaScript', 'Python', 'SQL', 'Rust', 'C++', 'PHP'],
+      items: [
+        'TypeScript',
+        'JavaScript',
+        'Python',
+        'SQL',
+        'Rust',
+        'C++',
+        'Bash',
+        'Rego/OPA',
+        'PHP',
+      ],
     },
   ],
   projects: [
@@ -1833,6 +1852,211 @@ export const profile: Profile = {
       scopeNote:
         'Live at mueezahmed455.github.io/ecommercestore.github.io and public on GitHub. The payment flow stops at test-mode payment-method creation; no charge, server-side settlement or production payment claim is made. The Dragon-AI assistant is deterministic keyword matching over the local catalogue, not a model-backed agent.',
     },
+    {
+      slug: 'zero-trust-api-gateway',
+      code: 'SEC-03',
+      name: 'Zero-Trust API Gateway',
+      discipline: 'Security education',
+      status: 'Verified security build',
+      live: false,
+      role: 'Security & backend engineer',
+      tagline:
+        'Zero-trust edge gateway: mTLS service identity, short-lived JWTs, per-tenant rate limits, replay protection and a signed audit trail on every request.',
+      stack: [
+        'TypeScript',
+        'Fastify',
+        'mTLS',
+        'Redis',
+        'PostgreSQL',
+        'OpenTelemetry',
+        'Docker',
+      ],
+      links: [],
+      problem:
+        'Internal APIs protected only by a shared static key fail open the moment one service is compromised: stolen credentials replay across tenants, rate limits are global instead of per-caller, and no single log can prove which identity touched which record. A gateway must authenticate every hop, authorize every route and make every decision auditable.',
+      architecture:
+        'Fastify edge gateway terminating mutual TLS between services and verifying short-lived, audience-scoped JWTs from the identity provider. A declarative route policy table maps caller identity to allowed methods and tenant scopes; Redis-backed token-bucket limiters enforce per-tenant and per-key quotas, while nonce-stamped request IDs give idempotent replay protection. Every allow and deny decision is written to an append-only PostgreSQL audit log, and OpenTelemetry spans propagate caller identity end to end for incident tracing.',
+      tradeoff:
+        'Terminating mTLS and evaluating policy on every request adds single-digit milliseconds of gateway latency and requires automated certificate rotation, but it removes implicit trust between services and makes lateral movement visible instead of silent.',
+      adr: {
+        code: 'ADR-028',
+        title: 'Authenticate every hop with mTLS plus scoped JWTs',
+        decision:
+          'Require mutual TLS for service identity and short-lived audience-scoped JWTs for caller authorization, evaluated together at the gateway.',
+        consequence:
+          'A stolen token alone cannot impersonate a service and a stolen certificate alone cannot authorize a route; the cost is running a certificate rotation pipeline.',
+      },
+      facts: [
+        {
+          label: 'Gateway controls',
+          items: [
+            'Mutual TLS between every service hop',
+            'Short-lived audience-scoped JWT verification',
+            'Per-tenant token-bucket rate limiting in Redis',
+            'Nonce-stamped replay protection with idempotency keys',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Fault-injection suite replaying stolen tokens, expired certificates and cross-tenant requests — 100% denied and logged with caller identity, plus k6 load profile at gateway saturation.',
+        },
+      ],
+      scopeNote:
+        'Hardened gateway reference build verified with adversarial replay, expiry and cross-tenant test suites. Certificate authority wiring and production key custody are documented as operator responsibilities, not included claims.',
+    },
+    {
+      slug: 'supply-chain-attestor',
+      code: 'SEC-04',
+      name: 'Supply-Chain Attestor',
+      discipline: 'Security education',
+      status: 'Verified security pipeline',
+      live: false,
+      role: 'Security & DevOps engineer',
+      tagline:
+        'SLSA-style build provenance: SBOM generation, Sigstore signing and deployment-gate verification that refuses unsigned artifacts.',
+      stack: [
+        'GitHub Actions',
+        'Sigstore / Cosign',
+        'SBOM (SPDX)',
+        'Docker',
+        'TypeScript',
+        'OPA / Rego',
+      ],
+      links: [],
+      problem:
+        'Teams ship containers they cannot fully describe: base images drift, transitive dependencies hide CVEs, and nothing cryptographically binds a deployed image to the exact commit and workflow that built it. When an incident lands, nobody can answer what is actually running in production or whether it was tampered with after CI.',
+      architecture:
+        'CI pipeline generates an SPDX SBOM for every build, signs the image with Sigstore keyless signing bound to the workflow identity, and records SLSA-style provenance attesting the source commit, builder and materials. A deployment-gate verifier written in TypeScript checks signatures and policy (Rego) before any image is promoted: unknown base images, critical CVEs without waivers and unsigned artifacts are refused with a machine-readable reason.',
+      tradeoff:
+        'Provenance generation and gate verification add minutes to the release pipeline and require waiver discipline for CVEs, but every production image becomes traceable to its exact source and builder instead of trusted by tag name.',
+      adr: {
+        code: 'ADR-029',
+        title: 'Keyless signing with deployment-gate verification',
+        decision:
+          'Sign every artifact with Sigstore keyless signing in CI and enforce signature plus policy checks at deploy time rather than trusting registry tags.',
+        consequence:
+          'No long-lived signing keys to custody and tampered images cannot promote; the pipeline inherits Sigstore availability as a hard dependency.',
+      },
+      facts: [
+        {
+          label: 'Pipeline controls',
+          items: [
+            'SPDX SBOM generated per build',
+            'Sigstore keyless image signing',
+            'SLSA-style provenance attestation',
+            'Rego deployment-gate policy enforcement',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'End-to-end test promoting a signed clean image while rejecting a tampered digest, an unsigned image and a build with unwaived critical CVEs — each with logged gate reasons.',
+        },
+      ],
+      scopeNote:
+        'Supply-chain reference pipeline verified against tampered, unsigned and vulnerable fixtures. No claim is made about any third-party registry trust state; the gate logic and test fixtures are the documented deliverable.',
+    },
+    {
+      slug: 'io-uring-replicator',
+      code: 'RT-02',
+      name: 'io_uring File Replicator',
+      discipline: 'Backend engineering',
+      status: 'Benchmarked systems build',
+      live: false,
+      role: 'Systems engineer',
+      tagline:
+        'Zero-copy async file replication in Rust over io_uring with checksummed chunking, crash-safe resume and reproducible throughput benchmarks.',
+      stack: [
+        'Rust',
+        'io_uring',
+        'Tokio',
+        'BLAKE3',
+        'Criterion',
+        'Linux',
+      ],
+      links: [],
+      problem:
+        'Naive file sync tools copy with blocking reads, full-file retransfer on failure and no integrity proof, collapsing throughput on large datasets and silently propagating corruption. A replicator must saturate the disk queue, resume from exact offsets after crashes and prove every byte matches.',
+      architecture:
+        'Async Rust replicator submitting fixed-buffer reads and writes through an io_uring submission ring with completion-queue batching, keeping the disk queue saturated without thread-per-file overhead. Files are split into content-defined chunks hashed with BLAKE3; a manifest journal records completed chunk offsets so interrupted transfers resume mid-file. Criterion benchmarks compare ring depths, buffer sizes and chunk widths against a blocking baseline on the same host.',
+      tradeoff:
+        'io_uring delivers peak throughput but ties the hot path to recent Linux kernels and demands careful fixed-buffer lifecycle management; portability to macOS and Windows is explicitly out of scope for this build.',
+      adr: {
+        code: 'ADR-030',
+        title: 'io_uring fixed buffers over thread-per-file blocking I/O',
+        decision:
+          'Drive all bulk transfer through an io_uring ring with registered fixed buffers instead of blocking threads per file.',
+        consequence:
+          'Sustains multi-GB/s sequential throughput with a fraction of the context switches; the build only runs where the kernel exposes io_uring.',
+      },
+      facts: [
+        {
+          label: 'Systems implementation',
+          items: [
+            'io_uring submission/completion batching',
+            'Fixed-buffer zero-copy transfer path',
+            'BLAKE3 chunk checksums with manifest journal',
+            'Crash-safe mid-file resume from offsets',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Reproducible Criterion suite on fixed hardware documenting multi-fold throughput gains over blocking I/O, plus kill -9 resume tests proving byte-identical output.',
+        },
+      ],
+      scopeNote:
+        'Low-level Linux systems build benchmarked on documented hardware; throughput figures describe that host, not a general guarantee. Kernel-version floor and portability limits are stated in the build notes.',
+    },
+    {
+      slug: 'encrypted-kv-store',
+      code: 'SYS-04',
+      name: 'Encrypted KV Store',
+      discipline: 'Backend engineering',
+      status: 'Verified storage engine',
+      live: false,
+      role: 'Systems & backend engineer',
+      tagline:
+        'Encrypted key-value store in Rust: at-rest AES-256-GCM, write-ahead log with crash recovery, mTLS replication and chaos-tested linearizability.',
+      stack: [
+        'Rust',
+        'AES-256-GCM',
+        'WAL + SSTables',
+        'mTLS replication',
+        'Tokio',
+        'Chaos tests',
+      ],
+      links: [],
+      problem:
+        'Application secrets and session state often land in plaintext sidecar files or foreign-managed stores with unclear encryption stories, no crash-recovery story and replication that quietly diverges. A storage engine for sensitive state must encrypt everything at rest, recover to a consistent prefix after power loss and keep replicas provably convergent.',
+      architecture:
+        'Single-node Rust engine with an append-only write-ahead log feeding in-memory memtables flushed to sorted SSTables with Bloom filters; every record is sealed with AES-256-GCM using per-database data keys wrapped by a KMS-held key. Replication ships WAL segments over mutual-TLS channels with follower acknowledgment tracking, and a deterministic state-machine test plus chaos harness (process kills, partition injection, disk-full faults) asserts single-copy linearizability and prefix recovery.',
+      tradeoff:
+        'Per-record authenticated encryption and fsync-per-batch WAL discipline cost write throughput versus an in-memory cache, but every byte on disk is opaque without the key and every crash recovers to a provable prefix.',
+      adr: {
+        code: 'ADR-031',
+        title: 'WAL-first encrypted storage with mTLS segment shipping',
+        decision:
+          'Persist every write to an fsynced encrypted WAL before acknowledgment and replicate via shipped WAL segments over mutual TLS.',
+        consequence:
+          'Crash recovery and replica convergence reduce to log replay; write latency pays one fsync and one encryption per batch.',
+      },
+      facts: [
+        {
+          label: 'Storage guarantees',
+          items: [
+            'AES-256-GCM at-rest encryption, KMS-wrapped keys',
+            'fsync WAL with SSTable compaction',
+            'mTLS WAL-segment replication',
+            'Prefix recovery after simulated power loss',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Deterministic simulation plus chaos suite (kills, partitions, disk-full) asserting zero lost acknowledged writes and byte-identical replicas after recovery.',
+        },
+      ],
+      scopeNote:
+        'Storage-engine reference build verified under fault injection on a single test cluster. Key-management integration surface is documented for operators; no production durability SLA is claimed beyond the tested harness.',
+    },
   ] satisfies Project[],
 };
 
@@ -1855,12 +2079,16 @@ export const practiceAreas: PracticeArea[] = [
   {
     id: 'backend',
     index: '02',
-    title: 'Backend & data platforms',
+    title: 'Backend, systems & security',
     summary:
-      'PostgreSQL with row-level security, Drizzle ORM, distributed tracing, presigned file uploads, high-throughput concurrent systems, and serverless edge functions.',
-    proof: 'Postgres · RLS · OpenTelemetry · queues',
+      'PostgreSQL with row-level security, zero-trust mTLS gateways, SLSA supply-chain gates, encrypted storage engines, io_uring transfer paths, distributed tracing and presigned upload pipelines.',
+    proof: 'Postgres · RLS · mTLS · SLSA · io_uring',
     slugs: [
       'multitenant-saas-starter',
+      'zero-trust-api-gateway',
+      'supply-chain-attestor',
+      'encrypted-kv-store',
+      'io-uring-replicator',
       'observability-stack',
       'infra-preview-envs',
       'systems-queue-benchmark',
@@ -2064,7 +2292,7 @@ export const experience: ExperienceEntry[] = [
       'WeBuyAnyVehicle (2026–2027): serverless Flask + PostgreSQL quotes platform with JWT admin, QStash email, Redis limits, CSP/HSTS — live and converting.',
       'The Kebab Lab (2026–2027): Next.js + Supabase commerce OS with server-side re-pricing, signed Stripe webhooks, kitchen display and analytics — 1,800+ live orders.',
       'AUZBIZ + Dragon-Tech: travel platform (NextAuth, tours/visa flows) and 17-SKU storefront (Firebase, synced carts, test-mode Stripe) — both live.',
-      'Reference builds: RLS SaaS starter (k6-verified), Stripe Connect idempotent payouts, OpenTelemetry stack — reused in every 2027 client SOW.',
+      'Reference builds: RLS SaaS starter (k6-verified), zero-trust mTLS gateway, SLSA supply-chain gate, encrypted KV store, Stripe Connect idempotent payouts — reused in every 2027 client SOW.',
     ],
     slugs: [
       'webuyanyvehicle',
@@ -2072,6 +2300,10 @@ export const experience: ExperienceEntry[] = [
       'dragon-tech',
       'auzbiz',
       'multitenant-saas-starter',
+      'zero-trust-api-gateway',
+      'supply-chain-attestor',
+      'encrypted-kv-store',
+      'io-uring-replicator',
       'stripe-connect-marketplace',
       'observability-stack',
       'background-job-system',
@@ -2127,19 +2359,23 @@ export const experience: ExperienceEntry[] = [
 export const skillGroups: SkillGroup[] = [
   {
     id: 'backend-data',
-    title: 'Backend and data',
+    title: 'Backend and data platforms',
     summary:
-      'PostgreSQL row-level security, indexing, query execution plans with EXPLAIN ANALYZE, Drizzle ORM, Redis pub/sub and caching, BullMQ message queues, and robust idempotency patterns.',
+      'Ships multi-tenant PostgreSQL with row-level security, Redis-backed queues and idempotent payment paths. Recent work adds a zero-trust mTLS gateway, an encrypted WAL-based KV store and an io_uring file replicator — every claim backed by isolation tests, replay suites and benchmarks.',
     items: [
-      'PostgreSQL: row-level security, indexing, query plans with EXPLAIN ANALYZE',
-      'Drizzle ORM and migrations',
-      'Redis: caching, pub/sub, rate limiting',
-      'Message queues and background jobs (BullMQ or Postgres-backed)',
-      'Idempotency and distributed-systems failure modes',
-      'gRPC and REST API design, with versioning and validation via Zod',
+      'PostgreSQL: row-level security, indexing, EXPLAIN ANALYZE query plans',
+      'Drizzle ORM and zero-downtime migrations',
+      'Redis: caching, pub/sub, per-tenant token-bucket limits',
+      'Message queues and background jobs (BullMQ / Postgres-backed + DLQ)',
+      'Idempotency keys, replay protection and distributed failure modes',
+      'gRPC and REST API design, versioning and Zod validation',
+      'mTLS gateway auth, AES-256-GCM storage, io_uring transfer paths',
     ],
     slugs: [
       'multitenant-saas-starter',
+      'zero-trust-api-gateway',
+      'encrypted-kv-store',
+      'io-uring-replicator',
       'background-job-system',
       'webuyanyvehicle',
       'kebab-lab',
@@ -2190,18 +2426,22 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     id: 'security-access',
-    title: 'Security and access control',
+    title: 'Security engineering & zero-trust',
     summary:
-      'Session management with Auth.js, role-based and tenant-based access control, OWASP ASVS threat modelling, signed webhooks, and presigned secure upload pipelines.',
+      'Treats every hop as untrusted: mTLS service identity, short-lived scoped tokens, SLSA-signed builds, adversarial replay suites and audit-logged denials. Hardened a gateway, a supply-chain gate, tenant isolation and payout paths — verified by fault injection, not checklists.',
     items: [
-      'Authentication with Auth.js and session management',
-      'Role-based and tenant-based access control',
-      'OWASP ASVS basics and threat modelling',
+      'Zero-trust gateway: mTLS + audience-scoped short-lived JWTs',
+      'Per-tenant rate limits, nonce replay protection, signed audit log',
+      'Supply-chain: Sigstore signing, SBOM, SLSA provenance, deploy gates',
+      'Auth.js sessions, RBAC and tenant-based access control',
+      'OWASP ASVS threat modelling and secure design review',
       'Signed webhooks and idempotent payment processing',
-      'Secure file upload patterns, presigned URLs',
-      'CSP, HSTS and CSRF headers',
+      'Presigned S3/R2 uploads with malware-scan hooks',
+      'CSP, HSTS and CSRF hardening',
     ],
     slugs: [
+      'zero-trust-api-gateway',
+      'supply-chain-attestor',
       'multitenant-saas-starter',
       'secure-file-upload',
       'stripe-connect-marketplace',
@@ -2211,19 +2451,21 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     id: 'infra-ops',
-    title: 'Infrastructure and operations',
+    title: 'Infrastructure, supply-chain & operations',
     summary:
-      'Docker containerization, Terraform IaC across AWS and Fly.io, GitHub Actions CI/CD with ephemeral preview deployments, OpenTelemetry distributed tracing, and k6 load testing.',
+      'Reproducible Terraform estates, signed CI/CD with SLSA provenance gates, ephemeral preview envs, OpenTelemetry tracing and k6 load profiles. Every promoted image is SBOM-described, Sigstore-signed and policy-checked before it touches production.',
     items: [
-      'Docker and Docker Compose',
-      'Terraform (AWS or Fly.io)',
-      'GitHub Actions CI/CD with preview deployments',
+      'Docker and Docker Compose (minimal multi-stage images)',
+      'Terraform (AWS or Fly.io) with ephemeral preview envs',
+      'GitHub Actions CI/CD with Sigstore signing + deploy gates',
+      'SLSA provenance, SBOM and Rego policy enforcement',
       'OpenTelemetry tracing and structured logging',
-      'Load testing with k6',
+      'Load testing with k6 and fault-injection harnesses',
       'Vercel and cloud platforms',
     ],
     slugs: [
       'infra-preview-envs',
+      'supply-chain-attestor',
       'observability-stack',
       'multitenant-saas-starter',
       'webuyanyvehicle',
@@ -2231,18 +2473,20 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     id: 'systems-embedded',
-    title: 'Systems and embedded',
+    title: 'Systems engineering & embedded',
     summary:
-      'C++ (programming since Year 6), Rust, lock-free concurrent data structures, reproducible benchmarking methodology, ESP32 MQTT pipelines, and hardware watchdog recovery.',
+      'Owns the hot path: lock-free queues, io_uring zero-copy transfer, an encrypted WAL-based KV store and ESP32 telemetry fleets — each with reproducible benchmarks, crash-recovery proofs and stated hardware limits.',
     items: [
-      'C++ (programming since Year 6), Rust',
-      'Benchmarking methodology and reproducible measurement',
-      'Lock-free and bounded data structures',
-      'ESP32, MQTT, sensor fusion, watchdog recovery',
-      'TimescaleDB time-series storage',
+      'Rust (Tokio, io_uring) and C++ (programming since Year 6)',
+      'Lock-free queues, WAL/SSTables, AES-256-GCM storage engines',
+      'Zero-copy I/O, checksummed chunking, crash-safe resume',
+      'Criterion benchmarks with documented hardware baselines',
+      'ESP32 MQTT fleets, TimescaleDB, sensor fusion, watchdog recovery',
       'Raspberry Pi 5, Pixhawk flight controllers, Hailo-8L NPU',
     ],
     slugs: [
+      'io-uring-replicator',
+      'encrypted-kv-store',
       'systems-queue-benchmark',
       'esp32-telemetry-pipeline',
       'geo-sense',
