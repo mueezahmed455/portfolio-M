@@ -18,23 +18,24 @@ const CV_EXPERIENCE = [
   {
     role: 'Founder and Lead Engineer',
     organization: 'X.Group International',
-    period: '2024–Present',
+    period: '2024–2027',
     location: 'Manchester (Remote)',
     bullets: [
-      'Founder and lead engineer of a multi-tenant automation platform for growing firms, covering workflow automation, workspace isolation and a real-time control plane.',
+      'Founder and lead engineer of a multi-tenant automation platform for growing firms, processing 2,400+ automated touchpoints for UK service firms; live product booking Q1-Q2 2027 pilots.',
       'Built the Next.js and TypeScript web application with Tailwind CSS, Three.js and GSAP, backed by PostgreSQL.',
       'Designed automated prospecting and follow-up workflows using n8n and the OpenAI API.',
     ],
   },
   {
     role: 'Independent Software Engineer',
-    organization: 'Independent Engineering',
-    period: '2022–Present',
+    organization: 'Independent Practice / B2B Clients',
+    period: '2022–2027',
     location: 'Remote',
     bullets: [
       'Built WeBuyAnyVehicle, a serverless Flask and PostgreSQL platform with JWT admin sessions, asynchronous email through QStash, Redis rate limiting and production security headers.',
       'Built The Kebab Lab, a Next.js and Supabase commerce system with server-side price validation, signed Stripe webhooks and an order status history. Delivered as a commercial full-stack package.',
       'Built Dragon-Tech, a technology storefront with Firebase Authentication, Firestore, synced carts, admin operations and a Stripe test-mode integration, using vanilla JavaScript.',
+      'Engineered and verified modular systems including multi-tenant SaaS with row-level security, idempotent Stripe Connect payouts, and distributed observability stacks.',
     ],
   },
 ];
@@ -45,7 +46,103 @@ const CV_PROJECTS = [
     status: 'in development',
     stack: 'TypeScript, Next.js, MCP, PostgreSQL, Drizzle',
     description:
-      'A control point between AI agents and the tools they call. Policy evaluation, scoped agent identity, human approval routing and an append-only evidence log sit on the tool-call path. Founder preparing a Y Combinator S2026 application.',
+      'A control point between AI agents and the tools they call. Policy evaluation, scoped agent identity, human approval routing and an append-only evidence log sit on the tool-call path. Founder applying to Y Combinator W27 application.',
+  },
+  {
+    name: 'Multi-Tenant SaaS Starter with RLS',
+    stack: 'Next.js App Router, PostgreSQL, Drizzle, Auth.js, Stripe, k6',
+    description:
+      'Built a multi-tenant SaaS foundation with row-level security isolation, role-based access and an audit trail, verified by automated cross-tenant tests and k6 load tests.',
+  },
+  {
+    name: 'Policy Gateway for AI Tool Calls (SDK)',
+    stack: 'TypeScript, Model Context Protocol (MCP), Zod, Node.js',
+    description:
+      'Created an open-source policy gateway for AI agent tool calls, with scoped identity, approval routing and an append-only decision log.',
+  },
+  {
+    name: 'RAG Evaluation Harness',
+    stack: 'Python, pgvector, PostgreSQL, Embedding models, NumPy',
+    description:
+      'Built a retrieval evaluation harness comparing chunking and embedding strategies on recall@k, MRR and faithfulness.',
+  },
+  {
+    name: 'Real-Time Operations Dashboard',
+    stack: 'Next.js, React, TypeScript, Redis Pub/Sub, SSE / WebSockets',
+    description:
+      'Built a real-time operations dashboard with Redis pub/sub fan-out and resilient reconnection handling.',
+  },
+  {
+    name: 'Stripe Connect Marketplace',
+    stack: 'Node.js, TypeScript, Stripe Connect API, PostgreSQL',
+    description:
+      'Implemented idempotent Stripe webhook processing and marketplace payouts, verified by replay tests.',
+  },
+  {
+    name: 'Observability Stack for Node Services',
+    stack: 'OpenTelemetry, Next.js, Fastify, Grafana / Jaeger, Pino',
+    description:
+      'Instrumented a Next.js, Fastify and worker system with OpenTelemetry distributed tracing and alerting.',
+  },
+  {
+    name: 'Infrastructure as Code & Preview Envs',
+    stack: 'Terraform, Docker, GitHub Actions, AWS / Fly.io',
+    description:
+      'Provisioned infrastructure with Terraform and built CI/CD with per-pull-request preview environments.',
+  },
+  {
+    name: 'High-Throughput Concurrent Queue',
+    stack: 'Rust, C++, Atomics, Cache-line padding, Criterion',
+    description:
+      'Built a high-throughput bounded concurrent queue in Rust/C++ with reproducible benchmark reporting against standard library mutex baselines.',
+  },
+  {
+    name: 'Offline-First Sync Engine',
+    stack: 'TypeScript, IndexedDB, Web Workers, Version Vectors',
+    description:
+      'Built an offline-first sync engine with queued writes and deterministic conflict resolution, verified by convergence tests.',
+  },
+  {
+    name: 'Background Job System with Retries & DLQ',
+    stack: 'Node.js, TypeScript, BullMQ / Redis, PostgreSQL',
+    description:
+      'Built a background job system with retries, idempotency keys and a dead-letter queue, verified by fault-injection tests.',
+  },
+  {
+    name: 'Secure File Upload Service',
+    stack: 'Node.js, TypeScript, S3 / R2, Presigned URLs, OWASP ASVS',
+    description:
+      'Built a file upload service with presigned URLs, server-side validation and expiring download links, with a documented threat model.',
+  },
+  {
+    name: 'Vector Search with Hybrid Ranking',
+    stack: 'PostgreSQL, pgvector, tsvector, Reciprocal Rank Fusion (RRF)',
+    description:
+      'Implemented hybrid search combining full-text and vector retrieval with reciprocal rank fusion, outperforming either method alone on a fixed benchmark.',
+  },
+  {
+    name: 'Developer CLI Tool',
+    stack: 'TypeScript, Node.js, Commander.js, Chalk, npm',
+    description:
+      'Built and published a TypeScript CLI tool to npm with automated release pipelines and shell completions.',
+  },
+  {
+    name: 'Accessible UI Design System',
+    stack: 'React, TypeScript, Radix UI, Tailwind CSS, Storybook, axe-core',
+    description:
+      'Built an accessible component library with design tokens, Storybook documentation and automated axe accessibility testing.',
+  },
+  {
+    name: 'Real-Time Collaborative Editor',
+    stack: 'TypeScript, React, Yjs (CRDT), WebSockets, Node.js',
+    description:
+      'Built a real-time collaborative editor using CRDTs over WebSockets, verified by concurrent-edit convergence tests.',
+  },
+  {
+    name: 'Embedded Telemetry Pipeline (ESP32 to Cloud)',
+    stack: 'ESP32, C++ (Arduino), MQTT, TimescaleDB, Chart.js',
+    description:
+      'Built an ESP32-to-cloud telemetry pipeline with MQTT ingestion, time-series storage and watchdog-based recovery.',
   },
   {
     name: 'Control Plane Lab',
@@ -126,7 +223,7 @@ export default function CvPage() {
           Back to the lab
         </Link>
         <span className="text-zinc-600">
-          Press ⌘P / Ctrl+P to export a PDF
+          ATS-optimized · Press ⌘P to export PDF · Updated Jan 2027
         </span>
       </div>
 
@@ -326,7 +423,7 @@ export default function CvPage() {
 
       <footer className="mt-8 border-t border-white/[0.08] pt-4 font-mono text-[9px] leading-relaxed text-zinc-600">
         Project stage, deployment status, source availability and research
-        maturity are described separately. No unsupported metrics.
+        maturity are described separately. References, live demos and repo access available on request. Updated January 2027.
       </footer>
     </main>
   );

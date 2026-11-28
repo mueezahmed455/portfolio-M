@@ -40,7 +40,7 @@ export default function ExperiencePage() {
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to the lab
         </Link>
-        <span className="text-zinc-600">Evidence dossier / 2026</span>
+        <span className="text-zinc-600">Evidence dossier / 2027</span>
       </div>
 
       <header className="mt-10 border-b border-white/[0.08] pb-8">

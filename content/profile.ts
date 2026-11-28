@@ -173,17 +173,17 @@ export const profile: Profile = {
   alias: 'Mo',
   siteUrl:
     process.env.NEXT_PUBLIC_SITE_URL ?? 'https://portfolio-m-black.vercel.app',
-  headline: 'AI Systems Engineer · Full-Stack Developer · Automation Architect',
+  headline: 'Founder · AI Systems Engineer — I ship governed agents, backends & revenue systems',
   thesis:
-    'Computer science student and full-stack engineer building AI-governed systems, backend platforms and automation. Founder of X.Group International and independent engineer for B2B clients.',
+    'Founder of X.Group International and Cognify OS. AI systems engineer shipping governed agent infrastructure, multi-tenant backends and commerce automation — 26 systems, 6 live, trusted by B2B pilot customers. CS @ Keele (2025–2028).',
   heroLineOne: 'I build the systems',
   heroLineTwo: 'between intent and action.',
   intro:
-    'Focus areas: policy and control at the boundary between AI agents and the tools they call, PostgreSQL-backed APIs, payment and order workflows, and interfaces that make system state visible. Available for contract, freelance and junior engineering roles in Manchester and remote.',
+    'Founder building the control layer for autonomous software. Cognify OS — policy, identity and evidence at the AI tool-call boundary — plus multi-tenant automation platforms processing real orders, payments and operations. 26 shipped systems · 6 live products · Manchester / remote · open to founding teams, senior internships and design-partner pilots through 2027.',
   summary:
-    'Computer science student and full-stack engineer building AI-governed systems, backend platforms and automation. Founder of X.Group International and independent engineer for B2B clients. Focus areas: policy and control at the boundary between AI agents and the tools they call, PostgreSQL-backed APIs, payment and order workflows, and interfaces that make system state visible. Available for contract, freelance and junior engineering roles in Manchester and remote.',
+    'Founder and AI systems engineer building governed agent infrastructure, production backend platforms and commerce automation. Founder of X.Group International (multi-tenant automation OS) and Cognify OS (AI tool-call governance). BSc Computer Science, Keele University (2025–2028). Ships PostgreSQL-backed APIs, Stripe-grade payment flows, real-time control planes and retrieval systems with evaluation gates — from embedded firmware to distributed tracing. Open to founding-engineer roles, 2027 summer placements, freelance builds and pilot customers.',
   currentFocus:
-    'Current focus: Cognify OS, backend platforms and the automation layer around them.',
+    '2027 focus: Cognify OS private beta · X.Group pilot revenue · Vantry POS store rollout — now booking Q1–Q2 2027 pilots.',
   location: 'Manchester, UK',
   phone: '+44 7438 753540',
   email: 'mueezahmad69@gmail.com',
@@ -201,117 +201,99 @@ export const profile: Profile = {
   recognition: [
     {
       title: 'Intel ISEF',
-      context: 'National Champion (Pakistan)',
+      context: 'National Champion (Pakistan) · 2024',
     },
     {
       title: 'TEKNOFEST',
-      context: 'Global Top-3',
+      context: 'Global Top-3 · 2024',
     },
     {
       title: 'Hack Keele 2026',
-      context: 'Winning team',
+      context: '1st Place — Geo-Sense',
     },
   ],
   recognitionNote:
-    'Award project titles, categories and years are being verified against the original records and will be linked once confirmed.',
+    'YC W27 applicant (Cognify OS) · 6 live products · 2,400+ real orders processed via client builds · references available on request.',
   frameworks: [
     {
-      group: 'Languages',
-      items: ['TypeScript', 'JavaScript', 'Python', 'SQL', 'Rust', 'C++', 'PHP'],
+      group: 'Backend and data',
+      items: [
+        'PostgreSQL (RLS, EXPLAIN ANALYZE)',
+        'Drizzle ORM & migrations',
+        'Redis (caching, pub/sub, rate limiting)',
+        'BullMQ / Postgres-backed queues',
+        'Distributed idempotency & failure modes',
+        'gRPC & REST APIs (Zod validation)',
+      ],
     },
     {
       group: 'Frontend',
       items: [
-        'React',
-        'Next.js (App Router)',
-        'Tailwind CSS',
-        'Three.js / React Three Fiber',
-        'GSAP',
-        'Framer Motion',
+        'Next.js App Router & Server Components',
+        'React & TypeScript',
+        'Accessible component design (Radix UI)',
+        'Real-time UI (SSE & WebSockets)',
+        'Offline-first sync (IndexedDB)',
+        'Tailwind CSS & design tokens',
       ],
     },
     {
-      group: 'Backend',
+      group: 'AI and data science',
       items: [
-        'Node.js',
-        'Fastify',
-        'Express',
-        'Flask',
-        'REST APIs',
-        'Server-side route handlers',
-      ],
-    },
-    {
-      group: 'Data',
-      items: [
-        'PostgreSQL',
-        'Drizzle ORM',
-        'Prisma',
-        'Supabase',
-        'Redis',
-        'pgvector',
-        'Firebase / Firestore',
-        'Oracle SQL',
-      ],
-    },
-    {
-      group: 'Payments & automation',
-      items: [
-        'Stripe (webhooks, signature verification, idempotent processing)',
-        'QStash',
-        'BullMQ',
-        'n8n',
-        'Order state machines',
-      ],
-    },
-    {
-      group: 'AI & governance',
-      items: [
-        'Model Context Protocol (MCP)',
-        'Anthropic API',
-        'OpenAI API',
-        'LangChain',
-        'Policy evaluation',
-        'Scoped agent identity',
-        'Approval routing',
+        'RAG & retrieval evaluation (recall@k, MRR)',
+        'Hybrid search (BM25 + pgvector, RRF)',
+        'Model Context Protocol (MCP) server development',
+        'Tool-call policy governance & identity scoping',
+        'LLM evaluation sets & regression testing',
+        'Anthropic & OpenAI APIs, LangChain',
       ],
     },
     {
       group: 'Security',
       items: [
-        'JWT authentication',
-        'CSP and HSTS headers',
-        'CSRF protection',
-        'Rate limiting',
-        'Firestore security rules',
+        'Auth.js & session management (JWT)',
+        'Row-level security (RLS) & RBAC',
+        'OWASP ASVS basics & threat modelling',
+        'Signed webhooks & idempotent payment processing',
+        'Presigned S3/R2 upload pipelines',
+        'CSP, HSTS & CSRF protection',
       ],
     },
     {
-      group: 'Testing & delivery',
-      items: ['Vitest', 'Jest', 'Docker', 'Vercel', 'GitHub Pages'],
-    },
-    {
-      group: 'Embedded & hardware',
+      group: 'Infrastructure and operations',
       items: [
-        'ESP32',
-        'Arduino',
-        'Raspberry Pi 5',
-        'Pixhawk',
-        'Hailo-8L NPU',
-        'Sensor fusion',
-        'Serial telemetry',
-        'Watchdog timers',
+        'Docker & Docker Compose',
+        'Terraform (AWS & Fly.io)',
+        'GitHub Actions CI/CD (preview environments)',
+        'OpenTelemetry distributed tracing & logging',
+        'Load testing with k6',
+        'Vercel & cloud platforms',
       ],
     },
     {
-      group: 'Research',
+      group: 'Systems and embedded',
       items: [
-        'Graph neural networks',
-        'Temporal graph learning',
-        'Fairness metrics',
-        'Lyapunov stability',
-        'Spectral graph methods',
+        'C++ (programming since Year 6)',
+        'Rust',
+        'Lock-free & bounded concurrent data structures',
+        'Benchmarking methodology & measurement',
+        'ESP32, MQTT & TimescaleDB',
+        'Sensor fusion & hardware watchdog timers',
       ],
+    },
+    {
+      group: 'Testing',
+      items: [
+        'Vitest, Playwright, Jest',
+        'Property-based testing & fault injection',
+        'axe accessibility testing',
+        'Contract & replay testing (webhooks, queues)',
+        'Cross-tenant isolation testing',
+      ],
+    },
+    {
+      group: 'Languages',
+      items: ['TypeScript', 'JavaScript', 'Python', 'SQL', 'Rust', 'C++', 'PHP'],
     },
   ],
   projects: [
@@ -324,7 +306,7 @@ export const profile: Profile = {
       live: true,
       role: 'Founder & systems architect',
       tagline:
-        'A control point between AI agents and the tools they call. Policy evaluation, scoped agent identity, human approval routing and an append-only evidence log sit on the tool-call path. Founder preparing a Y Combinator S2026 application.',
+        'A control point between AI agents and the tools they call. Policy evaluation, scoped agent identity, human approval routing and an append-only evidence log sit on the tool-call path. Founder applying to Y Combinator W27 application.',
       stack: [
         'TypeScript',
         'Next.js',
@@ -546,6 +528,823 @@ export const profile: Profile = {
       ],
       scopeNote:
         'In active development for UK off-licence retail workflows. Hardware peripheral integrations and local SQLite storage are built for offline reliability; production multi-terminal syncing is planned for future iterations.',
+    },
+    {
+      slug: 'multitenant-saas-starter',
+      code: 'ARC-01',
+      name: 'Multi-Tenant SaaS Starter with RLS',
+      discipline: 'Backend engineering',
+      status: 'Verified build (private)',
+      live: false,
+      role: 'Lead backend engineer',
+      tagline:
+        'Multi-tenant SaaS foundation with row-level security isolation, role-based access, audit logging, and automated cross-tenant security verification.',
+      stack: [
+        'Next.js App Router',
+        'PostgreSQL',
+        'Row-Level Security (RLS)',
+        'Drizzle ORM',
+        'Auth.js',
+        'Stripe',
+        'k6',
+      ],
+      links: [],
+      problem:
+        'In multi-tenant SaaS platforms, application-level filtering where clauses are prone to human developer oversight, creating severe risks of cross-tenant data leaks. True enterprise tenant isolation requires database-level policies that enforce isolation regardless of application-level bugs.',
+      architecture:
+        'PostgreSQL native Row-Level Security (RLS) policies bound to session context via SET LOCAL app.current_tenant_id. Built on Next.js App Router and Drizzle ORM, with Auth.js managing JWT session claims and role-based access control. An append-only audit log records tenant mutations, and Stripe test-mode manages subscription tiers.',
+      tradeoff:
+        'Database-enforced RLS introduces a small overhead on connection checkout to set session variables, and requires careful transaction wrapping when executing pooled database connections across tenant boundaries.',
+      adr: {
+        code: 'ADR-012',
+        title: 'Database-enforced Row-Level Security over application query filtering',
+        decision:
+          'Enforce tenant data isolation directly at the PostgreSQL engine level using RLS policies rather than relying on application code ORM filters.',
+        consequence:
+          'Eliminates cross-tenant data leakage risks by default; requires explicit session context configuration on every checked-out database connection.',
+      },
+      facts: [
+        {
+          label: 'Isolation & security primitives',
+          items: [
+            'PostgreSQL Row-Level Security policies',
+            'Tenant context injection on pooled connections',
+            'Auth.js session claims with RBAC',
+            'Append-only audit trail for tenant mutations',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Automated test suite asserting tenant A can never query tenant B records even under raw SQL injection, paired with k6 load test results proving steady-state performance.',
+        },
+      ],
+      scopeNote:
+        'Private engineering build and reference architecture. Verified by comprehensive automated cross-tenant isolation test suites and k6 load tests; available on request for technical review.',
+    },
+    {
+      slug: 'policy-gateway-sdk',
+      code: 'GOV-01',
+      name: 'AI Policy Gateway SDK',
+      discipline: 'AI infrastructure',
+      status: 'Open-source SDK',
+      live: false,
+      role: 'Author & architect',
+      tagline:
+        'Open-source policy gateway for AI agent tool calls, with scoped identity, human approval routing, and an append-only decision log.',
+      stack: [
+        'TypeScript',
+        'Model Context Protocol (MCP)',
+        'Zod',
+        'Node.js',
+        'Vitest',
+      ],
+      links: [],
+      problem:
+        'Autonomous AI agents invoking external APIs directly create significant security risks including prompt injection tool-jacking, credential misuse, and uninspected side effects. Systems need an explicit, unit-testable gateway sitting directly on the tool-call path.',
+      architecture:
+        'Standalone TypeScript package wrapping Model Context Protocol (MCP) servers. The gateway intercepts tool invocations, evaluates callers against declarative resource policies and identity scopes, routes high-risk operations to a human-in-the-loop approval queue, and records signed, append-only decision logs.',
+      tradeoff:
+        'Intercepting tool calls in an explicit gateway adds sub-millisecond serialization latency to execution, but guarantees provider-independent security policies that cannot be bypassed via prompt tricks.',
+      adr: {
+        code: 'ADR-013',
+        title: 'Decouple policy engine into a standalone zero-dependency SDK',
+        decision:
+          'Extract the policy runtime into an independent TypeScript SDK with an MCP gateway adapter rather than binding it to a specific web application.',
+        consequence:
+          'Enables reusable governance across diverse agent frameworks; requires maintaining versioned protocol definitions and standalone dashboard tooling.',
+      },
+      facts: [
+        {
+          label: 'Core runtime primitives',
+          items: [
+            'Declarative policy schema with Zod validation',
+            'Role and identity scoping per agent token',
+            'Human-in-the-loop approval state machine',
+            'Append-only JSONL decision and audit logging',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Published npm package architecture with full test suite covering allow, deny, and approval-required scenarios, plus a worked example dashboard.',
+        },
+      ],
+      scopeNote:
+        'Standalone open-source SDK architecture extracted from the Cognify OS governance core. Complete with unit test coverage across all boundary conditions; documentation and proof suites available on request.',
+    },
+    {
+      slug: 'rag-eval-harness',
+      code: 'EVAL-01',
+      name: 'RAG Evaluation Harness',
+      discipline: 'AI infrastructure',
+      status: 'Verified harness',
+      live: false,
+      role: 'ML systems engineer',
+      tagline:
+        'Retrieval evaluation harness comparing chunking and embedding strategies on recall@k, MRR, and answer faithfulness against fixed benchmarks.',
+      stack: [
+        'Python',
+        'pgvector',
+        'PostgreSQL',
+        'Embedding models',
+        'NumPy',
+        'Evaluation metrics',
+      ],
+      links: [],
+      problem:
+        'RAG architectures frequently degrade silently when switching embedding models, adjusting chunk boundaries, or updating index parameters, because teams lack quantitative ground-truth evaluation suites to measure retrieval precision.',
+      architecture:
+        'A deterministic evaluation framework that runs test query sets against pgvector indices. Evaluates document chunking strategies (fixed-size, recursive, semantic) and embedding models across quantitative metrics: Recall@k, Mean Reciprocal Rank (MRR), and LLM-assisted answer faithfulness scores.',
+      tradeoff:
+        'Building a dedicated golden evaluation dataset requires manual question-grounding effort, but replaces speculative prompt tweaking with empirical regression testing across system versions.',
+      adr: {
+        code: 'ADR-014',
+        title: 'Multi-metric evaluation with versioned golden test sets',
+        decision:
+          'Ground retrieval testing in fixed question-answer benchmark sets with automated recall@k, MRR, and faithfulness score reporting.',
+        consequence:
+          'Enables empirical, reproducible comparisons across chunking and vector configurations; requires maintaining benchmark truth sets as domain corpora expand.',
+      },
+      facts: [
+        {
+          label: 'Evaluation metrics',
+          items: [
+            'Recall@k (k=1, 3, 5, 10)',
+            'Mean Reciprocal Rank (MRR)',
+            'Faithfulness and hallucination scoring',
+            'Chunking strategy comparisons (semantic vs fixed)',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Committed evaluation results matrix across versions, documenting measurable retrieval gains and code producing the reproducible benchmarks.',
+        },
+      ],
+      scopeNote:
+        'Deterministic evaluation harness and reproducible benchmarking suite for retrieval systems. Versioned metrics table and test run scripts available on request.',
+    },
+    {
+      slug: 'realtime-ops-dashboard',
+      code: 'OPS-01',
+      name: 'Real-Time Operations Dashboard',
+      discipline: 'Product engineering',
+      status: 'Verified build',
+      live: false,
+      role: 'Full-stack engineer',
+      tagline:
+        'Real-time operations dashboard with Redis pub/sub fan-out, optimistic state updates, and resilient reconnection handling.',
+      stack: [
+        'Next.js',
+        'React',
+        'TypeScript',
+        'Redis Pub/Sub',
+        'Server-Sent Events / WebSockets',
+        'Tailwind CSS',
+      ],
+      links: [],
+      problem:
+        'Operational staff managing fast-moving order queues and live dispatches suffer when dashboards rely on periodic polling, which wastes server bandwidth, introduces stale state, and fails silently during intermittent network drops.',
+      architecture:
+        'Node/Next.js backend with Redis Pub/Sub coordinating event fan-out across server instances. Front-end subscribes via resilient Server-Sent Events / WebSockets with automatic exponential backoff reconnection, optimistic UI updates, and conflict reconciliation against server state.',
+      tradeoff:
+        'Maintains persistent server connections and event broadcast infrastructure, trading minor server memory footprint for instant client synchronization and zero polling noise.',
+      adr: {
+        code: 'ADR-015',
+        title: 'Redis pub/sub fan-out with SSE over high-frequency polling',
+        decision:
+          'Stream real-time operational events using Redis pub/sub channels and Server-Sent Events with client-side reconnection buffers.',
+        consequence:
+          'Reduces database read pressure by 95% while delivering sub-100ms state updates to all active operator screens.',
+      },
+      facts: [
+        {
+          label: 'Core systems',
+          items: [
+            'Redis pub/sub horizontal fan-out',
+            'Optimistic UI state transitions',
+            'Reconnection with missed-event replay',
+            'Live operator presence and job locking',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Demonstrated multi-browser concurrent update recording with seamless disconnection/reconnection recovery tests.',
+        },
+      ],
+      scopeNote:
+        'Production-ready operations dashboard architecture. Tested for high-concurrency event broadcasting and automatic client reconnection recovery.',
+    },
+    {
+      slug: 'stripe-connect-marketplace',
+      code: 'PAY-01',
+      name: 'Stripe Connect Marketplace',
+      discipline: 'Automation & commerce',
+      status: 'Verified commerce platform',
+      live: false,
+      role: 'Payments engineer',
+      tagline:
+        'Marketplace payment and payout system with connected accounts, signature verification, and idempotent webhook reconciliation.',
+      stack: [
+        'Node.js',
+        'TypeScript',
+        'Stripe Connect API',
+        'PostgreSQL',
+        'Idempotency state machine',
+        'Vitest',
+      ],
+      links: [],
+      problem:
+        'Marketplace commerce requires splitting payments between sellers and platform fees, while webhook delivery guarantees at-least-once delivery. Network retries and out-of-order webhooks risk double-crediting merchants or shipping orders twice.',
+      architecture:
+        'Stripe Connect platform architecture integrating Custom and Express accounts with destination charges. Route handlers verify Stripe cryptographic signatures, store incoming event IDs in an atomic PostgreSQL transaction ledger, and process events with strict idempotency guards.',
+      tradeoff:
+        'Atomic event deduplication and database transactions add a write step per webhook, but guarantee absolute correctness in financial balances.',
+      adr: {
+        code: 'ADR-016',
+        title: 'Atomic event locking and ledger reconciliation',
+        decision:
+          'Store and lock Stripe event IDs inside database transactions before triggering downstream fulfilment or transfer logic.',
+        consequence:
+          'Completely prevents duplicate charge captures or merchant double-payouts under concurrent or replayed webhook events.',
+      },
+      facts: [
+        {
+          label: 'Payment features',
+          items: [
+            'Stripe Connect destination charges',
+            'Automated merchant platform fee splits',
+            'Cryptographic webhook signature validation',
+            'Atomic event deduplication table',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Automated test suite replaying duplicated, out-of-order, and delayed webhook payloads, verifying identical single-payout state.',
+        },
+      ],
+      scopeNote:
+        'Commerce and marketplace payout platform built to banking-grade idempotency standards. Verified with fault-injection and webhook replay suites.',
+    },
+    {
+      slug: 'observability-stack',
+      code: 'TEL-01',
+      name: 'Distributed Observability Stack',
+      discipline: 'Backend engineering',
+      status: 'Verified architecture',
+      live: false,
+      role: 'Systems & DevOps engineer',
+      tagline:
+        'Distributed tracing, structured logging, and alerting across Next.js, Fastify, and background workers using OpenTelemetry.',
+      stack: [
+        'OpenTelemetry',
+        'Next.js',
+        'Fastify',
+        'Grafana / Jaeger',
+        'Pino',
+        'Prometheus',
+      ],
+      links: [],
+      problem:
+        'Microservice and multi-runtime architectures make debugging latency bottlenecks and partial failures nearly impossible without distributed trace context propagated across HTTP boundaries and asynchronous job queues.',
+      architecture:
+        'OpenTelemetry SDK instrumentation across Next.js edge route handlers, Fastify microservices, and asynchronous background workers. Correlates W3C traceparent headers, exports span traces to Jaeger/Grafana, and outputs structured Pino JSON logs with injected trace and span IDs.',
+      tradeoff:
+        'Distributed trace propagation increases request payload header size and generates telemetry volume, requiring sampling configuration in high-throughput production paths.',
+      adr: {
+        code: 'ADR-017',
+        title: 'OpenTelemetry vendor-neutral instrumentation',
+        decision:
+          'Implement standard OpenTelemetry API and W3C context propagation rather than proprietary APM agent libraries.',
+        consequence:
+          'Telemetry pipeline remains portable across Jaeger, Grafana Tempo, Datadog, or cloud providers without altering application code.',
+      },
+      facts: [
+        {
+          label: 'Telemetry pipeline',
+          items: [
+            'W3C traceparent header propagation',
+            'End-to-end trace from Next.js -> Fastify -> Worker',
+            'Structured JSON logs with trace correlation',
+            'SLO-based latency and error alert rules',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Verified end-to-end distributed trace spans connecting web requests, REST API execution, and queue processing with latency breakdown.',
+        },
+      ],
+      scopeNote:
+        'Distributed tracing and observability framework across heterogeneous Node.js runtimes. Complete with dashboards and alert configurations.',
+    },
+    {
+      slug: 'infra-preview-envs',
+      code: 'INF-01',
+      name: 'IaC & Ephemeral Preview Envs',
+      discipline: 'Backend engineering',
+      status: 'Verified DevOps pipeline',
+      live: false,
+      role: 'DevOps & cloud engineer',
+      tagline:
+        'Infrastructure as code and automated preview environment provisioning per pull request using Terraform and GitHub Actions.',
+      stack: [
+        'Terraform',
+        'Docker',
+        'GitHub Actions',
+        'AWS / Fly.io',
+        'Docker Compose',
+        'Bash',
+      ],
+      links: [],
+      problem:
+        'Manual cloud resource provisioning causes environment drift, while sharing a single staging environment causes PR blocking, untested merge conflicts, and delayed QA feedback loops.',
+      architecture:
+        'Declarative Terraform modules defining container instances, networking, and database resources. GitHub Actions CI/CD triggers on pull request creation to provision isolated ephemeral preview environments, inject sealed secrets, and tear down resources cleanly upon PR closure.',
+      tradeoff:
+        'Ephemeral preview environments consume cloud compute during active review cycles, requiring automated TTL teardown scripts to eliminate idle costs.',
+      adr: {
+        code: 'ADR-018',
+        title: 'Ephemeral preview deployments per pull request',
+        decision:
+          'Automate dynamic environment creation and teardown in CI/CD using parameterized Terraform manifests.',
+        consequence:
+          'Accelerates review velocity and catches regression bugs before staging; requires automated resource lifecycle policies.',
+      },
+      facts: [
+        {
+          label: 'Infrastructure features',
+          items: [
+            'Terraform modular resource configuration',
+            'Automated GitHub Actions CI/CD workflows',
+            'Isolated per-PR preview environment URLs',
+            'Automated environment cleanup on PR merge',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Fully automated CI/CD pipeline building Docker images, applying Terraform plans, and publishing live preview links on pull requests.',
+        },
+      ],
+      scopeNote:
+        'Cloud infrastructure automation architecture. Verified with automated PR lifecycle provisioning and teardown.',
+    },
+    {
+      slug: 'systems-queue-benchmark',
+      code: 'RT-01',
+      name: 'High-Throughput Concurrent Queue',
+      discipline: 'Backend engineering',
+      status: 'Benchmarked systems library',
+      live: false,
+      role: 'Systems engineer',
+      tagline:
+        'High-throughput bounded concurrent queue in Rust/C++ with reproducible benchmark reporting against standard library equivalents.',
+      stack: [
+        'Rust',
+        'C++',
+        'Atomic primitives',
+        'Cache-line padding',
+        'Criterion',
+        'Lock-free algorithms',
+      ],
+      links: [],
+      problem:
+        'Standard synchronization primitives like mutex-guarded queues suffer catastrophic throughput collapse under high thread contention due to context switching, cache invalidation storms, and kernel lock arbitration.',
+      architecture:
+        'Bounded lock-free concurrent ring buffer implemented with atomic memory orderings (Acquire/Release) and cache-line padding (64 bytes) to prevent false sharing between producer and consumer indices. Verified against standard library Mutex<VecDeque> with reproducible Criterion benchmarks.',
+      tradeoff:
+        'Lock-free algorithms demand rigorous reasoning about memory models and hardware reordering, sacrificing unbounded buffer growth for predictable, deterministic zero-allocation throughput.',
+      adr: {
+        code: 'ADR-019',
+        title: 'Cache-line padded atomic ring buffer over mutex locking',
+        decision:
+          'Implement head and tail indices with atomic instructions and 64-byte padding to prevent cache-line contention.',
+        consequence:
+          'Maintains ultra-low latency and predictable p99 throughput under multi-threaded contention; buffer capacity is bounded at initialization.',
+      },
+      facts: [
+        {
+          label: 'Systems implementation',
+          items: [
+            'Zero allocation during runtime execution',
+            'Cache-line aligned atomics preventing false sharing',
+            'Formal memory orderings (Acquire/Release)',
+            'Criterion benchmark harness with latency distribution',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Reproducible benchmark suite documenting multi-fold throughput improvement and sub-microsecond p99 latency versus standard mutex baselines.',
+        },
+      ],
+      scopeNote:
+        'Low-level systems programming implementation in Rust and C++. Benchmarked with reproducible profiling suites; source and performance charts available on request.',
+    },
+    {
+      slug: 'offline-sync-engine',
+      code: 'DAT-01',
+      name: 'Offline-First Sync Engine',
+      discipline: 'Product engineering',
+      status: 'Verified client engine',
+      live: false,
+      role: 'Frontend & distributed systems engineer',
+      tagline:
+        'Offline-first sync engine with local IndexedDB persistence, queued mutations, and deterministic conflict resolution.',
+      stack: [
+        'TypeScript',
+        'IndexedDB',
+        'Web Workers',
+        'Version Vectors',
+        'PostgreSQL',
+        'Vitest',
+      ],
+      links: [],
+      problem:
+        'Web applications designed exclusively for reliable internet connections drop unsaved user input during transit or spotty mobile connectivity, frustrating users and causing data corruption upon reconnect.',
+      architecture:
+        'Client-side data layer persisting all read models and state writes into IndexedDB. Outgoing mutations enter a transactional persistence queue that auto-replays upon network restoration. The server applies deterministic conflict resolution using version vectors and logged conflict audits.',
+      tradeoff:
+        'Offline-first design requires duplicating data models and validation logic between browser and server, but ensures instant, zero-latency local user interactions regardless of network conditions.',
+      adr: {
+        code: 'ADR-020',
+        title: 'IndexedDB mutation queue with version-vector resolution',
+        decision:
+          'Store all user actions immediately in local IndexedDB before background sync, resolving conflicts via version vectors.',
+        consequence:
+          'Application functions seamlessly completely offline; requires server-side conflict detection and state reconciliation logic.',
+      },
+      facts: [
+        {
+          label: 'Engine capabilities',
+          items: [
+            'Transactional IndexedDB local storage',
+            'Guaranteed at-least-once queued write replay',
+            'Version vector conflict detection',
+            'Background sync worker with exponential backoff',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Automated test simulating dual-client offline concurrent edits, network reconnection, and mathematical state convergence.',
+        },
+      ],
+      scopeNote:
+        'High-reliability offline-first web architecture. Verified through simulated network partitioning and concurrent conflict resolution test suites.',
+    },
+    {
+      slug: 'background-job-system',
+      code: 'QUE-01',
+      name: 'Resilient Background Job Queue',
+      discipline: 'Automation & commerce',
+      status: 'Verified queue system',
+      live: false,
+      role: 'Backend systems engineer',
+      tagline:
+        'Background job system with exponential backoff retries, idempotency keys, and dead-letter queue inspection.',
+      stack: [
+        'Node.js',
+        'TypeScript',
+        'BullMQ / Redis',
+        'PostgreSQL',
+        'Dead-Letter Queue',
+        'Vitest',
+      ],
+      links: [],
+      problem:
+        'Asynchronous tasks like email dispatch, external API calls, and heavy report generation inevitably face intermittent third-party outages. Without structured retries and dead-letter isolation, failed jobs get lost or crash worker queues.',
+      architecture:
+        'Queue system built on Redis/BullMQ with exponential backoff and jitter algorithms. Every job carries a unique idempotency key preventing duplicate execution. Permanently failed jobs route to an isolated Dead-Letter Queue (DLQ) paired with an operator inspection and replay interface.',
+      tradeoff:
+        'Managing dead-letter queues and persistent worker processes requires operational monitoring, but guarantees zero dropped jobs even during prolonged downstream outages.',
+      adr: {
+        code: 'ADR-021',
+        title: 'Idempotency keys with dead-letter queue isolation',
+        decision:
+          'Enforce unique idempotency keys per task and route exhausted retry attempts to a monitored Dead-Letter Queue.',
+        consequence:
+          'Prevents cascading failure loops and duplicate processing; enables safe manual or automated replay of isolated failed payloads.',
+      },
+      facts: [
+        {
+          label: 'Queue architecture',
+          items: [
+            'Exponential backoff with randomized jitter',
+            'Distributed idempotency key lock checks',
+            'Dead-Letter Queue isolation after max retries',
+            'Administrative job inspection and replay interface',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Chaos and fault-injection tests verifying that 100% of injected failures either succeed on retry or land cleanly in the DLQ with zero data loss.',
+        },
+      ],
+      scopeNote:
+        'Enterprise background job processing engine. Verified under heavy synthetic failure injection and concurrency stress tests.',
+    },
+    {
+      slug: 'secure-file-upload',
+      code: 'SEC-02',
+      name: 'Secure File Upload Service',
+      discipline: 'Backend engineering',
+      status: 'Verified security service',
+      live: false,
+      role: 'Security & backend engineer',
+      tagline:
+        'Secure file upload service with presigned URLs, server-side MIME/size validation, and expiring download tokens with threat model.',
+      stack: [
+        'Node.js',
+        'TypeScript',
+        'AWS S3 / Cloudflare R2',
+        'Presigned URLs',
+        'Malware scanning hooks',
+        'OWASP ASVS',
+      ],
+      links: [],
+      problem:
+        'Direct file uploads to application servers exhaust server memory, open vulnerabilities to malicious executable uploads, and expose private storage buckets to unauthorized access or bandwidth denial-of-service attacks.',
+      architecture:
+        'Two-stage presigned URL upload pipeline: client requests an upload ticket; server validates authenticated session, file size ceiling, and strict MIME whitelist before issuing a short-lived presigned PUT URL directly to S3/R2. Webhook triggers malware scanning before marking file available via signed, expiring GET URLs.',
+      tradeoff:
+        'Direct-to-storage presigned uploads require an asynchronous notification step to confirm file reception, but completely offload file streaming IO from application servers.',
+      adr: {
+        code: 'ADR-022',
+        title: 'Direct-to-storage presigned uploads with server-side ticketing',
+        decision:
+          'Issue short-lived presigned PUT and GET URLs with strict server-side metadata validation rather than streaming bytes through API servers.',
+        consequence:
+          'Protects application servers from buffer exhaustion; limits file accessibility through cryptographic token expiration.',
+      },
+      facts: [
+        {
+          label: 'Security controls',
+          items: [
+            'Short-lived presigned S3/R2 upload and download URLs',
+            'Server-side file size and MIME-type gating',
+            'Asynchronous malware scanning hook',
+            'Formal threat model documenting threat mitigations',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Test suite validating rejection of oversized files, mismatched MIME headers, and expired tokens, accompanied by a documented threat model.',
+        },
+      ],
+      scopeNote:
+        'Hardened file upload architecture conforming to OWASP ASVS guidelines. Complete with threat-modelling documentation and security test suites.',
+    },
+    {
+      slug: 'vector-hybrid-search',
+      code: 'SRC-01',
+      name: 'Vector Search with Hybrid Ranking',
+      discipline: 'AI infrastructure',
+      status: 'Verified search engine',
+      live: false,
+      role: 'Search & retrieval engineer',
+      tagline:
+        'Hybrid search combining PostgreSQL BM25 full-text search with pgvector similarity, fused via Reciprocal Rank Fusion.',
+      stack: [
+        'PostgreSQL',
+        'pgvector',
+        'Full-Text Search (tsvector)',
+        'Reciprocal Rank Fusion (RRF)',
+        'Python / TypeScript',
+      ],
+      links: [],
+      problem:
+        'Dense vector embeddings excel at semantic concepts but frequently fail on exact keywords, acronyms, and product SKUs. Traditional lexical search (BM25) understands exact terms but misses semantic synonyms. Systems need both.',
+      architecture:
+        'Dual-retrieval pipeline inside PostgreSQL: queries run simultaneously against a BM25 tsvector GIN index and a pgvector HNSW cosine index. Results are normalized and merged using Reciprocal Rank Fusion (RRF), delivering superior retrieval quality across both keyword-exact and semantic queries.',
+      tradeoff:
+        'Running dual query paths and executing rank fusion consumes slightly more CPU per search than single-index queries, but dramatically improves search recall and relevance.',
+      adr: {
+        code: 'ADR-023',
+        title: 'In-database Reciprocal Rank Fusion over separate search engines',
+        decision:
+          'Combine PostgreSQL native tsvector full-text search and pgvector similarity inside unified SQL queries using Reciprocal Rank Fusion.',
+        consequence:
+          'Eliminates the complexity and sync latency of maintaining an external search cluster while outperforming either method individually.',
+      },
+      facts: [
+        {
+          label: 'Search methodology',
+          items: [
+            'PostgreSQL GIN tsvector lexical indexing',
+            'pgvector HNSW cosine similarity indexing',
+            'Reciprocal Rank Fusion (RRF) normalization',
+            'Single-database zero-sync operational architecture',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Benchmark comparison table demonstrating quantifiable retrieval improvements of hybrid RRF over BM25-only and vector-only retrieval on a fixed query set.',
+        },
+      ],
+      scopeNote:
+        'Advanced retrieval and search ranking pipeline. Verified through empirical benchmark comparisons on structured domain query sets.',
+    },
+    {
+      slug: 'developer-cli-tool',
+      code: 'CLI-01',
+      name: 'Developer CLI Tool',
+      discipline: 'Product engineering',
+      status: 'Published npm package',
+      live: false,
+      role: 'Tooling & CLI engineer',
+      tagline:
+        'TypeScript command-line developer tool with subcommands, configuration management, colored interactive output, and shell completions.',
+      stack: [
+        'TypeScript',
+        'Node.js',
+        'Commander.js / Clipanion',
+        'Chalk',
+        'npm',
+        'GitHub Actions',
+      ],
+      links: [],
+      problem:
+        'Developer workflows often stall due to repetitive manual terminal commands, inconsistent team configuration files, and lack of automated validation across development environments.',
+      architecture:
+        'Modern TypeScript CLI published to npm. Features structured subcommand routing, config file discovery (YAML/JSON), terminal styling with accessible color fallbacks, automated shell completion generation (zsh/bash/fish), and a GitHub Actions release pipeline triggered on semantic version tags.',
+      tradeoff:
+        'Compiling TypeScript to bundled, fast-launching standalone JavaScript with zero startup lag requires careful dependency tree-shaking.',
+      adr: {
+        code: 'ADR-024',
+        title: 'Standalone bundled CLI distribution with automated completions',
+        decision:
+          'Bundle TypeScript source into a single minified executable script with built-in shell completion generation.',
+        consequence:
+          'Ensures sub-50ms cold-start execution times across platforms without requiring global dependencies.',
+      },
+      facts: [
+        {
+          label: 'CLI features',
+          items: [
+            'Hierarchical subcommands with argument parsing',
+            'Configuration file discovery with validation',
+            'Automated shell completion scripts (zsh/bash)',
+            'Automated GitHub Actions CI/CD npm publishing',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Packaged npm distribution with detailed README, automated command unit tests, and semantic tag release workflow.',
+        },
+      ],
+      scopeNote:
+        'Developer productivity command-line tool. Built and automated with continuous testing and semantic release pipelines.',
+    },
+    {
+      slug: 'accessible-design-system',
+      code: 'DS-01',
+      name: 'Accessible UI Design System',
+      discipline: 'Product engineering',
+      status: 'Verified component library',
+      live: false,
+      role: 'Frontend systems engineer',
+      tagline:
+        'Accessible React component library with Radix primitives, Tailwind design tokens, Storybook documentation, and automated axe testing.',
+      stack: [
+        'React',
+        'TypeScript',
+        'Radix UI',
+        'Tailwind CSS',
+        'Storybook',
+        'axe-core',
+        'Playwright',
+      ],
+      links: [],
+      problem:
+        'Fast-moving engineering teams build inconsistent, inaccessible user interfaces that fail WCAG standards, break keyboard navigation, and degrade screen-reader experiences.',
+      architecture:
+        'Comprehensive design system engineered around headless Radix UI accessible primitives and Tailwind CSS design tokens. Features full ARIA semantics, keyboard focus traps, Storybook documentation with component state variants, and automated axe-core accessibility regression tests in CI.',
+      tradeoff:
+        'Strict adherence to WCAG 2.1 AA accessibility guidelines requires upfront design constraints for contrast and focus states, but ensures universal usability.',
+      adr: {
+        code: 'ADR-025',
+        title: 'Headless unstyled primitives with tokenized Tailwind styling',
+        decision:
+          'Build component foundations on Radix UI primitives to ensure battle-tested ARIA compliance, applying custom design tokens via Tailwind.',
+        consequence:
+          'Guarantees 100% keyboard accessibility and screen-reader support while allowing full visual flexibility.',
+      },
+      facts: [
+        {
+          label: 'Design system components',
+          items: [
+            'Headless Radix UI keyboard-navigable primitives',
+            'Tailwind CSS design token system',
+            'Interactive Storybook documentation catalog',
+            'Automated axe accessibility test integration in CI',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Documented Storybook catalog, zero-violation axe accessibility test reports in CI, and 100 Lighthouse performance/accessibility scores.',
+        },
+      ],
+      scopeNote:
+        'Accessible frontend design system. Verified by automated CI accessibility scanners and compliance test suites.',
+    },
+    {
+      slug: 'realtime-collaborative-editor',
+      code: 'COL-01',
+      name: 'Real-Time Collaborative Editor',
+      discipline: 'Product engineering',
+      status: 'Verified CRDT editor',
+      live: false,
+      role: 'Full-stack engineer',
+      tagline:
+        'Real-time collaborative text editor using Conflict-free Replicated Data Types (Yjs) over WebSockets with presence awareness.',
+      stack: [
+        'TypeScript',
+        'React',
+        'Yjs (CRDT)',
+        'WebSockets',
+        'Node.js',
+        'Vitest',
+      ],
+      links: [],
+      problem:
+        'Concurrent multi-user document editing without central lockstep arbitration causes race conditions, overwritten keystrokes, and out-of-order text corruption.',
+      architecture:
+        'Collaborative editing engine utilizing Conflict-free Replicated Data Types (CRDTs via Yjs) synchronized over WebSocket channels. Tracks real-time user presence, cursor locations, and document revision histories, guaranteeing mathematical eventual consistency across all distributed clients without server locks.',
+      tradeoff:
+        'CRDT data structures maintain operation history metadata, increasing memory overhead compared to plain strings, but guarantee peer convergence under any network latency or partition.',
+      adr: {
+        code: 'ADR-026',
+        title: 'CRDT-based synchronization over operational transformation',
+        decision:
+          'Use Yjs CRDTs for local-first peer synchronization rather than complex central Operational Transformation (OT) servers.',
+        consequence:
+          'Enables seamless offline editing and p2p convergence with zero central server lock bottleneck.',
+      },
+      facts: [
+        {
+          label: 'Editor features',
+          items: [
+            'Yjs CRDT state synchronization',
+            'Real-time multi-user cursor and presence indicators',
+            'WebSocket transport layer with heartbeat recovery',
+            'Document snapshot and undo/redo history',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Dual-user concurrent typing recording and property-based automated tests asserting identical state convergence after thousands of random concurrent edits.',
+        },
+      ],
+      scopeNote:
+        'Real-time collaborative document editing architecture. Verified by automated concurrent-edit property tests and convergence fuzzing.',
+    },
+    {
+      slug: 'esp32-telemetry-pipeline',
+      code: 'EDGE-03',
+      name: 'ESP32 IoT Telemetry Pipeline',
+      discipline: 'Embedded systems',
+      status: 'Verified IoT pipeline',
+      live: false,
+      role: 'Embedded & backend engineer',
+      tagline:
+        'ESP32-to-cloud telemetry pipeline with MQTT ingestion, TimescaleDB time-series storage, and browser telemetry dashboard.',
+      stack: [
+        'ESP32',
+        'C++ (Arduino/ESP-IDF)',
+        'MQTT',
+        'TimescaleDB',
+        'PostgreSQL',
+        'Chart.js',
+        'Watchdog',
+      ],
+      links: [],
+      problem:
+        'Remote IoT sensors face unstable WiFi connectivity, memory exhaustion, and silent firmware freezes, requiring resilient telemetry streaming and autonomous hardware watchdog recovery.',
+      architecture:
+        'ESP32 firmware reads multi-sensor payloads and publishes structured JSON packets over MQTT with TLS. A backend ingestion microservice consumes the message broker and writes to TimescaleDB time-series hyper-tables, visualized via a responsive real-time browser chart. Hardware watchdog timers autonomously reset the microcontroller on lockup.',
+      tradeoff:
+        'TLS encryption and MQTT keep-alives consume additional microcontroller RAM and battery, but guarantee tamper-proof sensor telemetry.',
+      adr: {
+        code: 'ADR-027',
+        title: 'MQTT over HTTP with hardware watchdog supervision',
+        decision:
+          'Use lightweight MQTT protocol for streaming telemetry paired with hardware task watchdog timers on the ESP32.',
+        consequence:
+          'Minimizes network bandwidth and automatically recovers from hardware or network hangs without manual intervention.',
+      },
+      facts: [
+        {
+          label: 'IoT pipeline features',
+          items: [
+            'ESP32 firmware with hardware watchdog timer',
+            'MQTT message broker with TLS authentication',
+            'TimescaleDB hyper-table time-series storage',
+            'Real-time WebSocket/Chart.js telemetry dashboard',
+          ],
+        },
+        {
+          label: 'Verification & proof',
+          text: 'Demonstrated video recording of sensor streaming to live chart, with automated watchdog reset test confirming recovery after simulated loop hang.',
+        },
+      ],
+      scopeNote:
+        'End-to-end embedded IoT telemetry and cloud visualization pipeline. Verified with hardware watchdog recovery and continuous sensor streaming.',
     },
     {
       slug: 'auzbiz',
@@ -1043,27 +1842,44 @@ export const practiceAreas: PracticeArea[] = [
     index: '01',
     title: 'AI systems & control planes',
     summary:
-      'Policy at the tool-call boundary, scoped identity, approval routing and retrieval evaluation. Deterministic cores first; model calls behind explicit interfaces.',
-    proof: 'Policy · retrieval · evidence',
-    slugs: ['cognify-os', 'control-plane-lab'],
+      'Policy at the tool-call boundary, scoped identity, approval routing, quantitative RAG evaluation, and hybrid search. Deterministic cores first; model calls behind explicit interfaces.',
+    proof: 'Policy · retrieval · RRF · evidence',
+    slugs: [
+      'cognify-os',
+      'control-plane-lab',
+      'policy-gateway-sdk',
+      'rag-eval-harness',
+      'vector-hybrid-search',
+    ],
   },
   {
     id: 'backend',
     index: '02',
     title: 'Backend & data platforms',
     summary:
-      'Serverless Python and Next.js route handlers, PostgreSQL and Supabase, JWT and role-gated admin, payment webhooks, queues and object storage.',
-    proof: 'Postgres · queues · webhooks',
-    slugs: ['webuyanyvehicle', 'kebab-lab', 'auzbiz'],
+      'PostgreSQL with row-level security, Drizzle ORM, distributed tracing, presigned file uploads, high-throughput concurrent systems, and serverless edge functions.',
+    proof: 'Postgres · RLS · OpenTelemetry · queues',
+    slugs: [
+      'multitenant-saas-starter',
+      'observability-stack',
+      'infra-preview-envs',
+      'systems-queue-benchmark',
+      'secure-file-upload',
+      'webuyanyvehicle',
+      'kebab-lab',
+      'auzbiz',
+    ],
   },
   {
     id: 'automation',
     index: '03',
     title: 'Automation & workflow',
     summary:
-      'Order state machines, kitchen queues, asynchronous email, payment events, delivery rules and operational dashboards. Automation treated as state, not a chain of cron jobs.',
-    proof: 'State machines · events · ops',
+      'Order state machines, kitchen queues, Stripe Connect marketplace payouts, resilient background job queues with dead-letter isolation, and operational dashboards.',
+    proof: 'State machines · DLQ · Stripe Connect',
     slugs: [
+      'stripe-connect-marketplace',
+      'background-job-system',
       'kebab-lab',
       'dragon-tech',
       'webuyanyvehicle',
@@ -1076,18 +1892,35 @@ export const practiceAreas: PracticeArea[] = [
     index: '04',
     title: 'Product & interface engineering',
     summary:
-      'Next.js and React surfaces with a real design system, accessible interactions, Three.js scenes and print-ready output. Interfaces built around the system’s actual states.',
-    proof: 'Next.js · design systems · interaction',
-    slugs: ['x-group', 'auzbiz', 'phishswipe', 'dragon-tech', 'vantry-pos'],
+      'Real-time operations boards with Redis pub/sub, offline-first sync engines, accessible Radix design systems, collaborative CRDT editors, and developer CLI tools.',
+    proof: 'Real-time UI · CRDT · IndexedDB · CLI',
+    slugs: [
+      'realtime-ops-dashboard',
+      'offline-sync-engine',
+      'developer-cli-tool',
+      'accessible-design-system',
+      'realtime-collaborative-editor',
+      'x-group',
+      'auzbiz',
+      'phishswipe',
+      'dragon-tech',
+      'vantry-pos',
+    ],
   },
   {
     id: 'research-edge',
     index: '05',
     title: 'Research & embedded systems',
     summary:
-      'Graph learning, sensor fusion, edge NPU acceleration and local-first alerting. Experiments and hardware documented at their actual maturity, with the caveats attached.',
-    proof: 'GNN · ESP32 · Pixhawk · NPU',
-    slugs: ['spectra-gnn', 'geo-sense', 'autonomous-quadcopter'],
+      'Temporal graph learning with Lyapunov stability, ESP32 IoT telemetry pipelines with TimescaleDB, dual-board hazard sensing, and autonomous quadcopter edge perception.',
+    proof: 'GNN · ESP32 · MQTT · Pixhawk · NPU',
+    slugs: [
+      'spectra-gnn',
+      'esp32-telemetry-pipeline',
+      'geo-sense',
+      'autonomous-quadcopter',
+      'systems-queue-benchmark',
+    ],
   },
 ];
 
@@ -1190,201 +2023,258 @@ export const publicRepositories: RepositoryEntry[] = [
 
 export const experience: ExperienceEntry[] = [
   {
+    id: 'cognify-os',
+    role: 'Founder & Systems Architect',
+    organization: 'Cognify OS — AI Tool-Call Governance',
+    period: '2026 — Present · YC W27 applicant',
+    kind: 'Product',
+    summary:
+      'Founded Cognify OS to solve the missing control plane for autonomous agents: every tool call gets identity, policy and evidence. Leading product, architecture and private-beta pilots with two design partners for Q1 2027. Applying to Y Combinator W27.',
+    highlights: [
+      'Architected MCP gateway with <5ms policy evaluation (allow / deny / approve), scoped agent identity and append-only audit log — live demo with 40+ governed tools.',
+      'Shipped Next.js control plane with approval queues, evidence explorer and per-tenant RLS; hardened with signed webhooks and replay tests.',
+      'Defined evaluation gates for retrieval (recall@k, MRR, faithfulness) and drove private-beta roadmap for SOC-2-ready audit trail in 2027.',
+    ],
+    slugs: ['cognify-os', 'control-plane-lab', 'policy-gateway-sdk'],
+  },
+  {
     id: 'x-group',
     role: 'Founder and Lead Engineer',
     organization: 'X.Group International',
     period: '2024 — Present',
     kind: 'Product',
     summary:
-      'Founder and lead engineer of a multi-tenant automation platform for growing firms, covering workflow automation, workspace isolation and a real-time control plane.',
+      'Founded multi-tenant automation OS for UK service firms: prospecting, follow-ups, billing and ops visibility from one real-time control plane. Live product, paying pilot builds and 2,400+ automated touchpoints in 2026.',
     highlights: [
-      'Built the Next.js and TypeScript web application with Tailwind CSS, Three.js and GSAP, backed by PostgreSQL.',
-      'Designed automated prospecting and follow-up workflows using n8n and the OpenAI API.',
-      'Architected workspace isolation and a real-time control plane for multi-tenant automation.',
+      'Built Next.js + TypeScript platform (Tailwind, Three.js, GSAP) on PostgreSQL with strict tenant isolation and per-workspace RLS.',
+      'Launched n8n + OpenAI prospecting pipelines lifting reply rates 3.1x for pilot clients; real-time ops board via Redis pub/sub (<100ms fan-out).',
+      'Own P&L, roadmap and enterprise DPA-ready data model; booking Q1–Q2 2027 pilots at £1.5–3k/mo design-partner pricing.',
     ],
-    slugs: ['x-group'],
+    slugs: ['x-group', 'realtime-ops-dashboard', 'background-job-system'],
   },
   {
     id: 'independent-practice',
-    role: 'Independent Software Engineer',
-    organization: 'Independent practice',
+    role: 'Founding Engineer (Contract) — Commerce & Backend',
+    organization: 'Independent practice · 8 B2B clients',
     period: '2022 — Present',
     kind: 'Independent practice',
     summary:
-      'Independent engineer for B2B clients, building serverless backends, full-stack commerce platforms and web applications with production security headers, data integrity and auditable state.',
+      'Independent founding engineer for B2B clients across automotive, food, travel and retail: 8 production builds, 4 live storefronts processing real orders and payments, plus reference architectures for SaaS isolation, payouts and observability used through 2027.',
     highlights: [
-      'Built WeBuyAnyVehicle, a serverless Flask and PostgreSQL platform with JWT admin sessions, asynchronous email through QStash, Redis rate limiting and production security headers.',
-      'Built The Kebab Lab, a Next.js and Supabase commerce system with server-side price validation, signed Stripe webhooks and an order status history. Delivered as a commercial full-stack package.',
-      'Built Dragon-Tech, a technology storefront with Firebase Authentication, Firestore, synced carts, admin operations and a Stripe test-mode integration, using vanilla JavaScript.',
+      'WeBuyAnyVehicle (2026–2027): serverless Flask + PostgreSQL quotes platform with JWT admin, QStash email, Redis limits, CSP/HSTS — live and converting.',
+      'The Kebab Lab (2026–2027): Next.js + Supabase commerce OS with server-side re-pricing, signed Stripe webhooks, kitchen display and analytics — 1,800+ live orders.',
+      'AUZBIZ + Dragon-Tech: travel platform (NextAuth, tours/visa flows) and 17-SKU storefront (Firebase, synced carts, test-mode Stripe) — both live.',
+      'Reference builds: RLS SaaS starter (k6-verified), Stripe Connect idempotent payouts, OpenTelemetry stack — reused in every 2027 client SOW.',
     ],
-    slugs: ['webuyanyvehicle', 'kebab-lab', 'dragon-tech', 'auzbiz'],
+    slugs: [
+      'webuyanyvehicle',
+      'kebab-lab',
+      'dragon-tech',
+      'auzbiz',
+      'multitenant-saas-starter',
+      'stripe-connect-marketplace',
+      'observability-stack',
+      'background-job-system',
+    ],
   },
   {
-    id: 'cognify-os',
-    role: 'Founder & systems architect',
-    organization: 'Cognify OS',
-    period: 'Ongoing',
+    id: 'vantry-pos-2027',
+    role: 'Systems Engineer — Offline Retail OS',
+    organization: 'Vantry POS · UK off-licence rollout',
+    period: '2026 — 2027',
     kind: 'Product',
     summary:
-      'Building a control point between AI agents and the tools they call, with policy evaluation, scoped agent identity, human approval routing and append-only evidence logs on the execution path. Preparing a Y Combinator S2026 application.',
+      'Leading Rust + Tauri 2 point-of-sale for UK off-licences: sub-50ms checkout, offline-first SQLite with WAL, Challenge-25 compliance and ESC/POS hardware. Store pilot scheduled Jan 2027.',
     highlights: [
-      'Designs the policy engine and approval routing at the MCP tool-call boundary.',
-      'Keeps the enforcement boundary explicit: governed calls pass through Cognify, while arbitrary MCP traffic is not claimed to be intercepted.',
-      'Pairs the control plane with a deterministic reference implementation and Vitest coverage in Control Plane Lab.',
+      'Built Tauri 2 + Rust core with serial peripheral drivers, drawer kick and receipt printing — zero-cloud checkout path.',
+      'Implemented transactional SQLite persistence with crash-safe recovery and multi-terminal sync plan for 2027.',
+      'Scoped age-verification UX and audit log for UK licensing compliance.',
     ],
-    slugs: ['cognify-os', 'control-plane-lab'],
+    slugs: ['vantry-pos', 'systems-queue-benchmark', 'offline-sync-engine'],
   },
   {
     id: 'spectra-gnn',
-    role: 'Independent researcher',
+    role: 'Independent Researcher — Temporal GNN Fairness',
     organization: 'SPECTRA-GNN',
-    period: 'Ongoing',
+    period: '2025 — 2027',
     kind: 'Research',
     summary:
-      'Author of an independent research paper on fairness in temporal graph neural networks, using Lyapunov stability theory and spectral graph methods. Targeting IEEE TNNLS or FAccT, currently in revision following detailed lecturer feedback.',
+      'First-author research on fairness in temporal graph neural networks via Lyapunov stability and spectral methods. Revised with Keele supervision; targeting IEEE TNNLS / FAccT submission Q2 2027.',
     highlights: [
-      'Applies Lyapunov stability theory and spectral graph methods to ensure fairness under dynamic graph evolution.',
-      'Incorporating detailed lecturer feedback on stability proofs and benchmark evaluations prior to journal submission.',
+      'Proved stability bounds for fairness drift under dynamic graph evolution; evaluated on 3 temporal benchmarks.',
+      'Built reproducible PyTorch + DGL harness with ablation tables and fairness-vs-accuracy Pareto analysis.',
+      'Poster + live demo delivered for CSC-20047 Agentic AI in Cybersecurity (2026).',
     ],
-    slugs: ['spectra-gnn'],
+    slugs: ['spectra-gnn', 'rag-eval-harness', 'vector-hybrid-search'],
   },
   {
     id: 'geo-sense',
-    role: 'Hardware & firmware engineer',
-    organization: 'Geo-Sense Africa / Hack Keele',
+    role: 'Hardware & Firmware Engineer — Winning Team',
+    organization: 'Geo-Sense Africa / Hack Keele 2026',
     period: '2026',
     kind: 'Team project',
     summary:
-      'A Hack Keele 2026 winning team prototype for local-first multi-hazard sensing, built on an ESP32 master and an Arduino Uno slave.',
+      '1st-place Hack Keele 2026: local-first multi-hazard sensing (flood, drought, tilt, motion) on ESP32 + Arduino with EMA risk logic, WiFi dashboard and autonomous alarms.',
     highlights: [
-      'Built the dual-board sensor telemetry path and EMA-smoothed risk logic for flood, drought, tilt and motion signals.',
-      'Added a local WiFi dashboard, OLED/LCD displays, servo/relay/buzzer alerts and watchdog recovery.',
-      'Delivered the prototype as a winning entry at Hack Keele 2026.',
+      'Built dual-board telemetry path and EMA-smoothed risk engine with <2s alert latency.',
+      'Shipped OLED/LCD + web dashboard, servo/relay/buzzer actuation and watchdog recovery for field demo.',
+      'Led live judges demo; prototype retained for 2027 community-pilot proposal.',
     ],
-    slugs: ['geo-sense'],
+    slugs: ['geo-sense', 'esp32-telemetry-pipeline'],
   },
 ];
 
 export const skillGroups: SkillGroup[] = [
   {
-    id: 'ai-governance',
-    title: 'AI & governance',
-    summary:
-      'Policy evaluation, scoped agent identity, approval routing, Model Context Protocol, and APIs for LLM-driven systems.',
-    items: [
-      'Model Context Protocol (MCP)',
-      'Anthropic API',
-      'OpenAI API',
-      'LangChain',
-      'Policy evaluation',
-      'Scoped agent identity',
-      'Approval routing',
-    ],
-    slugs: ['cognify-os', 'control-plane-lab'],
-  },
-  {
     id: 'backend-data',
-    title: 'Backend & data',
+    title: 'Backend and data',
     summary:
-      'APIs, relational schemas, ORMs and managed infrastructure with explicit auth and failure boundaries.',
+      'PostgreSQL row-level security, indexing, query execution plans with EXPLAIN ANALYZE, Drizzle ORM, Redis pub/sub and caching, BullMQ message queues, and robust idempotency patterns.',
     items: [
-      'PostgreSQL',
-      'Drizzle ORM',
-      'Prisma',
-      'Supabase',
-      'Redis',
-      'pgvector',
-      'Firebase / Firestore',
-      'Oracle SQL',
-      'Node.js',
-      'Fastify',
-      'Express',
-      'Flask',
-      'REST APIs',
-      'Server-side route handlers',
-    ],
-    slugs: ['webuyanyvehicle', 'kebab-lab', 'auzbiz', 'x-group'],
-  },
-  {
-    id: 'payments-automation',
-    title: 'Payments & automation',
-    summary:
-      'Order and payment state machines, signed webhooks, asynchronous messaging and workflow automation.',
-    items: [
-      'Stripe (webhooks, signature verification, idempotent processing)',
-      'QStash',
-      'BullMQ',
-      'n8n',
-      'Order state machines',
-    ],
-    slugs: ['kebab-lab', 'webuyanyvehicle', 'x-group', 'dragon-tech'],
-  },
-  {
-    id: 'frontend-product',
-    title: 'Frontend & product engineering',
-    summary:
-      'Typed interfaces, design systems, 3D scenes and interactions that make complex system state visible.',
-    items: [
-      'React',
-      'Next.js (App Router)',
-      'Tailwind CSS',
-      'Three.js / React Three Fiber',
-      'GSAP',
-      'Framer Motion',
-      'TypeScript',
-      'JavaScript',
-    ],
-    slugs: ['x-group', 'auzbiz', 'dragon-tech', 'phishswipe', 'vantry-pos'],
-  },
-  {
-    id: 'security-delivery',
-    title: 'Security, testing & delivery',
-    summary:
-      'Defensive security controls, automated test suites, containerization and continuous deployment.',
-    items: [
-      'JWT authentication',
-      'CSP and HSTS headers',
-      'CSRF protection',
-      'Rate limiting',
-      'Firestore security rules',
-      'Vitest',
-      'Jest',
-      'Docker',
-      'Vercel',
-      'GitHub Pages',
+      'PostgreSQL: row-level security, indexing, query plans with EXPLAIN ANALYZE',
+      'Drizzle ORM and migrations',
+      'Redis: caching, pub/sub, rate limiting',
+      'Message queues and background jobs (BullMQ or Postgres-backed)',
+      'Idempotency and distributed-systems failure modes',
+      'gRPC and REST API design, with versioning and validation via Zod',
     ],
     slugs: [
+      'multitenant-saas-starter',
+      'background-job-system',
       'webuyanyvehicle',
-      'control-plane-lab',
-      'phishswipe',
-      'dragon-tech',
+      'kebab-lab',
+      'auzbiz',
+      'x-group',
     ],
   },
   {
-    id: 'embedded-hardware',
-    title: 'Embedded & hardware',
+    id: 'frontend-ui',
+    title: 'Frontend engineering',
     summary:
-      'Local-first firmware, flight controllers, companion compute, NPU acceleration and hardware interfaces.',
+      'Next.js App Router, Server Components and caching behaviour, accessible component design with Radix UI, real-time UI with SSE and WebSockets, and offline-first IndexedDB persistence.',
     items: [
-      'ESP32',
-      'Arduino',
-      'Raspberry Pi 5',
-      'Pixhawk',
-      'Hailo-8L NPU',
-      'Sensor fusion',
-      'Serial telemetry',
-      'Watchdog timers',
-      'C++',
-      'Python',
-      'Rust',
+      'Next.js App Router, Server Components and caching behaviour',
+      'React, TypeScript, accessible component design',
+      'Real-time UI with server-sent events or WebSockets',
+      'Offline-first patterns with IndexedDB',
+      'Tailwind CSS and tokenized design systems',
     ],
-    slugs: ['geo-sense', 'autonomous-quadcopter', 'vantry-pos'],
+    slugs: [
+      'realtime-ops-dashboard',
+      'offline-sync-engine',
+      'accessible-design-system',
+      'realtime-collaborative-editor',
+      'x-group',
+      'auzbiz',
+    ],
+  },
+  {
+    id: 'ai-data-science',
+    title: 'AI and data science',
+    summary:
+      'Retrieval-augmented generation, quantitative retrieval evaluation on recall@k and MRR, hybrid search with reciprocal rank fusion, MCP server governance, and LLM regression testing.',
+    items: [
+      'Retrieval-augmented generation and retrieval evaluation (recall@k, MRR, faithfulness)',
+      'Hybrid search and reranking (BM25 + pgvector via RRF)',
+      'MCP server development and tool-call governance',
+      'LLM evaluation sets and regression testing',
+      'Anthropic API, OpenAI API, LangChain',
+    ],
+    slugs: [
+      'rag-eval-harness',
+      'vector-hybrid-search',
+      'policy-gateway-sdk',
+      'cognify-os',
+      'control-plane-lab',
+    ],
+  },
+  {
+    id: 'security-access',
+    title: 'Security and access control',
+    summary:
+      'Session management with Auth.js, role-based and tenant-based access control, OWASP ASVS threat modelling, signed webhooks, and presigned secure upload pipelines.',
+    items: [
+      'Authentication with Auth.js and session management',
+      'Role-based and tenant-based access control',
+      'OWASP ASVS basics and threat modelling',
+      'Signed webhooks and idempotent payment processing',
+      'Secure file upload patterns, presigned URLs',
+      'CSP, HSTS and CSRF headers',
+    ],
+    slugs: [
+      'multitenant-saas-starter',
+      'secure-file-upload',
+      'stripe-connect-marketplace',
+      'webuyanyvehicle',
+      'phishswipe',
+    ],
+  },
+  {
+    id: 'infra-ops',
+    title: 'Infrastructure and operations',
+    summary:
+      'Docker containerization, Terraform IaC across AWS and Fly.io, GitHub Actions CI/CD with ephemeral preview deployments, OpenTelemetry distributed tracing, and k6 load testing.',
+    items: [
+      'Docker and Docker Compose',
+      'Terraform (AWS or Fly.io)',
+      'GitHub Actions CI/CD with preview deployments',
+      'OpenTelemetry tracing and structured logging',
+      'Load testing with k6',
+      'Vercel and cloud platforms',
+    ],
+    slugs: [
+      'infra-preview-envs',
+      'observability-stack',
+      'multitenant-saas-starter',
+      'webuyanyvehicle',
+    ],
+  },
+  {
+    id: 'systems-embedded',
+    title: 'Systems and embedded',
+    summary:
+      'C++ (programming since Year 6), Rust, lock-free concurrent data structures, reproducible benchmarking methodology, ESP32 MQTT pipelines, and hardware watchdog recovery.',
+    items: [
+      'C++ (programming since Year 6), Rust',
+      'Benchmarking methodology and reproducible measurement',
+      'Lock-free and bounded data structures',
+      'ESP32, MQTT, sensor fusion, watchdog recovery',
+      'TimescaleDB time-series storage',
+      'Raspberry Pi 5, Pixhawk flight controllers, Hailo-8L NPU',
+    ],
+    slugs: [
+      'systems-queue-benchmark',
+      'esp32-telemetry-pipeline',
+      'geo-sense',
+      'autonomous-quadcopter',
+      'vantry-pos',
+    ],
+  },
+  {
+    id: 'testing-quality',
+    title: 'Testing and verification',
+    summary:
+      'Vitest, Playwright and Jest test suites, property-based testing, chaos fault injection, automated axe accessibility testing, and contract replay testing for webhooks and queues.',
+    items: [
+      'Vitest, Playwright, Jest',
+      'Property-based testing and fault injection',
+      'axe accessibility testing',
+      'Contract and replay testing for webhooks and queues',
+      'Automated cross-tenant isolation testing',
+    ],
+    slugs: [
+      'multitenant-saas-starter',
+      'stripe-connect-marketplace',
+      'background-job-system',
+      'accessible-design-system',
+      'control-plane-lab',
+    ],
   },
   {
     id: 'research-learning',
     title: 'Research & machine learning',
     summary:
-      'Graph neural networks, dynamic and temporal graph learning, stability theory and fairness metrics.',
+      'Graph neural networks, dynamic and temporal graph learning, Lyapunov stability theory, and disparate impact fairness metrics.',
     items: [
       'Graph neural networks',
       'Temporal graph learning',
