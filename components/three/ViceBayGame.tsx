@@ -2,7 +2,7 @@
 
 /**
  * Vice Bay — free-drive strip (R3F + Three).
- * Reliable loop: Play gate, frameloop while playing, keyboard + pads.
+ * Routes, boost meter, animated car, Play gate + pads.
  */
 
 import React, {
@@ -24,6 +24,57 @@ const input = {
   boost: false,
 };
 
+type RouteId = 'strip' | 'coast' | 'alley';
+
+type Checkpoint = { x: number; z: number; name: string };
+
+const ROUTES: Record<
+  RouteId,
+  { label: string; blurb: string; color: string; gates: Checkpoint[]; spawn: { x: number; z: number; yaw: number }; bounds: { minX: number; maxX: number } }
+> = {
+  strip: {
+    label: 'STRIP',
+    blurb: 'Long center lane · four gates',
+    color: '#ff5e7a',
+    spawn: { x: -4, z: 42, yaw: Math.PI },
+    bounds: { minX: -9.3, maxX: 1.4 },
+    gates: [
+      { x: -4, z: 22, name: 'BACKEND BAY' },
+      { x: -4, z: -8, name: 'RUST ROW' },
+      { x: -4, z: -38, name: 'KERNEL KEYS' },
+      { x: -4, z: -68, name: 'SHIPYARD' },
+    ],
+  },
+  coast: {
+    label: 'COAST',
+    blurb: 'Water edge · weave right',
+    color: '#7df9ff',
+    spawn: { x: -2, z: 42, yaw: Math.PI },
+    bounds: { minX: -9.3, maxX: 1.4 },
+    gates: [
+      { x: -2.5, z: 18, name: 'DOCK LIGHTS' },
+      { x: -5.5, z: -5, name: 'PIER CODE' },
+      { x: -1.8, z: -32, name: 'TIDE WALL' },
+      { x: -5.2, z: -55, name: 'FOG MARKER' },
+      { x: -3, z: -78, name: 'HARBOUR END' },
+    ],
+  },
+  alley: {
+    label: 'ALLEY',
+    blurb: 'Left curb · tight gates',
+    color: '#d8ef79',
+    spawn: { x: -6.5, z: 40, yaw: Math.PI },
+    bounds: { minX: -9.3, maxX: 1.4 },
+    gates: [
+      { x: -7, z: 20, name: 'SERVICE LANE' },
+      { x: -5.5, z: 2, name: 'CABLE DROP' },
+      { x: -7.2, z: -22, name: 'BACKDOOR' },
+      { x: -5.8, z: -48, name: 'FIRE ESCAPE' },
+      { x: -6.8, z: -72, name: 'DEAD END EXIT' },
+    ],
+  },
+};
+
 type HudSnap = {
   speed: number;
   score: number;
@@ -33,6 +84,7 @@ type HudSnap = {
   boost: number;
   elapsed: number;
   combo: number;
+  route: RouteId;
 };
 
 const hud: HudSnap = {
@@ -44,6 +96,7 @@ const hud: HudSnap = {
   boost: 100,
   elapsed: 0,
   combo: 0,
+  route: 'strip',
 };
 
 let hudVersion = 0;
@@ -62,32 +115,39 @@ function getHudVersion() {
   return hudVersion;
 }
 
-const CHECKPOINTS: { x: number; z: number; name: string }[] = [
-  { x: -4, z: 22, name: 'BACKEND BAY' },
-  { x: -4, z: -8, name: 'RUST ROW' },
-  { x: -4, z: -38, name: 'KERNEL KEYS' },
-  { x: -4, z: -68, name: 'SHIPYARD' },
-];
+const STORAGE_KEY = 'vice-bay-bests-v2';
 
-const STORAGE_KEY = 'vice-bay-bests';
+type BestsMap = Record<RouteId, { score: number; lapMs: number }>;
 
-type Bests = { score: number; lapMs: number };
+function emptyBests(): BestsMap {
+  return {
+    strip: { score: 0, lapMs: 0 },
+    coast: { score: 0, lapMs: 0 },
+    alley: { score: 0, lapMs: 0 },
+  };
+}
 
-function readBests(): Bests {
+function readBests(): BestsMap {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { score: 0, lapMs: 0 };
-    const parsed = JSON.parse(raw) as Bests;
-    return {
-      score: typeof parsed.score === 'number' ? parsed.score : 0,
-      lapMs: typeof parsed.lapMs === 'number' ? parsed.lapMs : 0,
-    };
+    if (!raw) return emptyBests();
+    const parsed = JSON.parse(raw) as Partial<BestsMap>;
+    const base = emptyBests();
+    (Object.keys(base) as RouteId[]).forEach((k) => {
+      if (parsed[k]) {
+        base[k] = {
+          score: typeof parsed[k]!.score === 'number' ? parsed[k]!.score : 0,
+          lapMs: typeof parsed[k]!.lapMs === 'number' ? parsed[k]!.lapMs : 0,
+        };
+      }
+    });
+    return base;
   } catch {
-    return { score: 0, lapMs: 0 };
+    return emptyBests();
   }
 }
 
-function writeBests(next: Bests) {
+function writeBests(next: BestsMap) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
@@ -119,46 +179,46 @@ function Road() {
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-4, 0, -30]} receiveShadow>
-        <planeGeometry args={[12, 170]} />
-        <meshStandardMaterial color="#161b26" roughness={0.88} metalness={0.12} />
+        <planeGeometry args={[12, 180]} />
+        <meshStandardMaterial color="#141922" roughness={0.9} metalness={0.1} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-12.2, 0.02, -30]} receiveShadow>
-        <planeGeometry args={[6.5, 170]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-12.3, 0.02, -30]} receiveShadow>
+        <planeGeometry args={[6.8, 180]} />
         <meshStandardMaterial color="#2a2430" roughness={0.95} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[5.4, 0.02, -30]} receiveShadow>
-        <planeGeometry args={[9, 170]} />
-        <meshStandardMaterial color="#12161e" roughness={1} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[5.5, 0.02, -30]} receiveShadow>
+        <planeGeometry args={[9.2, 180]} />
+        <meshStandardMaterial color="#10141c" roughness={1} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[14, -0.08, -30]}>
-        <planeGeometry args={[10, 170]} />
-        <meshStandardMaterial color="#0a1528" roughness={0.3} metalness={0.4} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[14.2, -0.06, -30]}>
+        <planeGeometry args={[10.5, 180]} />
+        <meshStandardMaterial color="#071422" roughness={0.25} metalness={0.55} />
       </mesh>
-      {Array.from({ length: 44 }, (_, i) => {
-        const z = 46 - i * 4;
+      {Array.from({ length: 48 }, (_, i) => {
+        const z = 50 - i * 4;
         return (
           <mesh key={z} rotation={[-Math.PI / 2, 0, 0]} position={[-4, 0.03, z]}>
-            <planeGeometry args={[0.32, 1.5]} />
-            <meshBasicMaterial color="#d8d8dc" />
+            <planeGeometry args={[0.3, 1.45]} />
+            <meshBasicMaterial color="#cfd0d4" />
           </mesh>
         );
       })}
       {[-9.95, 1.95].map((x) => (
         <mesh key={x} position={[x, 0.05, -30]}>
-          <boxGeometry args={[0.14, 0.1, 170]} />
+          <boxGeometry args={[0.14, 0.1, 180]} />
           <meshBasicMaterial color="#ff5e7a" />
         </mesh>
       ))}
-      {Array.from({ length: 20 }, (_, i) => {
-        const z = 40 - i * 8;
+      {Array.from({ length: 22 }, (_, i) => {
+        const z = 44 - i * 8;
         return (
           <group key={`tick-${z}`}>
             <mesh position={[-9.95, 0.12, z]}>
-              <boxGeometry args={[0.18, 0.06, 0.5]} />
+              <boxGeometry args={[0.18, 0.06, 0.48]} />
               <meshBasicMaterial color="#ffe6a8" />
             </mesh>
             <mesh position={[1.95, 0.12, z]}>
-              <boxGeometry args={[0.18, 0.06, 0.5]} />
+              <boxGeometry args={[0.18, 0.06, 0.48]} />
               <meshBasicMaterial color="#ffe6a8" />
             </mesh>
           </group>
@@ -168,13 +228,28 @@ function Road() {
   );
 }
 
+function WaterShimmer() {
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const mat = ref.current.material as THREE.MeshBasicMaterial;
+    mat.opacity = 0.08 + Math.sin(clock.elapsedTime * 1.4) * 0.04;
+  });
+  return (
+    <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={[14.2, -0.04, -30]}>
+      <planeGeometry args={[10.2, 180]} />
+      <meshBasicMaterial color="#7df9ff" transparent opacity={0.1} depthWrite={false} />
+    </mesh>
+  );
+}
+
 function StreetLamps() {
   const posts = useMemo(() => {
     const out: { x: number; z: number }[] = [];
-    for (let i = 0; i < 14; i++) {
-      const z = 40 - i * 10;
-      out.push({ x: -10.6, z });
-      out.push({ x: 3.2, z });
+    for (let i = 0; i < 16; i++) {
+      const z = 44 - i * 9;
+      out.push({ x: -10.7, z });
+      out.push({ x: 3.3, z });
     }
     return out;
   }, []);
@@ -183,22 +258,22 @@ function StreetLamps() {
     <group>
       {posts.map((p, i) => (
         <group key={i} position={[p.x, 0, p.z]}>
-          <mesh position={[0, 2.2, 0]}>
-            <cylinderGeometry args={[0.06, 0.08, 4.4, 8]} />
-            <meshStandardMaterial color="#1a1a22" metalness={0.6} roughness={0.4} />
+          <mesh position={[0, 2.3, 0]}>
+            <cylinderGeometry args={[0.055, 0.08, 4.6, 8]} />
+            <meshStandardMaterial color="#18181f" metalness={0.65} roughness={0.35} />
           </mesh>
-          <mesh position={[0, 4.45, 0]}>
-            <boxGeometry args={[0.5, 0.08, 0.15]} />
-            <meshStandardMaterial color="#22222c" />
+          <mesh position={[0, 4.6, 0]}>
+            <boxGeometry args={[0.55, 0.07, 0.14]} />
+            <meshStandardMaterial color="#22222c" metalness={0.4} />
           </mesh>
-          <mesh position={[p.x < 0 ? 0.2 : -0.2, 4.35, 0]}>
-            <sphereGeometry args={[0.12, 8, 8]} />
+          <mesh position={[p.x < 0 ? 0.22 : -0.22, 4.5, 0]}>
+            <sphereGeometry args={[0.13, 10, 10]} />
             <meshBasicMaterial color="#ffd6a0" />
           </mesh>
           <pointLight
-            position={[p.x < 0 ? 0.2 : -0.2, 4.2, 0]}
-            intensity={8}
-            distance={12}
+            position={[p.x < 0 ? 0.22 : -0.22, 4.35, 0]}
+            intensity={9}
+            distance={13}
             color="#ffc98a"
           />
         </group>
@@ -217,21 +292,23 @@ function Buildings() {
       d: number;
       c: string;
       neon?: string;
+      windows: boolean;
     }[] = [];
     const colors = ['#1c1228', '#221833', '#141a28', '#2a1535', '#101820', '#1a1024'];
     const neons = ['#ff5e7a', '#7df9ff', '#d8ef79', '#ff9f1c', '#c4b5fd'];
-    for (let i = 0; i < 32; i++) {
+    for (let i = 0; i < 36; i++) {
       const side = i % 2 === 0 ? 1 : -1;
-      const x = side === 1 ? 10 + (i % 5) * 3.1 : -16.5 - (i % 4) * 2.9;
-      const z = 48 - Math.floor(i / 2) * 6.5;
+      const x = side === 1 ? 10.2 + (i % 5) * 3.05 : -16.8 - (i % 4) * 2.85;
+      const z = 50 - Math.floor(i / 2) * 6.2;
       out.push({
         x,
         z,
-        w: 2.1 + (i % 3) * 0.7,
-        h: 3.8 + (i % 8) * 1.45,
-        d: 2.2 + (i % 2) * 1.1,
+        w: 2.05 + (i % 3) * 0.65,
+        h: 4 + (i % 9) * 1.35,
+        d: 2.15 + (i % 2) * 1.05,
         c: colors[i % colors.length],
         neon: i % 3 === 0 ? neons[i % neons.length] : undefined,
+        windows: i % 2 === 0,
       });
     }
     return out;
@@ -243,11 +320,32 @@ function Buildings() {
         <group key={i} position={[b.x, 0, b.z]}>
           <mesh position={[0, b.h / 2, 0]} castShadow receiveShadow>
             <boxGeometry args={[b.w, b.h, b.d]} />
-            <meshStandardMaterial color={b.c} roughness={0.72} metalness={0.22} />
+            <meshStandardMaterial color={b.c} roughness={0.7} metalness={0.25} />
           </mesh>
+          {b.windows
+            ? Array.from({ length: 4 }, (_, r) =>
+                Array.from({ length: 3 }, (_, c) => (
+                  <mesh
+                    key={`${r}-${c}`}
+                    position={[
+                      (c - 1) * 0.45,
+                      1.2 + r * 1.1,
+                      b.x > 0 ? -b.d / 2 - 0.02 : b.d / 2 + 0.02,
+                    ]}
+                  >
+                    <planeGeometry args={[0.28, 0.38]} />
+                    <meshBasicMaterial
+                      color={r % 2 === 0 ? '#ffb36b' : '#7df9ff'}
+                      transparent
+                      opacity={0.35 + ((i + r + c) % 3) * 0.12}
+                    />
+                  </mesh>
+                ))
+              )
+            : null}
           {b.neon ? (
-            <mesh position={[b.x > 0 ? -b.w / 2 - 0.02 : b.w / 2 + 0.02, b.h * 0.55, 0]}>
-              <boxGeometry args={[0.08, 1.1, Math.min(b.d * 0.7, 2.2)]} />
+            <mesh position={[b.x > 0 ? -b.w / 2 - 0.03 : b.w / 2 + 0.03, b.h * 0.55, 0]}>
+              <boxGeometry args={[0.07, 1.15, Math.min(b.d * 0.65, 2)]} />
               <meshBasicMaterial color={b.neon} />
             </mesh>
           ) : null}
@@ -260,52 +358,58 @@ function Buildings() {
 function SkyDome() {
   return (
     <mesh>
-      <sphereGeometry args={[130, 24, 16]} />
-      <meshBasicMaterial color="#090412" side={THREE.BackSide} depthWrite={false} />
+      <sphereGeometry args={[140, 28, 18]} />
+      <meshBasicMaterial color="#080310" side={THREE.BackSide} depthWrite={false} />
     </mesh>
   );
 }
 
-function CheckpointRings({ activeIndex }: { activeIndex: number }) {
+function CheckpointRings({
+  activeIndex,
+  gates,
+}: {
+  activeIndex: number;
+  gates: Checkpoint[];
+}) {
   const refs = useRef<(THREE.Group | null)[]>([]);
   useFrame((_, dt) => {
     refs.current.forEach((g, i) => {
       if (!g) return;
       const ring = g.children[0] as THREE.Mesh | undefined;
-      if (ring) ring.rotation.y += dt * (i === activeIndex % CHECKPOINTS.length ? 1.7 : 0.3);
+      if (ring) ring.rotation.y += dt * (i === activeIndex % gates.length ? 1.8 : 0.28);
     });
   });
 
   return (
     <group>
-      {CHECKPOINTS.map((c, i) => {
-        const active = i === activeIndex % CHECKPOINTS.length;
+      {gates.map((c, i) => {
+        const active = i === activeIndex % gates.length;
         const color = active ? '#d8ef79' : '#ff5e7a';
         return (
           <group
-            key={c.name}
+            key={`${c.name}-${i}`}
             ref={(el) => {
               refs.current[i] = el;
             }}
             position={[c.x, 0, c.z]}
           >
-            <mesh position={[0, 1.5, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[2.15, 0.1, 10, 36]} />
-              <meshBasicMaterial color={color} transparent opacity={active ? 1 : 0.32} />
+            <mesh position={[0, 1.45, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[2.1, 0.09, 12, 40]} />
+              <meshBasicMaterial color={color} transparent opacity={active ? 1 : 0.3} />
             </mesh>
-            {[-2.2, 2.2].map((x) => (
-              <mesh key={x} position={[x, 1.1, 0]}>
-                <boxGeometry args={[0.12, 2.2, 0.12]} />
+            {[-2.15, 2.15].map((x) => (
+              <mesh key={x} position={[x, 1.05, 0]}>
+                <boxGeometry args={[0.11, 2.1, 0.11]} />
                 <meshStandardMaterial
                   color={active ? '#2a3a18' : '#2a1520'}
                   emissive={color}
-                  emissiveIntensity={active ? 0.35 : 0.08}
+                  emissiveIntensity={active ? 0.4 : 0.07}
                 />
               </mesh>
             ))}
-            <mesh position={[0, 2.35, 0]}>
-              <boxGeometry args={[4.6, 0.1, 0.12]} />
-              <meshBasicMaterial color={color} transparent opacity={active ? 0.9 : 0.25} />
+            <mesh position={[0, 2.25, 0]}>
+              <boxGeometry args={[4.5, 0.09, 0.11]} />
+              <meshBasicMaterial color={color} transparent opacity={active ? 0.92 : 0.22} />
             </mesh>
           </group>
         );
@@ -314,52 +418,190 @@ function CheckpointRings({ activeIndex }: { activeIndex: number }) {
   );
 }
 
-function BoostTrail({ active }: { active: boolean }) {
-  const ref = useRef<THREE.Mesh>(null);
+function AnimatedCarBody({
+  speed,
+  steer,
+  boosting,
+}: {
+  speed: number;
+  steer: number;
+  boosting: boolean;
+}) {
+  const wheels = useRef<(THREE.Mesh | null)[]>([]);
+  const body = useRef<THREE.Group>(null);
+  const trailL = useRef<THREE.Mesh>(null);
+  const trailR = useRef<THREE.Mesh>(null);
+
   useFrame((_, dt) => {
-    if (!ref.current) return;
-    const mat = ref.current.material as THREE.MeshBasicMaterial;
-    if (active) {
-      mat.opacity = THREE.MathUtils.lerp(mat.opacity, 0.55, 1 - Math.pow(0.001, dt));
-      ref.current.scale.z = THREE.MathUtils.lerp(ref.current.scale.z, 1.4, 0.15);
-    } else {
-      mat.opacity = THREE.MathUtils.lerp(mat.opacity, 0, 1 - Math.pow(0.0002, dt));
-      ref.current.scale.z = THREE.MathUtils.lerp(ref.current.scale.z, 0.4, 0.1);
+    const spin = speed * 2.2 * dt;
+    wheels.current.forEach((w) => {
+      if (w) w.rotation.x += spin;
+    });
+    if (body.current) {
+      body.current.rotation.z = THREE.MathUtils.lerp(
+        body.current.rotation.z,
+        -steer * 0.05,
+        0.15
+      );
+      body.current.position.y = Math.sin(performance.now() * 0.012) * Math.min(Math.abs(speed) * 0.004, 0.03);
     }
+    const targetOp = boosting ? 0.65 : 0;
+    const targetLen = boosting ? 1.5 : 0.35;
+    [trailL, trailR].forEach((r) => {
+      if (!r.current) return;
+      const mat = r.current.material as THREE.MeshBasicMaterial;
+      mat.opacity = THREE.MathUtils.lerp(mat.opacity, targetOp, 0.12);
+      r.current.scale.z = THREE.MathUtils.lerp(r.current.scale.z, targetLen, 0.12);
+    });
   });
-  return (
-    <mesh ref={ref} position={[0, 0.25, -1.6]}>
-      <boxGeometry args={[0.7, 0.08, 1.8]} />
-      <meshBasicMaterial color="#7df9ff" transparent opacity={0} depthWrite={false} />
+
+  const wheel = (x: number, z: number, i: number) => (
+    <mesh
+      key={i}
+      ref={(el) => {
+        wheels.current[i] = el;
+      }}
+      position={[x, 0.28, z]}
+      rotation={[0, 0, Math.PI / 2]}
+      castShadow
+    >
+      <cylinderGeometry args={[0.28, 0.28, 0.22, 14]} />
+      <meshStandardMaterial color="#0c0c10" roughness={0.85} metalness={0.2} />
     </mesh>
+  );
+
+  return (
+    <group ref={body}>
+      {/* lower chassis */}
+      <mesh position={[0, 0.28, 0]} castShadow>
+        <boxGeometry args={[1.42, 0.22, 2.7]} />
+        <meshStandardMaterial color="#1a0e16" metalness={0.5} roughness={0.4} />
+      </mesh>
+      {/* main body */}
+      <mesh position={[0, 0.48, 0.05]} castShadow>
+        <boxGeometry args={[1.38, 0.36, 2.35]} />
+        <meshStandardMaterial color="#ff5e7a" metalness={0.62} roughness={0.28} />
+      </mesh>
+      {/* hood slope hint */}
+      <mesh position={[0, 0.58, 0.85]} castShadow>
+        <boxGeometry args={[1.28, 0.12, 0.7]} />
+        <meshStandardMaterial color="#ff6e88" metalness={0.6} roughness={0.3} />
+      </mesh>
+      {/* cabin */}
+      <mesh position={[0, 0.88, -0.15]} castShadow>
+        <boxGeometry args={[1.18, 0.4, 1.25]} />
+        <meshStandardMaterial color="#120c18" metalness={0.5} roughness={0.32} />
+      </mesh>
+      {/* windshield */}
+      <mesh position={[0, 0.86, 0.48]} rotation={[-0.42, 0, 0]}>
+        <boxGeometry args={[1.08, 0.32, 0.05]} />
+        <meshStandardMaterial
+          color="#8ef3ff"
+          transparent
+          opacity={0.38}
+          metalness={0.9}
+          roughness={0.08}
+        />
+      </mesh>
+      {/* rear glass */}
+      <mesh position={[0, 0.86, -0.72]} rotation={[0.35, 0, 0]}>
+        <boxGeometry args={[1.05, 0.28, 0.05]} />
+        <meshStandardMaterial color="#6ad0e8" transparent opacity={0.3} metalness={0.85} roughness={0.1} />
+      </mesh>
+      {/* spoiler */}
+      <mesh position={[0, 1.05, -1.15]} castShadow>
+        <boxGeometry args={[1.2, 0.06, 0.28]} />
+        <meshStandardMaterial color="#0e0a12" metalness={0.55} roughness={0.35} />
+      </mesh>
+      <mesh position={[-0.5, 0.9, -1.1]}>
+        <boxGeometry args={[0.06, 0.28, 0.08]} />
+        <meshStandardMaterial color="#0e0a12" />
+      </mesh>
+      <mesh position={[0.5, 0.9, -1.1]}>
+        <boxGeometry args={[0.06, 0.28, 0.08]} />
+        <meshStandardMaterial color="#0e0a12" />
+      </mesh>
+      {/* mirrors */}
+      <mesh position={[0.78, 0.72, 0.35]}>
+        <boxGeometry args={[0.18, 0.08, 0.12]} />
+        <meshStandardMaterial color="#1a1020" metalness={0.4} />
+      </mesh>
+      <mesh position={[-0.78, 0.72, 0.35]}>
+        <boxGeometry args={[0.18, 0.08, 0.12]} />
+        <meshStandardMaterial color="#1a1020" metalness={0.4} />
+      </mesh>
+      {/* lights */}
+      <mesh position={[0.45, 0.45, 1.32]}>
+        <boxGeometry args={[0.26, 0.11, 0.06]} />
+        <meshBasicMaterial color="#fff0c8" />
+      </mesh>
+      <mesh position={[-0.45, 0.45, 1.32]}>
+        <boxGeometry args={[0.26, 0.11, 0.06]} />
+        <meshBasicMaterial color="#fff0c8" />
+      </mesh>
+      <mesh position={[0.42, 0.45, -1.32]}>
+        <boxGeometry args={[0.22, 0.09, 0.05]} />
+        <meshBasicMaterial color="#ff2d55" />
+      </mesh>
+      <mesh position={[-0.42, 0.45, -1.32]}>
+        <boxGeometry args={[0.22, 0.09, 0.05]} />
+        <meshBasicMaterial color="#ff2d55" />
+      </mesh>
+      {/* exhaust trails */}
+      <mesh ref={trailL} position={[-0.28, 0.22, -1.55]}>
+        <boxGeometry args={[0.22, 0.06, 1.4]} />
+        <meshBasicMaterial color="#7df9ff" transparent opacity={0} depthWrite={false} />
+      </mesh>
+      <mesh ref={trailR} position={[0.28, 0.22, -1.55]}>
+        <boxGeometry args={[0.22, 0.06, 1.4]} />
+        <meshBasicMaterial color="#ff9f1c" transparent opacity={0} depthWrite={false} />
+      </mesh>
+      {wheel(0.72, 0.88, 0)}
+      {wheel(-0.72, 0.88, 1)}
+      {wheel(0.72, -0.88, 2)}
+      {wheel(-0.72, -0.88, 3)}
+    </group>
   );
 }
 
-function Car({ playing, onLap }: { playing: boolean; onLap: (lapMs: number) => void }) {
+function Car({
+  playing,
+  onLap,
+  routeId,
+}: {
+  playing: boolean;
+  onLap: (lapMs: number) => void;
+  routeId: RouteId;
+}) {
   const group = useRef<THREE.Group>(null);
+  const route = ROUTES[routeId];
   const st = useRef({
-    x: -4,
-    z: 40,
-    yaw: Math.PI,
+    x: route.spawn.x,
+    z: route.spawn.z,
+    yaw: route.spawn.yaw,
     speed: 0,
     boost: 100,
     runStart: 0,
     lapStart: 0,
     lastCpAt: 0,
+    steer: 0,
   });
   const { camera } = useThree();
   const cam = useMemo(() => new THREE.Vector3(), []);
   const look = useMemo(() => new THREE.Vector3(), []);
   const lastToast = useRef(0);
   const boosting = useRef(false);
+  const [anim, setAnim] = useState({ speed: 0, steer: 0, boosting: false });
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     const s = st.current;
+    const gates = ROUTES[hud.route].gates;
+    const bounds = ROUTES[hud.route].bounds;
 
     if (!playing) {
-      const t = performance.now() * 0.00022;
-      cam.set(s.x + Math.sin(t) * 11, 3.4, s.z + Math.cos(t) * 11);
+      const t = performance.now() * 0.0002;
+      cam.set(s.x + Math.sin(t) * 12, 3.5, s.z + Math.cos(t) * 12);
       camera.position.lerp(cam, 0.04);
       look.set(s.x, 1, s.z);
       camera.lookAt(look);
@@ -385,50 +627,48 @@ function Car({ playing, onLap }: { playing: boolean; onLap: (lapMs: number) => v
       s.boost = Math.min(100, s.boost + 12 * dt);
     }
 
-    const accel = input.forward ? (boosting.current ? 40 : 23) : 0;
-    const brake = input.back ? 32 : 0;
+    const accel = input.forward ? (boosting.current ? 41 : 23.5) : 0;
+    const brake = input.back ? 33 : 0;
     s.speed += (accel - brake) * dt;
     if (!input.forward && !input.back) s.speed *= 1 - 1.05 * dt;
-    s.speed = THREE.MathUtils.clamp(s.speed, -14, boosting.current ? 44 : 27);
+    s.speed = THREE.MathUtils.clamp(s.speed, -14, boosting.current ? 45 : 27.5);
 
-    const steer =
+    s.steer =
       ((input.left ? 1 : 0) - (input.right ? 1 : 0)) *
-      (1.85 + Math.abs(s.speed) * 0.045);
-    if (Math.abs(s.speed) > 0.35) s.yaw += steer * dt * Math.sign(s.speed || 1);
+      (1.9 + Math.abs(s.speed) * 0.045);
+    if (Math.abs(s.speed) > 0.35) s.yaw += s.steer * dt * Math.sign(s.speed || 1);
 
     s.x += Math.sin(s.yaw) * s.speed * dt;
     s.z += Math.cos(s.yaw) * s.speed * dt;
 
-    if (s.x < -9.3) {
-      s.x = -9.3;
-      s.speed *= 0.55;
-    } else if (s.x > 1.4) {
-      s.x = 1.4;
-      s.speed *= 0.55;
+    if (s.x < bounds.minX) {
+      s.x = bounds.minX;
+      s.speed *= 0.52;
+    } else if (s.x > bounds.maxX) {
+      s.x = bounds.maxX;
+      s.speed *= 0.52;
     }
 
     if (group.current) {
       group.current.position.set(s.x, 0, s.z);
       group.current.rotation.y = s.yaw;
-      group.current.rotation.z = -steer * 0.045;
     }
 
-    const back = boosting.current ? 8.2 : 7.4;
-    const height = 3.05;
-    cam.set(s.x - Math.sin(s.yaw) * back, height, s.z - Math.cos(s.yaw) * back);
+    const back = boosting.current ? 8.4 : 7.5;
+    cam.set(s.x - Math.sin(s.yaw) * back, 3.1, s.z - Math.cos(s.yaw) * back);
     camera.position.lerp(cam, 1 - Math.pow(0.001, dt));
-    look.set(s.x + Math.sin(s.yaw) * 6.2, 1.05, s.z + Math.cos(s.yaw) * 6.2);
+    look.set(s.x + Math.sin(s.yaw) * 6.3, 1.05, s.z + Math.cos(s.yaw) * 6.3);
     camera.lookAt(look);
 
     if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov = THREE.MathUtils.lerp(camera.fov, boosting.current ? 60 : 55, 0.08);
+      camera.fov = THREE.MathUtils.lerp(camera.fov, boosting.current ? 61 : 55, 0.08);
       camera.updateProjectionMatrix();
     }
 
-    const cp = CHECKPOINTS[hud.checkpoint % CHECKPOINTS.length];
+    const cp = gates[hud.checkpoint % gates.length];
     const dx = s.x - cp.x;
     const dz = s.z - cp.z;
-    if (dx * dx + dz * dz < 5.2 * 5.2 && Math.abs(s.speed) > 2) {
+    if (dx * dx + dz * dz < 5.1 * 5.1 && Math.abs(s.speed) > 2) {
       const now = performance.now();
       const gap = now - s.lastCpAt;
       s.lastCpAt = now;
@@ -439,7 +679,7 @@ function Car({ playing, onLap }: { playing: boolean; onLap: (lapMs: number) => v
       const bonus = Math.floor(hud.combo * 15) + (boosting.current ? 30 : 0);
       hud.score += 100 + bonus;
 
-      if (hud.checkpoint % CHECKPOINTS.length === 0) {
+      if (hud.checkpoint % gates.length === 0) {
         const lapMs = now - s.lapStart;
         s.lapStart = now;
         hud.lap += 1;
@@ -470,64 +710,33 @@ function Car({ playing, onLap }: { playing: boolean; onLap: (lapMs: number) => v
       hud.elapsed = nextElapsed;
       bumpHud();
     }
+
+    setAnim({
+      speed: s.speed,
+      steer: s.steer,
+      boosting: boosting.current,
+    });
   });
 
   useEffect(() => {
     if (!playing) return;
+    const r = ROUTES[routeId];
     st.current = {
-      x: -4,
-      z: 40,
-      yaw: Math.PI,
+      x: r.spawn.x,
+      z: r.spawn.z,
+      yaw: r.spawn.yaw,
       speed: 0,
       boost: 100,
       runStart: 0,
       lapStart: 0,
       lastCpAt: 0,
+      steer: 0,
     };
-  }, [playing]);
+  }, [playing, routeId]);
 
   return (
     <group ref={group}>
-      <mesh position={[0, 0.42, 0]} castShadow>
-        <boxGeometry args={[1.35, 0.42, 2.55]} />
-        <meshStandardMaterial color="#ff5e7a" metalness={0.55} roughness={0.32} />
-      </mesh>
-      <mesh position={[0, 0.82, -0.12]} castShadow>
-        <boxGeometry args={[1.15, 0.38, 1.35]} />
-        <meshStandardMaterial color="#140e1c" metalness={0.45} roughness={0.35} />
-      </mesh>
-      <mesh position={[0, 0.78, 0.55]} rotation={[-0.35, 0, 0]}>
-        <boxGeometry args={[1.05, 0.28, 0.06]} />
-        <meshStandardMaterial color="#7df9ff" transparent opacity={0.35} metalness={0.8} roughness={0.1} />
-      </mesh>
-      <mesh position={[0.42, 0.42, 1.28]}>
-        <boxGeometry args={[0.22, 0.1, 0.06]} />
-        <meshBasicMaterial color="#ffe6a8" />
-      </mesh>
-      <mesh position={[-0.42, 0.42, 1.28]}>
-        <boxGeometry args={[0.22, 0.1, 0.06]} />
-        <meshBasicMaterial color="#ffe6a8" />
-      </mesh>
-      <mesh position={[0.4, 0.42, -1.28]}>
-        <boxGeometry args={[0.2, 0.08, 0.05]} />
-        <meshBasicMaterial color="#ff3b5c" />
-      </mesh>
-      <mesh position={[-0.4, 0.42, -1.28]}>
-        <boxGeometry args={[0.2, 0.08, 0.05]} />
-        <meshBasicMaterial color="#ff3b5c" />
-      </mesh>
-      {[
-        [0.68, 0.26, 0.82],
-        [-0.68, 0.26, 0.82],
-        [0.68, 0.26, -0.82],
-        [-0.68, 0.26, -0.82],
-      ].map((p, i) => (
-        <mesh key={i} position={p as [number, number, number]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.27, 0.27, 0.2, 12]} />
-          <meshStandardMaterial color="#0a0a0c" roughness={0.9} />
-        </mesh>
-      ))}
-      <BoostTrail active={boosting.current} />
+      <AnimatedCarBody speed={anim.speed} steer={anim.steer} boosting={anim.boosting} />
     </group>
   );
 }
@@ -535,17 +744,18 @@ function Car({ playing, onLap }: { playing: boolean; onLap: (lapMs: number) => v
 function Lights() {
   return (
     <>
-      <ambientLight intensity={0.28} />
-      <hemisphereLight args={['#9a86ff', '#12081c', 0.65]} />
+      <ambientLight intensity={0.26} />
+      <hemisphereLight args={['#a090ff', '#100818', 0.7]} />
       <directionalLight
-        position={[-18, 26, -8]}
-        intensity={1.2}
+        position={[-16, 28, -6]}
+        intensity={1.25}
         color="#ffb36b"
         castShadow
         shadow-mapSize={[1024, 1024]}
       />
-      <pointLight position={[-4, 5, 22]} intensity={35} distance={36} color="#ff5e7a" />
-      <pointLight position={[-4, 5, -38]} intensity={28} distance={36} color="#7df9ff" />
+      <pointLight position={[-4, 6, 24]} intensity={38} distance={40} color="#ff5e7a" />
+      <pointLight position={[-4, 6, -40]} intensity={32} distance={40} color="#7df9ff" />
+      <pointLight position={[8, 4, -10]} intensity={18} distance={28} color="#d8ef79" />
     </>
   );
 }
@@ -553,22 +763,26 @@ function Lights() {
 function Scene({
   playing,
   onLap,
+  routeId,
 }: {
   playing: boolean;
   onLap: (lapMs: number) => void;
+  routeId: RouteId;
 }) {
   const cp = useSyncExternalStore(subscribeHud, () => hud.checkpoint, () => 0);
+  const gates = ROUTES[routeId].gates;
   return (
     <>
-      <color attach="background" args={['#090412']} />
-      <fog attach="fog" args={['#160b22', 32, 105]} />
+      <color attach="background" args={['#080310']} />
+      <fog attach="fog" args={['#150a20', 28, 100]} />
       <SkyDome />
       <Lights />
       <Road />
+      <WaterShimmer />
       <StreetLamps />
       <Buildings />
-      <CheckpointRings activeIndex={cp} />
-      <Car playing={playing} onLap={onLap} />
+      <CheckpointRings activeIndex={cp} gates={gates} />
+      <Car playing={playing} onLap={onLap} routeId={routeId} />
     </>
   );
 }
@@ -622,7 +836,8 @@ export default function ViceBayGame() {
   const reduced = useReducedMotion();
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
-  const [bests, setBests] = useState<Bests>({ score: 0, lapMs: 0 });
+  const [routeId, setRouteId] = useState<RouteId>('strip');
+  const [bests, setBests] = useState<BestsMap>(emptyBests);
   const shellRef = useRef<HTMLDivElement>(null);
   const hudSnap = useHud();
 
@@ -641,15 +856,22 @@ export default function ViceBayGame() {
     hud.boost = 100;
     hud.elapsed = 0;
     hud.combo = 0;
+    hud.route = routeId;
     hud.toast = 'GO';
     bumpHud();
     shellRef.current?.focus({ preventScroll: true });
-  }, []);
+  }, [routeId]);
 
   const stop = useCallback(() => {
     setPlaying(false);
     setBests((prev) => {
-      const next = { ...prev, score: Math.max(prev.score, hud.score) };
+      const next = {
+        ...prev,
+        [hud.route]: {
+          score: Math.max(prev[hud.route].score, hud.score),
+          lapMs: prev[hud.route].lapMs,
+        },
+      };
       writeBests(next);
       return next;
     });
@@ -724,16 +946,23 @@ export default function ViceBayGame() {
     input[k] = v;
   }, []);
 
-  const onLap = useCallback((lapMs: number) => {
-    setBests((prev) => {
-      const next = {
-        score: Math.max(prev.score, hud.score),
-        lapMs: prev.lapMs === 0 ? lapMs : Math.min(prev.lapMs, lapMs),
-      };
-      writeBests(next);
-      return next;
-    });
-  }, []);
+  const onLap = useCallback(
+    (lapMs: number) => {
+      setBests((prev) => {
+        const cur = prev[hud.route];
+        const next = {
+          ...prev,
+          [hud.route]: {
+            score: Math.max(cur.score, hud.score),
+            lapMs: cur.lapMs === 0 ? lapMs : Math.min(cur.lapMs, lapMs),
+          },
+        };
+        writeBests(next);
+        return next;
+      });
+    },
+    []
+  );
 
   if (reduced) {
     return (
@@ -746,25 +975,29 @@ export default function ViceBayGame() {
     );
   }
 
-  const nextCp = CHECKPOINTS[hudSnap.checkpoint % CHECKPOINTS.length];
+  const gates = ROUTES[routeId].gates;
+  const nextCp = gates[hudSnap.checkpoint % gates.length];
+  const routeBest = bests[routeId];
 
   return (
     <div
       ref={shellRef}
       tabIndex={0}
-      className="relative h-[min(72vh,680px)] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#090412] outline-none focus-visible:ring-2 focus-visible:ring-[#ff5e7a]/60"
+      className="relative h-[min(72vh,700px)] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#080310] outline-none focus-visible:ring-2 focus-visible:ring-[#ff5e7a]/60"
     >
       {ready ? (
         <Canvas
-          dpr={[1, 1.5]}
+          dpr={[1, 1.6]}
           shadows
-          camera={{ position: [-4, 3.2, 50], fov: 55, near: 0.1, far: 200 }}
+          camera={{ position: [-4, 3.3, 52], fov: 55, near: 0.1, far: 220 }}
           gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
           onCreated={({ gl }) => {
-            gl.setClearColor('#090412');
+            gl.setClearColor('#080310');
+            gl.toneMapping = THREE.ACESFilmicToneMapping;
+            gl.toneMappingExposure = 1.05;
           }}
         >
-          <Scene playing={playing} onLap={onLap} />
+          <Scene playing={playing} onLap={onLap} routeId={routeId} />
         </Canvas>
       ) : (
         <div className="grid h-full place-items-center font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
@@ -782,7 +1015,9 @@ export default function ViceBayGame() {
             <div className="mt-1 text-zinc-400">
               {formatTime(hudSnap.elapsed)} · LAP {hudSnap.lap}
             </div>
-            <div className="mt-1 text-[9px] text-zinc-500">NEXT {nextCp.name}</div>
+            <div className="mt-1 text-[9px] text-zinc-500">
+              {ROUTES[routeId].label} · NEXT {nextCp.name}
+            </div>
           </div>
 
           <div className="flex flex-col items-end gap-2">
@@ -828,8 +1063,8 @@ export default function ViceBayGame() {
       )}
 
       {!playing && ready && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/55 p-6 backdrop-blur-[2px]">
-          <div className="max-w-md rounded-2xl border border-white/15 bg-black/85 p-8 text-center shadow-2xl">
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/55 p-5 backdrop-blur-[2px]">
+          <div className="max-w-lg rounded-2xl border border-white/15 bg-black/88 p-6 text-center shadow-2xl sm:p-8">
             <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#ff5e7a]">
               Interactive lab
             </p>
@@ -837,21 +1072,55 @@ export default function ViceBayGame() {
               VICE<span className="text-[#ff5e7a]">BAY</span>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-zinc-300">
-              Drive the strip. Hit the gates in order. Boost drains a meter; curb hits cut speed.
-              Best score and best lap are stored on this device.
+              Pick a route. Hit every gate in order. Boost drains a meter; curbs cut speed.
             </p>
-            {(bests.score > 0 || bests.lapMs > 0) && (
+
+            <div className="mt-5 grid gap-2 sm:grid-cols-3">
+              {(Object.keys(ROUTES) as RouteId[]).map((id) => {
+                const r = ROUTES[id];
+                const active = routeId === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setRouteId(id)}
+                    className={`rounded-xl border px-3 py-3 text-left transition ${
+                      active
+                        ? 'border-white/30 bg-white/10'
+                        : 'border-white/10 bg-black/40 hover:border-white/20'
+                    }`}
+                  >
+                    <div
+                      className="font-mono text-[11px] font-bold uppercase tracking-[0.14em]"
+                      style={{ color: r.color }}
+                    >
+                      {r.label}
+                    </div>
+                    <div className="mt-1 text-[11px] leading-snug text-zinc-400">{r.blurb}</div>
+                    {(bests[id].score > 0 || bests[id].lapMs > 0) && (
+                      <div className="mt-2 font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-500">
+                        Best {bests[id].score}
+                        {bests[id].lapMs > 0 ? ` · ${formatTime(bests[id].lapMs)}` : ''}
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {(routeBest.score > 0 || routeBest.lapMs > 0) && (
               <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-500">
-                Best {bests.score}
-                {bests.lapMs > 0 ? ` · lap ${formatTime(bests.lapMs)}` : ''}
+                Selected best {routeBest.score}
+                {routeBest.lapMs > 0 ? ` · lap ${formatTime(routeBest.lapMs)}` : ''}
               </p>
             )}
+
             <button
               type="button"
               onClick={start}
-              className="mt-6 w-full rounded-full bg-[#ff5e7a] px-6 py-3.5 font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-black transition-transform hover:scale-[1.02] active:scale-[0.98]"
+              className="mt-5 w-full rounded-full bg-[#ff5e7a] px-6 py-3.5 font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-black transition-transform hover:scale-[1.02] active:scale-[0.98]"
             >
-              Play Vice Bay
+              Play {ROUTES[routeId].label}
             </button>
             <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.12em] text-zinc-500">
               WASD / arrows · Shift boost · R restart · pads on mobile
