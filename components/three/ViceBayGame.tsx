@@ -122,7 +122,6 @@ function Road() {
         <planeGeometry args={[12, 170]} />
         <meshStandardMaterial color="#161b26" roughness={0.88} metalness={0.12} />
       </mesh>
-      {/* sidewalks */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-12.2, 0.02, -30]} receiveShadow>
         <planeGeometry args={[6.5, 170]} />
         <meshStandardMaterial color="#2a2430" roughness={0.95} />
@@ -131,12 +130,10 @@ function Road() {
         <planeGeometry args={[9, 170]} />
         <meshStandardMaterial color="#12161e" roughness={1} />
       </mesh>
-      {/* water edge */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[14, -0.08, -30]}>
         <planeGeometry args={[10, 170]} />
         <meshStandardMaterial color="#0a1528" roughness={0.3} metalness={0.4} />
       </mesh>
-      {/* center dashes */}
       {Array.from({ length: 44 }, (_, i) => {
         const z = 46 - i * 4;
         return (
@@ -146,14 +143,12 @@ function Road() {
           </mesh>
         );
       })}
-      {/* curb lines */}
       {[-9.95, 1.95].map((x) => (
         <mesh key={x} position={[x, 0.05, -30]}>
           <boxGeometry args={[0.14, 0.1, 170]} />
           <meshBasicMaterial color="#ff5e7a" />
         </mesh>
       ))}
-      {/* lane edge ticks */}
       {Array.from({ length: 20 }, (_, i) => {
         const z = 40 - i * 8;
         return (
@@ -298,7 +293,6 @@ function CheckpointRings({ activeIndex }: { activeIndex: number }) {
               <torusGeometry args={[2.15, 0.1, 10, 36]} />
               <meshBasicMaterial color={color} transparent opacity={active ? 1 : 0.32} />
             </mesh>
-            {/* gate posts */}
             {[-2.2, 2.2].map((x) => (
               <mesh key={x} position={[x, 1.1, 0]}>
                 <boxGeometry args={[0.12, 2.2, 0.12]} />
@@ -382,7 +376,6 @@ function Car({ playing, onLap }: { playing: boolean; onLap: (lapMs: number) => v
       s.lastCpAt = s.runStart;
     }
 
-    // boost drain / recharge
     const wantsBoost = input.boost && s.boost > 2 && input.forward;
     if (wantsBoost) {
       s.boost = Math.max(0, s.boost - 28 * dt);
@@ -406,7 +399,6 @@ function Car({ playing, onLap }: { playing: boolean; onLap: (lapMs: number) => v
     s.x += Math.sin(s.yaw) * s.speed * dt;
     s.z += Math.cos(s.yaw) * s.speed * dt;
 
-    // soft curb bounce
     if (s.x < -9.3) {
       s.x = -9.3;
       s.speed *= 0.55;
@@ -427,10 +419,12 @@ function Car({ playing, onLap }: { playing: boolean; onLap: (lapMs: number) => v
     camera.position.lerp(cam, 1 - Math.pow(0.001, dt));
     look.set(s.x + Math.sin(s.yaw) * 6.2, 1.05, s.z + Math.cos(s.yaw) * 6.2);
     camera.lookAt(look);
-    camera.fov = THREE.MathUtils.lerp(camera.fov, boosting.current ? 60 : 55, 0.08);
-    camera.updateProjectionMatrix();
 
-    // checkpoints
+    if (camera instanceof THREE.PerspectiveCamera) {
+      camera.fov = THREE.MathUtils.lerp(camera.fov, boosting.current ? 60 : 55, 0.08);
+      camera.updateProjectionMatrix();
+    }
+
     const cp = CHECKPOINTS[hud.checkpoint % CHECKPOINTS.length];
     const dx = s.x - cp.x;
     const dz = s.z - cp.z;
@@ -478,7 +472,6 @@ function Car({ playing, onLap }: { playing: boolean; onLap: (lapMs: number) => v
     }
   });
 
-  // reset internal state when play starts
   useEffect(() => {
     if (!playing) return;
     st.current = {
@@ -495,22 +488,18 @@ function Car({ playing, onLap }: { playing: boolean; onLap: (lapMs: number) => v
 
   return (
     <group ref={group}>
-      {/* body */}
       <mesh position={[0, 0.42, 0]} castShadow>
         <boxGeometry args={[1.35, 0.42, 2.55]} />
         <meshStandardMaterial color="#ff5e7a" metalness={0.55} roughness={0.32} />
       </mesh>
-      {/* cabin */}
       <mesh position={[0, 0.82, -0.12]} castShadow>
         <boxGeometry args={[1.15, 0.38, 1.35]} />
         <meshStandardMaterial color="#140e1c" metalness={0.45} roughness={0.35} />
       </mesh>
-      {/* windshield */}
       <mesh position={[0, 0.78, 0.55]} rotation={[-0.35, 0, 0]}>
         <boxGeometry args={[1.05, 0.28, 0.06]} />
         <meshStandardMaterial color="#7df9ff" transparent opacity={0.35} metalness={0.8} roughness={0.1} />
       </mesh>
-      {/* headlights */}
       <mesh position={[0.42, 0.42, 1.28]}>
         <boxGeometry args={[0.22, 0.1, 0.06]} />
         <meshBasicMaterial color="#ffe6a8" />
@@ -519,7 +508,6 @@ function Car({ playing, onLap }: { playing: boolean; onLap: (lapMs: number) => v
         <boxGeometry args={[0.22, 0.1, 0.06]} />
         <meshBasicMaterial color="#ffe6a8" />
       </mesh>
-      {/* taillights */}
       <mesh position={[0.4, 0.42, -1.28]}>
         <boxGeometry args={[0.2, 0.08, 0.05]} />
         <meshBasicMaterial color="#ff3b5c" />
@@ -528,7 +516,6 @@ function Car({ playing, onLap }: { playing: boolean; onLap: (lapMs: number) => v
         <boxGeometry args={[0.2, 0.08, 0.05]} />
         <meshBasicMaterial color="#ff3b5c" />
       </mesh>
-      {/* wheels */}
       {[
         [0.68, 0.26, 0.82],
         [-0.68, 0.26, 0.82],
@@ -645,6 +632,29 @@ export default function ViceBayGame() {
     return () => window.clearTimeout(t);
   }, []);
 
+  const start = useCallback(() => {
+    setPlaying(true);
+    hud.score = 0;
+    hud.checkpoint = 0;
+    hud.lap = 1;
+    hud.speed = 0;
+    hud.boost = 100;
+    hud.elapsed = 0;
+    hud.combo = 0;
+    hud.toast = 'GO';
+    bumpHud();
+    shellRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  const stop = useCallback(() => {
+    setPlaying(false);
+    setBests((prev) => {
+      const next = { ...prev, score: Math.max(prev.score, hud.score) };
+      writeBests(next);
+      return next;
+    });
+  }, []);
+
   useEffect(() => {
     if (!playing) return;
     const isTyping = (t: EventTarget | null) => {
@@ -708,7 +718,7 @@ export default function ViceBayGame() {
       window.removeEventListener('blur', clear);
       clear();
     };
-  }, [playing]);
+  }, [playing, start]);
 
   const setKey = useCallback((k: keyof typeof input, v: boolean) => {
     input[k] = v;
@@ -720,29 +730,6 @@ export default function ViceBayGame() {
         score: Math.max(prev.score, hud.score),
         lapMs: prev.lapMs === 0 ? lapMs : Math.min(prev.lapMs, lapMs),
       };
-      writeBests(next);
-      return next;
-    });
-  }, []);
-
-  const start = useCallback(() => {
-    setPlaying(true);
-    hud.score = 0;
-    hud.checkpoint = 0;
-    hud.lap = 1;
-    hud.speed = 0;
-    hud.boost = 100;
-    hud.elapsed = 0;
-    hud.combo = 0;
-    hud.toast = 'GO';
-    bumpHud();
-    shellRef.current?.focus({ preventScroll: true });
-  }, []);
-
-  const stop = useCallback(() => {
-    setPlaying(false);
-    setBests((prev) => {
-      const next = { ...prev, score: Math.max(prev.score, hud.score) };
       writeBests(next);
       return next;
     });
@@ -795,9 +782,7 @@ export default function ViceBayGame() {
             <div className="mt-1 text-zinc-400">
               {formatTime(hudSnap.elapsed)} · LAP {hudSnap.lap}
             </div>
-            <div className="mt-1 text-[9px] text-zinc-500">
-              NEXT {nextCp.name}
-            </div>
+            <div className="mt-1 text-[9px] text-zinc-500">NEXT {nextCp.name}</div>
           </div>
 
           <div className="flex flex-col items-end gap-2">
@@ -824,7 +809,7 @@ export default function ViceBayGame() {
       )}
 
       {playing && (
-        <div className="pointer-events-auto absolute bottom-3 right-3 z-30 hidden sm:flex gap-2">
+        <div className="pointer-events-auto absolute bottom-3 right-3 z-30 hidden gap-2 sm:flex">
           <button
             type="button"
             onClick={start}
@@ -852,8 +837,8 @@ export default function ViceBayGame() {
               VICE<span className="text-[#ff5e7a]">BAY</span>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-zinc-300">
-              Drive the strip. Hit the gates in order. Boost drains a meter; curb
-              hits cut speed. Best score and best lap are stored on this device.
+              Drive the strip. Hit the gates in order. Boost drains a meter; curb hits cut speed.
+              Best score and best lap are stored on this device.
             </p>
             {(bests.score > 0 || bests.lapMs > 0) && (
               <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-500">
