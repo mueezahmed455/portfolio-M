@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import {
   createContext,
@@ -19,7 +20,17 @@ import {
   skillGroups,
   type Project,
 } from '@/content/profile';
+import { ServiceStatusPanel } from './ServiceStatusPanel';
+import type { ArcadeGame } from './TerminalArcade';
 import styles from './TerminalShell.module.css';
+
+const TerminalArcade = dynamic(
+  () => import('./TerminalArcade').then((module) => module.TerminalArcade),
+  {
+    ssr: false,
+    loading: () => <div className={styles.arcadeLoading}>booting arcade…</div>,
+  }
+);
 
 const LOGO = [
   '##   ##  #### ',
@@ -299,8 +310,8 @@ export function TerminalShell() {
           </p>
           <p className={styles.p}>
             <span className={styles.dim}>tip:</span> type <Cmd cmd="help">help</Cmd>
-            , press <kbd className={styles.kbd}>tab</kbd> to complete, or just click
-            around.
+            , run <Cmd cmd="games">games</Cmd> for the arcade, press{' '}
+            <kbd className={styles.kbd}>tab</kbd> to complete, or just click around.
           </p>
         </div>
       ),
@@ -312,6 +323,7 @@ export function TerminalShell() {
   const [theme, setTheme] = useState<'dark' | 'paper'>('dark');
   const [clock, setClock] = useState('--:-- utc');
   const [toast, setToast] = useState('');
+  const [arcade, setArcade] = useState<ArcadeGame | null>(null);
   const [activeWin, setActiveWin] = useState<'home' | 'projects' | 'repos' | 'help'>(
     'home'
   );
@@ -367,6 +379,53 @@ export function TerminalShell() {
     idRef.current += 1;
     setLines((prev) => [...prev, { id: idRef.current, cmd, output }]);
   }, []);
+
+  const openArcade = (game: ArcadeGame) => {
+    setArcade(game);
+    inputRef.current?.blur();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    const titles: Record<ArcadeGame, string> = {
+      vice: 'Vice Bay',
+      snake: 'Snake',
+      doom: 'Doom-ish',
+    };
+    return (
+      <span>
+        ↗ launching <span className={styles.acc}>{titles[game]}</span>{' '}
+        <span className={styles.dim}>— esc returns to the shell</span>
+      </span>
+    );
+  };
+
+  const gamesOutput = () => (
+    <div>
+      <p className={styles.p}>
+        <span className={styles.dim}>Three games, one arcade. Nothing is fetched.</span>
+      </p>
+      <div className={styles.rows}>
+        {(
+          [
+            ['vice', 'Vice Bay', 'synthwave free drive', 'WASD · shift · R · C'],
+            ['snake', 'Snake', '24×24 grid', 'arrows / WASD · space'],
+            ['doom', 'Doom-ish', 'original canvas raycaster', 'WASD · space fire · R'],
+          ] as const
+        ).map(([id, name, kind, controls]) => (
+          <div className={styles.row} key={id}>
+            <span className={styles.rowHead}>{id}</span>
+            <span className={styles.rowName}>
+              <Cmd cmd={id}>{name}</Cmd>
+            </span>
+            <span className={styles.rowMeta}>{kind}</span>
+            <span className={styles.rowHead}>{controls}</span>
+          </div>
+        ))}
+      </div>
+      <p className={styles.hint}>
+        Doom-ish is an original raycaster built for this shell — no Doom WAD or id
+        Software assets are included.
+      </p>
+    </div>
+  );
 
   const aboutOutput = () => (
     <div>
@@ -762,6 +821,23 @@ ${shown
       run: () => neofetchOutput(),
     },
     {
+      name: 'status',
+      desc: 'live reachability of the services behind this site',
+      run: () => <ServiceStatusPanel />,
+    },
+    { name: 'games', desc: 'the terminal arcade', run: () => gamesOutput() },
+    {
+      name: 'vice',
+      desc: 'Vice Bay — synthwave free drive',
+      run: () => openArcade('vice'),
+    },
+    { name: 'snake', desc: 'Snake — 24×24 grid', run: () => openArcade('snake') },
+    {
+      name: 'doom',
+      desc: 'Doom-ish — original canvas raycaster',
+      run: () => openArcade('doom'),
+    },
+    {
       name: 'projects',
       usage: 'projects [live|discipline]',
       desc: 'every system, with its real status',
@@ -870,7 +946,8 @@ ${shown
       historyIndex.current = null;
 
       const tokens = tokenize(line);
-      const name = (tokens[0] ?? '').toLowerCase();
+      const rawName = (tokens[0] ?? '').toLowerCase();
+      const name = rawName === 'drive' ? 'vice' : rawName;
 
       if (name === 'clear' || name === 'cls') {
         setLines([]);
@@ -1151,7 +1228,7 @@ ${shown
             autoComplete="off"
           >
             <div className={styles.chips} aria-label="Quick commands">
-              {['help', 'projects', 'repos', 'experience', 'stack', 'contact', 'theme'].map(
+              {['help', 'status', 'games', 'projects', 'repos', 'experience', 'stack', 'contact', 'theme'].map(
                 (command) => (
                   <button
                     type="button"
@@ -1225,6 +1302,14 @@ ${shown
       >
         {toast}
       </div>
+
+      {arcade ? (
+        <TerminalArcade
+          game={arcade}
+          onSelect={(game) => setArcade(game)}
+          onClose={() => setArcade(null)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -1350,14 +1350,19 @@ function CheckpointRings({ accent }: { accent: string }) {
   useFrame((s) => {
     if (!group.current) return;
     const t = s.clock.elapsedTime;
-    group.current.children.forEach((child, i) => {
+    group.current.children.forEach((district, i) => {
       const active = i === gameState.checkpoint % DISTRICTS.length;
-      child.position.y = 1.6 + Math.sin(t * 2 + i * 1.7) * 0.28;
-      child.rotation.y += active ? 0.04 : 0.008;
-      const m = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
-      m.opacity = active ? 0.95 : 0.3;
+      district.rotation.y += active ? 0.04 : 0.008;
       const target = active ? 1.2 : 0.85;
-      child.scale.lerp(ringScaleTarget.set(target, target, target), 0.06);
+      district.scale.lerp(ringScaleTarget.set(target, target, target), 0.06);
+      district.children.forEach((node) => {
+        const mesh = node as THREE.Mesh;
+        const material = mesh.material as THREE.MeshBasicMaterial | undefined;
+        if (material) material.opacity = active ? 0.95 : 0.3;
+        if (mesh.geometry?.type === 'TorusGeometry') {
+          mesh.position.y = 1.6 + Math.sin(t * 2 + i * 1.7) * 0.28;
+        }
+      });
     });
   });
   return (

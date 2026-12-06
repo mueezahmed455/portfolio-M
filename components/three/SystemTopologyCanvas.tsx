@@ -4,6 +4,20 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { DOMAIN_META, type WorkbenchDomain } from '@/content/profile';
+import {
+  evaluateMcpPolicy,
+  type AgentRole,
+  type PolicyDecision,
+} from '@/lib/lab-engines';
+
+export interface GateDecisionEvent {
+  decision: PolicyDecision;
+  ruleId: string;
+  role: AgentRole;
+  scenario: string;
+}
+
+type GateReporter = (event: GateDecisionEvent) => void;
 
 function subscribeToReducedMotion(onChange: () => void) {
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -102,9 +116,8 @@ const coreFrag = /* glsl */ `
 
 function ParticleShell({ count = 1400, radius = 2.6 }: { count?: number; radius?: number }) {
   const ref = useRef<THREE.Points>(null);
-  const { positions, seeds } = useMemo(() => {
+  const positions = useMemo(() => {
     const positions = new Float32Array(count * 3);
-    const seeds = new Float32Array(count);
     for (let i = 0; i < count; i++) {
       // biased shell distribution
       const r = radius * (0.55 + Math.pow(Math.random(), 0.7) * 0.9);
@@ -113,9 +126,8 @@ function ParticleShell({ count = 1400, radius = 2.6 }: { count?: number; radius?
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.cos(phi) * 0.85;
       positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-      seeds[i] = Math.random();
     }
-    return { positions, seeds };
+    return positions;
   }, [count, radius]);
 
   useFrame((state) => {
@@ -182,7 +194,234 @@ function AccentDust({ color, count = 220 }: { color: string; count?: number }) {
   );
 }
 
-function HeroCore({ accentHex, reducedMotion }: { accentHex: string; reducedMotion: boolean }) {
+const GATE_SATELLITES: Array<{
+  position: [number, number, number];
+  scenario: string;
+}> = [
+  { position: [2.5, 0.55, 0.25], scenario: 'read-adr' },
+  { position: [-1.45, 0.95, -2.0], scenario: 'query-tenant' },
+  { position: [-1.15, -1.25, 2.05], scenario: 'settlement' },
+];
+
+const GATE_ROLES: AgentRole[] = ['readonly-analyst', 'ops-copilot'];
+
+const DECISION_COLOR: Record<PolicyDecision, string> = {
+  ALLOW: '#7fdd8f',
+  DENY: '#ff8270',
+  REQUIRE_APPROVAL: '#f1c46b',
+};
+
+const PACKET_POOL = 18;
+
+interface GatePacket {
+  active: boolean;
+  t: number;
+  speed: number;
+  from: THREE.Vector3;
+  control: THREE.Vector3;
+  decision: PolicyDecision;
+  ruleId: string;
+  role: AgentRole;
+  scenario: string;
+}
+
+function GateLayer({
+  accentHex,
+  reducedMotion,
+  onDecision,
+}: {
+  accentHex: string;
+  reducedMotion: boolean;
+  onDecision?: GateReporter;
+}) {
+  const packetMeshes = useRef<Array<THREE.Mesh | null>>([]);
+  const flashRings = useRef<Record<PolicyDecision, THREE.Mesh | null>>({
+    ALLOW: null,
+    DENY: null,
+    REQUIRE_APPROVAL: null,
+  });
+  const reporter = useRef<GateReporter | undefined>(onDecision);
+  const flash = useRef<Record<PolicyDecision, number>>({
+    ALLOW: 0,
+    DENY: 0,
+    REQUIRE_APPROVAL: 0,
+  });
+  const cursor = useRef({ spawnIn: 0.4, satellite: 0, role: 0 });
+  const packets = useRef<GatePacket[]>(
+    Array.from({ length: PACKET_POOL }, () => ({
+      active: false,
+      t: 0,
+      speed: 1,
+      from: new THREE.Vector3(),
+      control: new THREE.Vector3(),
+      decision: 'ALLOW' as PolicyDecision,
+      ruleId: '',
+      role: 'readonly-analyst' as AgentRole,
+      scenario: '',
+    }))
+  ).current;
+
+  useEffect(() => {
+    reporter.current = onDecision;
+  }, [onDecision]);
+
+  useFrame((_, delta) => {
+    if (reducedMotion) return;
+    const clock = Math.min(delta, 0.08);
+    const state = cursor.current;
+    state.spawnIn -= clock;
+
+    if (state.spawnIn <= 0) {
+      const free = packets.find((packet) => !packet.active);
+      if (free) {
+        const satellite = GATE_SATELLITES[state.satellite % GATE_SATELLITES.length];
+        const role = GATE_ROLES[state.role % GATE_ROLES.length];
+        const evaluation = evaluateMcpPolicy(role, satellite.scenario);
+        free.active = true;
+        free.t = 0;
+        free.speed = 0.8 + Math.random() * 0.5;
+        free.from.set(...satellite.position);
+        free.control
+          .copy(free.from)
+          .multiplyScalar(0.55)
+          .add(new THREE.Vector3(0, 0.35, 0));
+        free.decision = evaluation.decision;
+        free.ruleId = evaluation.ruleId;
+        free.role = role;
+        free.scenario = satellite.scenario;
+        state.satellite += 1;
+        state.role += 1;
+      }
+      state.spawnIn = 0.52 + Math.random() * 0.3;
+    }
+
+    packets.forEach((packet, index) => {
+      const mesh = packetMeshes.current[index];
+      if (!mesh) return;
+      if (!packet.active) {
+        mesh.visible = false;
+        return;
+      }
+      packet.t += clock * packet.speed;
+      const t = Math.min(packet.t, 1);
+      const one = 1 - t;
+      mesh.visible = true;
+      mesh.position.set(
+        one * one * packet.from.x + 2 * one * t * packet.control.x,
+        one * one * packet.from.y + 2 * one * t * packet.control.y,
+        one * one * packet.from.z + 2 * one * t * packet.control.z
+      );
+      mesh.scale.setScalar(0.85 + Math.sin(t * Math.PI) * 0.6);
+
+      if (packet.t >= 1) {
+        packet.active = false;
+        mesh.visible = false;
+        flash.current[packet.decision] = 1;
+        reporter.current?.({
+          decision: packet.decision,
+          ruleId: packet.ruleId,
+          role: packet.role,
+          scenario: packet.scenario,
+        });
+      }
+    });
+
+    (Object.keys(flash.current) as PolicyDecision[]).forEach((decision) => {
+      const ring = flashRings.current[decision];
+      const value = flash.current[decision];
+      if (!ring) return;
+      if (value <= 0) {
+        ring.visible = false;
+        return;
+      }
+      flash.current[decision] = Math.max(0, value - clock * 1.7);
+      ring.visible = true;
+      ring.scale.setScalar(1 + (1 - value) * 0.16);
+      (ring.material as THREE.MeshBasicMaterial).opacity = value * 0.6;
+    });
+  });
+
+  return (
+    <group>
+      {GATE_SATELLITES.map((satellite) => (
+        <group key={satellite.scenario} position={[...satellite.position]}>
+          <mesh>
+            <icosahedronGeometry args={[0.075, 1]} />
+            <meshBasicMaterial color={accentHex} transparent opacity={0.95} />
+          </mesh>
+          <mesh scale={2.4}>
+            <sphereGeometry args={[0.075, 16, 16]} />
+            <meshBasicMaterial
+              color={accentHex}
+              transparent
+              opacity={0.1}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+            />
+          </mesh>
+          <mesh scale={3.6}>
+            <sphereGeometry args={[0.075, 12, 12]} />
+            <meshBasicMaterial
+              color={accentHex}
+              transparent
+              opacity={0.04}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+            />
+          </mesh>
+        </group>
+      ))}
+
+      {Array.from({ length: PACKET_POOL }, (_, index) => (
+        <mesh
+          key={index}
+          ref={(mesh) => {
+            packetMeshes.current[index] = mesh;
+          }}
+          visible={false}
+        >
+          <sphereGeometry args={[0.036, 8, 8]} />
+          <meshBasicMaterial
+            color="#ffffff"
+            transparent
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+      ))}
+
+      {(Object.keys(DECISION_COLOR) as PolicyDecision[]).map((decision) => (
+        <mesh
+          key={decision}
+          ref={(mesh) => {
+            flashRings.current[decision] = mesh;
+          }}
+          rotation={[Math.PI / 2, 0.2, 0]}
+          visible={false}
+        >
+          <torusGeometry args={[1.78, 0.008, 8, 140]} />
+          <meshBasicMaterial
+            color={DECISION_COLOR[decision]}
+            transparent
+            opacity={0}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function HeroCore({
+  accentHex,
+  reducedMotion,
+  onDecision,
+}: {
+  accentHex: string;
+  reducedMotion: boolean;
+  onDecision?: GateReporter;
+}) {
   const group = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Mesh>(null);
   const ringA = useRef<THREE.Mesh>(null);
@@ -291,13 +530,24 @@ function HeroCore({ accentHex, reducedMotion }: { accentHex: string; reducedMoti
         <meshBasicMaterial color={accentHex} transparent opacity={0.28} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
 
+      <GateLayer
+        accentHex={accentHex}
+        reducedMotion={reducedMotion}
+        onDecision={onDecision}
+      />
       <ParticleShell />
       <AccentDust color={accentHex} />
     </group>
   );
 }
 
-export default function SystemTopologyCanvas({ activeDomain }: { activeDomain: WorkbenchDomain }) {
+export default function SystemTopologyCanvas({
+  activeDomain,
+  onDecision,
+}: {
+  activeDomain: WorkbenchDomain;
+  onDecision?: GateReporter;
+}) {
   const [inView, setInView] = useState(true);
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0 });
@@ -314,7 +564,7 @@ export default function SystemTopologyCanvas({ activeDomain }: { activeDomain: W
   return (
     <div className="h-full w-full" id="system-topology-canvas">
       <Canvas
-        frameloop={inView && !reducedMotion ? 'always' : 'never'}
+        frameloop={inView && !reducedMotion ? 'always' : 'demand'}
         dpr={[1, 1.75]}
         camera={{ position: [0, 0, 5.4], fov: 40 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
@@ -324,7 +574,11 @@ export default function SystemTopologyCanvas({ activeDomain }: { activeDomain: W
           </div>
         }
       >
-        <HeroCore accentHex={accentHex} reducedMotion={reducedMotion} />
+        <HeroCore
+          accentHex={accentHex}
+          reducedMotion={reducedMotion}
+          onDecision={onDecision}
+        />
       </Canvas>
     </div>
   );

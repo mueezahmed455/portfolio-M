@@ -39,9 +39,18 @@ function ResearchSection() {
       className="scroll-mt-24 border-t border-white/[0.08] py-20 md:py-24"
     >
       <div className="shell">
-        <div className="grid overflow-hidden rounded-xl border border-white/[0.09] bg-elevated/60 lg:grid-cols-2">
+        <div className="relative grid overflow-hidden rounded-2xl border border-white/[0.09] bg-elevated/60 shadow-[0_50px_120px_-70px_rgba(216,239,121,0.5)] lg:grid-cols-2">
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-10 top-0 z-10 h-px bg-gradient-to-r from-transparent via-signal/80 to-transparent"
+          />
           <div className="p-6 sm:p-8 md:p-10">
-            <p className="mono-label">Research &amp; learning</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="mono-label">Research &amp; learning</p>
+              <span className="rounded-full border border-amber-300/25 bg-amber-300/[0.07] px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] text-amber-200">
+                In revision
+              </span>
+            </div>
             <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-600">
               {research.code} / research note 001
             </p>
@@ -155,9 +164,19 @@ export default function HomePage() {
             {PRINCIPLES.map((principle) => (
               <article
                 key={principle.number}
-                className="rounded-xl border border-white/[0.08] bg-surface/70 p-5"
+                className="rail-card group relative overflow-hidden rounded-xl border border-white/[0.08] bg-surface/70 p-5"
               >
-                <span className="font-mono text-[10px] tracking-[0.1em] text-signal">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-signal/80 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-80"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-1 -top-3 font-display text-6xl font-semibold leading-none tracking-[-0.08em] text-white/[0.03]"
+                >
+                  {principle.number}
+                </span>
+                <span className="relative font-mono text-[10px] tracking-[0.1em] text-signal">
                   {principle.number}
                 </span>
                 <h3 className="mt-4 font-display text-lg font-medium leading-snug tracking-[-0.03em] text-zinc-100">
@@ -200,8 +219,12 @@ export default function HomePage() {
             {profile.frameworks.map((group) => (
               <div
                 key={group.group}
-                className="rounded-xl border border-white/[0.08] bg-surface/70 p-4"
+                className="rail-card group relative overflow-hidden rounded-xl border border-white/[0.08] bg-surface/70 p-4"
               >
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-signal/70 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-70"
+                />
                 <h3 className="font-mono text-[10px] uppercase tracking-[0.1em] text-zinc-300">
                   {group.group}
                 </h3>

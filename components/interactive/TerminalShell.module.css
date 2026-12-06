@@ -676,6 +676,142 @@ a.ext:hover {
   color: var(--t-fg);
 }
 
+.arcadeLoading {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 4, 6, 0.82);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--t-faint);
+}
+
+.statusPanel {
+  max-width: 84ch;
+  padding: 10px 12px;
+  border: 1px solid var(--t-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--t-fg) 3%, transparent);
+}
+
+.statusHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.statusTitle {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--t-faint);
+}
+
+.statusRefresh {
+  flex: none;
+  padding: 0 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--t-dim);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.statusRefresh:hover:not(:disabled) {
+  border-color: var(--t-acc);
+  color: var(--t-fg);
+}
+
+.statusRefresh:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.statusGrid {
+  display: grid;
+}
+
+.statusRow {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  gap: 0 10px;
+  align-items: start;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.statusRow:last-child {
+  border-bottom: 0;
+}
+
+.stateDot {
+  width: 6px;
+  height: 6px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.stateOk {
+  color: var(--t-ok);
+}
+
+.stateWarn {
+  color: var(--t-warn);
+}
+
+.stateErr {
+  color: var(--t-err);
+}
+
+.statusCell {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.statusName {
+  color: var(--t-fg);
+  overflow-wrap: anywhere;
+}
+
+.statusDetail {
+  color: var(--t-dim);
+  font-size: 11.5px;
+}
+
+.statusNote {
+  color: var(--t-faint);
+  font-size: 11px;
+}
+
+.statusTiming {
+  padding-top: 2px;
+  color: var(--t-dim);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.statusFoot {
+  margin: 8px 0 0;
+  color: var(--t-faint);
+  font-size: 11px;
+}
+
+.statusFoot + .statusFoot {
+  margin-top: 5px;
+}
+
 .toast {
   position: fixed;
   bottom: 22px;
@@ -772,6 +908,15 @@ a.ext:hover {
 
   .promptInput {
     font-size: 16px;
+  }
+
+  .statusRow {
+    grid-template-columns: 8px minmax(0, 1fr);
+  }
+
+  .statusTiming {
+    grid-column: 2;
+    padding-top: 0;
   }
 
   .titleText {

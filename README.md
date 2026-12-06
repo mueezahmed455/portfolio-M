@@ -26,8 +26,13 @@ Live: [portfolio-m-black.vercel.app](https://portfolio-m-black.vercel.app)
 - A command palette (`⌘K` / `Ctrl+K`) for navigation, project jumps and copying
   the email address.
 - A `/shell` route: a browser terminal over the same typed content, with
-  `neofetch`, project case studies, the repository index, tab completion, a
+  `neofetch`, project case studies, the repository index, a live `status`
+  panel (real HTTP reachability checks from `/api/status`), a `games` arcade
+  (Vice Bay, Snake and an original Doom-style raycaster), tab completion, a
   session history and a light/dark palette of its own.
+- A Three.js policy gate in the hero: agent tool-call packets are evaluated by
+  the same deterministic policy engine the workbench uses, then coloured
+  allow / approval / deny, with a live session tally.
 - A single-source, print-optimised `/cv` route with the same experience and
   technical-range data.
 - `/llms.txt`, `sitemap.xml`, `robots.txt`, generated Open Graph imagery and
@@ -109,9 +114,12 @@ build on `main`.
 - `content/profile.ts` — the single typed source of truth for profile, links,
   recognition, experience, skills, stack, case studies and practice areas.
 - `lib/lab-engines.ts` — the deterministic workbench engines.
+- `lib/service-status.ts` — the real endpoints the `status` panel checks.
+- `app/api/status/route.ts` — live reachability checks with a 6s timeout.
 - `components/three/` — client-only Three.js topology.
 - `components/interactive/` — workbench, command palette, contact channel,
-  filterable index and the `/shell` terminal.
+  filterable index, the `/shell` terminal and its arcade overlay.
+- `components/interactive/games/` — Snake and the original canvas raycaster.
 - `components/site/PracticeAreas.tsx` — the cross-stack practice matrix.
 - `components/site/RepositoryArchive.tsx` — the complete public GitHub index.
 - `app/experience/page.tsx` — the evidence-backed experience and skills dossier.

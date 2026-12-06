@@ -146,8 +146,8 @@ export function LabExperience() {
               <TopologyWrapper activeDomain={activeDomain} />
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.08em] text-zinc-500">
-              <span>Foundry view / containment → policy → evidence</span>
-              <span className="text-signal/80">● live shader · pointer-reactive</span>
+              <span>Identity → tool call → policy decision</span>
+              <span className="text-signal/80">● deterministic engine · pointer-reactive</span>
             </div>
           </div>
         </div>
