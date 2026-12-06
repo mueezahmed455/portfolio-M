@@ -25,6 +25,9 @@ Live: [portfolio-m-black.vercel.app](https://portfolio-m-black.vercel.app)
   OWASP-style payload analysis, and a limit-order/double-entry ledger sandbox.
 - A command palette (`⌘K` / `Ctrl+K`) for navigation, project jumps and copying
   the email address.
+- A `/shell` route: a browser terminal over the same typed content, with
+  `neofetch`, project case studies, the repository index, tab completion, a
+  session history and a light/dark palette of its own.
 - A single-source, print-optimised `/cv` route with the same experience and
   technical-range data.
 - `/llms.txt`, `sitemap.xml`, `robots.txt`, generated Open Graph imagery and
@@ -107,8 +110,8 @@ build on `main`.
   recognition, experience, skills, stack, case studies and practice areas.
 - `lib/lab-engines.ts` — the deterministic workbench engines.
 - `components/three/` — client-only Three.js topology.
-- `components/interactive/` — workbench, command palette, contact channel and
-  filterable index.
+- `components/interactive/` — workbench, command palette, contact channel,
+  filterable index and the `/shell` terminal.
 - `components/site/PracticeAreas.tsx` — the cross-stack practice matrix.
 - `components/site/RepositoryArchive.tsx` — the complete public GitHub index.
 - `app/experience/page.tsx` — the evidence-backed experience and skills dossier.

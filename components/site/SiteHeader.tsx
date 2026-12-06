@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { label: 'Experience', href: '/experience' },
   { label: 'Case studies', href: '/projects' },
   { label: 'Research', href: '/#research' },
+  { label: 'Shell', href: '/shell' },
   { label: 'CV', href: '/cv' },
 ];
 

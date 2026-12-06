@@ -50,6 +50,7 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
         hint: '/projects',
         href: '/projects',
       },
+      { id: 'shell', label: 'Shell // Terminal over the archive', hint: '/shell', href: '/shell' },
       { id: 'cv', label: 'CV // Printable resume', hint: '/cv', href: '/cv' },
       {
         id: 'research',

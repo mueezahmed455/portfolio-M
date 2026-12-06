@@ -67,6 +67,7 @@ export function GET() {
     '',
     '## Machine-readable routes',
     `- ${base}/experience`,
+    `- ${base}/shell`,
     `- ${base}/sitemap.xml`,
     `- ${base}/robots.txt`,
   ];
