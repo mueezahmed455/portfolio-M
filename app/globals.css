@@ -162,6 +162,106 @@
   }
 }
 
+/* Editorial Paper Light Theme (Zed / Stripe monograph aesthetic) */
+html[data-theme="paper"] {
+  background-color: #f6f4ee;
+  color: #14161a;
+  color-scheme: light;
+}
+
+html[data-theme="paper"] body {
+  background-color: #f6f4ee !important;
+  color: #14161a !important;
+}
+
+html[data-theme="paper"] header,
+html[data-theme="paper"] footer,
+html[data-theme="paper"] section[aria-labelledby="hero-title"] {
+  background-color: #f6f4ee !important;
+}
+
+html[data-theme="paper"] .panel,
+html[data-theme="paper"] .instrument-panel,
+html[data-theme="paper"] .project-card,
+html[data-theme="paper"] .rail-card,
+html[data-theme="paper"] [class*="bg-[#07080a]"],
+html[data-theme="paper"] [class*="bg-[#080a0e]"],
+html[data-theme="paper"] [class*="bg-[#0a0c10]"],
+html[data-theme="paper"] [class*="bg-[#0b0d12]"],
+html[data-theme="paper"] [class*="bg-[#0c0e12]"],
+html[data-theme="paper"] [class*="bg-[#0c0f14]"],
+html[data-theme="paper"] [class*="bg-[#0c0f15]"],
+html[data-theme="paper"] [class*="bg-[#0d1016]"],
+html[data-theme="paper"] [class*="bg-[#0e1116]"],
+html[data-theme="paper"] [class*="bg-[#0f1218]"],
+html[data-theme="paper"] [class*="bg-[#10131a]"],
+html[data-theme="paper"] [class*="bg-[#12161e]"] {
+  background-color: #ffffff !important;
+}
+
+html[data-theme="paper"] .project-card:hover,
+html[data-theme="paper"] .rail-card:hover {
+  background-color: #faf9f5 !important;
+  border-color: rgba(20, 22, 26, 0.28) !important;
+}
+
+html[data-theme="paper"] [class*="border-white"] {
+  border-color: rgba(20, 22, 26, 0.13) !important;
+}
+
+html[data-theme="paper"] [class*="divide-white"] > * {
+  border-color: rgba(20, 22, 26, 0.1) !important;
+}
+
+html[data-theme="paper"] [class*="text-zinc-50"],
+html[data-theme="paper"] [class*="text-zinc-100"],
+html[data-theme="paper"] [class*="text-zinc-200"],
+html[data-theme="paper"] [class*="text-[#f2f2f0]"] {
+  color: #14161a !important;
+}
+
+html[data-theme="paper"] [class*="text-zinc-300"],
+html[data-theme="paper"] [class*="text-zinc-400"] {
+  color: #464c56 !important;
+}
+
+html[data-theme="paper"] [class*="text-zinc-500"],
+html[data-theme="paper"] [class*="text-zinc-600"],
+html[data-theme="paper"] .mono-label {
+  color: #646b75 !important;
+}
+
+html[data-theme="paper"] [class*="text-signal"] {
+  color: #365300 !important;
+}
+
+html[data-theme="paper"] [class*="bg-signal"] {
+  background-color: #14161a !important;
+  color: #f6f4ee !important;
+  border-color: #14161a !important;
+}
+
+html[data-theme="paper"] [class*="text-emerald-300"],
+html[data-theme="paper"] [class*="text-emerald-200"] {
+  color: #0f6b43 !important;
+}
+
+html[data-theme="paper"] [class*="text-amber-200"],
+html[data-theme="paper"] [class*="text-amber-300"] {
+  color: #8a5300 !important;
+}
+
+html[data-theme="paper"] [class*="text-rose-200"],
+html[data-theme="paper"] [class*="text-rose-300"] {
+  color: #b4233b !important;
+}
+
+html[data-theme="paper"] .hairline-grid {
+  background-image:
+    linear-gradient(to right, rgba(20, 22, 26, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 22, 26, 0.05) 1px, transparent 1px);
+}
+
 @media print {
   @page {
     margin: 14mm;

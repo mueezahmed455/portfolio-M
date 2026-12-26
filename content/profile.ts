@@ -773,7 +773,6 @@ export const profile: Profile = {
       "discipline": "Product engineering",
       "status": "Live platform",
       "live": true,
-      "featured": true,
       "role": "Founder & lead engineer",
       "tagline": "Multi-tenant workflow automation platform for growing service firms: workspace schema isolation, PostgreSQL operational state, and n8n + LLM prospecting pipelines.",
       "stack": [
@@ -886,7 +885,6 @@ export const profile: Profile = {
       "name": "Vantry POS",
       "discipline": "Product engineering",
       "status": "Private repo · Pilot prep",
-      "featured": true,
       "role": "Systems & desktop engineer",
       "tagline": "Offline-first point-of-sale terminal for UK off-licence retail built with Rust, Tauri 2 and SQLite WAL: zero-cloud checkout, native serial hardware I/O and Challenge-25 logging.",
       "stack": [

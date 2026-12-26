@@ -4,6 +4,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
+import { Check, Code2, Copy } from 'lucide-react';
 import {
   INITIAL_ASKS,
   MCP_SCENARIOS,
@@ -38,11 +39,94 @@ interface ResearchWorkbenchProps {
   onDomainChange: (domain: WorkbenchDomain) => void;
 }
 
+const ENGINE_SOURCE: Record<WorkbenchDomain, { file: string; snippet: string }> = {
+  governance: {
+    file: 'lib/lab-engines.ts :: evaluateMcpPolicy',
+    snippet: `export function evaluateMcpPolicy(role: AgentRole, scenarioId: string): PolicyEvaluation {
+  if (scenarioId === 'read-adr') {
+    return { decision: 'ALLOW', ruleId: 'POL-READ-001', policyHash: POLICY_HASH, reason: 'Read-only artifact permitted.' };
+  }
+  if (scenarioId === 'query-tenant') {
+    return role === 'readonly-analyst'
+      ? { decision: 'DENY', ruleId: 'POL-PII-004', policyHash: POLICY_HASH, reason: 'Lacks PII tenant-read entitlement.' }
+      : { decision: 'ALLOW', ruleId: 'POL-TENANT-002', policyHash: POLICY_HASH, reason: 'Single-tenant boundary enforced.' };
+  }
+  return {
+    decision: role === 'ops-copilot' ? 'REQUIRE_APPROVAL' : 'DENY',
+    ruleId: 'POL-FIN-009',
+    policyHash: POLICY_HASH,
+    reason: role === 'ops-copilot' ? 'Paused pending human sign-off.' : 'Financial mutation prohibited.',
+  };
+}`,
+  },
+  aiml: {
+    file: 'lib/lab-engines.ts :: cosineSimilarity',
+    snippet: `export function cosineSimilarity(a: readonly number[], b: readonly number[]): number {
+  const length = Math.min(a.length, b.length);
+  let dot = 0, normA = 0, normB = 0;
+  for (let i = 0; i < length; i += 1) {
+    dot += a[i] * b[i];
+    normA += a[i] * a[i];
+    normB += b[i] * b[i];
+  }
+  if (normA === 0 || normB === 0) return 0;
+  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+}`,
+  },
+  security: {
+    file: 'lib/lab-engines.ts :: analyzeSecurityPayload',
+    snippet: `export function analyzeSecurityPayload(input: string): SecurityReport {
+  const findings: SecurityFinding[] = [];
+  const normalized = input.toLowerCase();
+  if (/ignore (all |previous )?instructions|system:|override prompt/.test(normalized)) {
+    findings.push({ owaspId: 'LLM01', severity: 'CRITICAL', category: 'Prompt injection', ... });
+  }
+  if (/!\\[.*?\\]\\(https?:\\/\\/[^)]*(token|key|secret|\\{\\{)/i.test(input)) {
+    findings.push({ owaspId: 'LLM02', severity: 'HIGH', category: 'Markdown exfiltration', ... });
+  }
+  if (/\\.\\.\\/|\\/etc\\/passwd|process\\.env/.test(normalized)) {
+    findings.push({ owaspId: 'LLM07', severity: 'CRITICAL', category: 'MCP path traversal', ... });
+  }
+  return { status: findings.length > 0 ? 'BLOCKED' : 'CLEAN', findings };
+}`,
+  },
+  quant: {
+    file: 'lib/lab-engines.ts :: simulateBidMatch',
+    snippet: `export function simulateBidMatch(orderSize: number, limitPriceMinor: number): MatchResult {
+  let remaining = Math.max(1, Math.min(200, Math.floor(orderSize)));
+  let filled = 0, notionalMinor = 0;
+  for (const level of INITIAL_ASKS) {
+    if (remaining === 0 || level.priceMinor > limitPriceMinor) break;
+    const take = Math.min(remaining, level.size);
+    filled += take;
+    notionalMinor += take * level.priceMinor;
+    remaining -= take;
+  }
+  // Balanced double-entry postings in exact integer minor units (Σ deltaMinor === 0)
+  const cashInvariantSum = journalEntries.reduce((t, e) => t + e.deltaMinor, 0);
+  return { filled, unfilled: remaining, notionalMinor, zeroSumInvariantValid: cashInvariantSum === 0, ... };
+}`,
+  },
+};
+
 export function ResearchWorkbench({
   activeDomain,
   onDomainChange,
 }: ResearchWorkbenchProps) {
   const meta = DOMAIN_META[activeDomain];
+  const [showSource, setShowSource] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const activeSource = ENGINE_SOURCE[activeDomain];
+
+  async function copySource() {
+    try {
+      await navigator.clipboard.writeText(activeSource.snippet);
+      setCopiedCode(true);
+      window.setTimeout(() => setCopiedCode(false), 1800);
+    } catch {
+      setCopiedCode(false);
+    }
+  }
 
   function onTabKeyDown(
     event: ReactKeyboardEvent<HTMLButtonElement>,
@@ -69,8 +153,44 @@ export function ResearchWorkbench({
         <span className="text-zinc-300">
           VERIFICATION WORKBENCH <span className="text-zinc-600">{'//'}</span> Deterministic Reference Engines
         </span>
-        <span className="text-zinc-500">client-side · unit tested</span>
+        <button
+          type="button"
+          aria-expanded={showSource}
+          onClick={() => setShowSource((prev) => !prev)}
+          className="inline-flex items-center gap-1.5 rounded border border-white/[0.12] bg-[#080a0e] px-2.5 py-1 text-[9px] text-zinc-300 transition-colors hover:border-signal/45 hover:text-signal"
+        >
+          <Code2 className="h-3 w-3" aria-hidden="true" />
+          {showSource ? 'Hide engine source' : 'Inspect engine source'}
+        </button>
       </div>
+
+      {showSource && (
+        <div className="border-b border-white/[0.08] bg-[#080a0e] px-5 py-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+            <span className="text-signal">{activeSource.file}</span>
+            <button
+              type="button"
+              onClick={() => void copySource()}
+              className="inline-flex items-center gap-1.5 rounded border border-white/[0.1] px-2 py-0.5 text-[9.5px] text-zinc-400 hover:text-zinc-100"
+            >
+              {copiedCode ? (
+                <>
+                  <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3 w-3" aria-hidden="true" />
+                  Copy
+                </>
+              )}
+            </button>
+          </div>
+          <pre className="mt-2.5 overflow-x-auto rounded border border-white/[0.07] bg-[#0c0f14] p-3.5 font-mono text-[11px] leading-relaxed text-zinc-300">
+            <code>{activeSource.snippet}</code>
+          </pre>
+        </div>
+      )}
 
       <div className="flex flex-col gap-5 border-b border-white/[0.08] p-5 sm:p-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-xl">

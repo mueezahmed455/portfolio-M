@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { LabExperience } from '@/components/interactive/LabExperience';
 import { SystemsIndex } from '@/components/interactive/SystemsIndex';
+import { EngineeringProofsSection } from '@/components/interactive/EngineeringProofsSection';
 import { GitHubLedger } from '@/components/site/GitHubLedger';
-import { WorkbenchSection } from '@/components/interactive/ResearchWorkbench';
 import { PracticeAreas } from '@/components/site/PracticeAreas';
 import { ExperiencePreview } from '@/components/site/ExperiencePreview';
 import { ContactPanel } from '@/components/interactive/ContactPanel';
@@ -71,8 +71,8 @@ export default function HomePage() {
     <main id="main-content">
       <LabExperience />
       <SystemsIndex />
+      <EngineeringProofsSection />
       <GitHubLedger id="github" />
-      <WorkbenchSection />
       <PracticeAreas />
       <ResearchSection />
       <ExperiencePreview />

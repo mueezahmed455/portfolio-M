@@ -12,13 +12,22 @@ export const metadata: Metadata = {
   },
 };
 
+const CV_FLAGSHIP_SLUGS = [
+  'cognify-os',
+  'prism-gateway',
+  'aegis-sandbox',
+  'meridian-ledger',
+  'x-group',
+  'kebab-lab',
+];
+
 export default function CvPage() {
   const research = profile.projects.find(
     (project) => project.slug === 'spectra-gnn'
   );
-  const selectedProjects = profile.projects.filter(
-    (project) => project.slug !== 'spectra-gnn'
-  );
+  const selectedProjects = CV_FLAGSHIP_SLUGS.map((slug) =>
+    profile.projects.find((project) => project.slug === slug)
+  ).filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return (
     <main
@@ -234,8 +243,9 @@ export default function CvPage() {
       </section>
 
       <footer className="mt-8 border-t border-white/[0.08] pt-4 font-mono text-[9px] leading-relaxed text-zinc-600">
-        Generated directly from content/profile.ts. Public source availability
-        and private staged repositories are labeled separately.
+        Generated from content/profile.ts — top 6 selected systems shown for
+        print density. Complete {profile.projects.length}-system archive at{' '}
+        {profile.siteUrl.replace(/^https?:\/\//, '')}/projects.
       </footer>
     </main>
   );

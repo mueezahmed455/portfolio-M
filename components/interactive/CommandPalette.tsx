@@ -39,10 +39,10 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
         href: '/#github',
       },
       {
-        id: 'workbench',
-        label: 'Workbench // Deterministic engines',
-        hint: '/#lab',
-        href: '/#lab',
+        id: 'proofs',
+        label: 'Proofs // Raft, benchmarks & workbench',
+        hint: '/#proofs',
+        href: '/#proofs',
       },
       {
         id: 'experience',

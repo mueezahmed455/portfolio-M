@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Globe } from 'lucide-react';
 import { ProjectCard } from '@/components/site/ProjectCard';
 import {
   DISCIPLINES,
@@ -13,6 +13,7 @@ import {
 type Filter = 'Featured' | ProjectDiscipline;
 
 const FILTERS: Filter[] = ['Featured', ...DISCIPLINES];
+const LIVE_PUBLIC_SLUGS = ['x-group', 'kebab-lab', 'webuyanyvehicle', 'geo-sense'];
 
 export function SystemsIndex() {
   const [filter, setFilter] = useState<Filter>('Featured');
@@ -23,6 +24,9 @@ export function SystemsIndex() {
       : profile.projects.filter((project) => project.discipline === filter);
 
   const [lead, ...rest] = visible;
+  const livePublicBuilds = LIVE_PUBLIC_SLUGS.map((slug) =>
+    profile.projects.find((project) => project.slug === slug)
+  ).filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   function countFor(item: Filter) {
     return item === 'Featured'
@@ -47,10 +51,10 @@ export function SystemsIndex() {
               Architecture, trade-offs, and source state.
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
-              Seven flagship builds across AI infrastructure, capability
-              sandboxing, financial settlement, encrypted storage, and product
-              engineering. Every card states whether source is currently public
-              or staged in a private GitHub repository.
+              Five flagship architectures across AI governance, inference
+              routing, capability sandboxing, financial ledgers, and Raft
+              storage — paired with live public deployments and the complete{' '}
+              {profile.projects.length}-system archive.
             </p>
           </div>
 
@@ -103,9 +107,55 @@ export function SystemsIndex() {
 
         {rest.length > 0 && (
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {rest.map((project) => (
+            {rest.slice(0, filter === 'Featured' ? 4 : 8).map((project) => (
               <ProjectCard key={project.slug} project={project} />
             ))}
+          </div>
+        )}
+
+        {/* Public live deployments strip */}
+        {filter === 'Featured' && livePublicBuilds.length > 0 && (
+          <div className="mt-6 rounded-xl border border-white/[0.08] bg-[#0b0d12] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3 font-mono text-[10px] uppercase tracking-[0.1em]">
+              <span className="inline-flex items-center gap-2 text-emerald-300">
+                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                Verifiable public source &amp; live builds
+              </span>
+              <Link
+                href="/projects"
+                className="text-zinc-400 transition-colors hover:text-signal"
+              >
+                All {profile.projects.length} dossiers →
+              </Link>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {livePublicBuilds.map((project) => (
+                <Link
+                  key={project.slug}
+                  href={`/projects/${project.slug}`}
+                  className="group flex flex-col justify-between rounded-lg border border-white/[0.07] bg-[#080a0e] p-3.5 transition-colors hover:border-emerald-400/35"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] text-zinc-500">
+                      <span>{project.code}</span>
+                      <span className="text-emerald-300">
+                        {project.live ? '● live' : 'public repo'}
+                      </span>
+                    </div>
+                    <h3 className="mt-2 font-display text-[15px] font-medium text-zinc-100 group-hover:text-white">
+                      {project.name}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-zinc-400">
+                      {project.tagline}
+                    </p>
+                  </div>
+                  <span className="mt-3 inline-flex items-center gap-1 font-mono text-[9.5px] text-zinc-500 group-hover:text-signal">
+                    {project.repo.primaryLanguage} · inspect
+                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
         )}
       </div>

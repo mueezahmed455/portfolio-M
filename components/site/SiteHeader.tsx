@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { useEffect, useState, type MouseEvent } from 'react';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { CommandPalette } from '@/components/interactive/CommandPalette';
+import { ThemeToggle } from '@/components/site/ThemeToggle';
 import { profile } from '@/content/profile';
 
 const NAV_LINKS = [
   { label: 'Systems', href: '/#systems' },
+  { label: 'Proofs', href: '/#proofs' },
   { label: 'GitHub', href: '/#github' },
-  { label: 'Workbench', href: '/#lab' },
   { label: 'Experience', href: '/experience' },
   { label: 'Shell', href: '/shell' },
   { label: 'CV', href: '/cv' },
@@ -68,7 +69,7 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <a
               href={profile.links.github}
               target="_blank"
@@ -78,6 +79,8 @@ export function SiteHeader() {
               GitHub
               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </a>
+
+            <ThemeToggle />
 
             <button
               type="button"

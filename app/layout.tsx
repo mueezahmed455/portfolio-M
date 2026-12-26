@@ -93,12 +93,17 @@ export default function RootLayout({
     ],
   };
 
+  const themeInitScript =
+    "try{if(localStorage.getItem('portfolio-theme')==='paper'){document.documentElement.dataset.theme='paper';}}catch(e){}";
+
   return (
     <html
       lang="en-GB"
+      suppressHydrationWarning
       className={`${sans.variable} ${mono.variable} ${display.variable}`}
     >
       <body className="min-h-screen bg-[#07080a] font-sans text-[#f2f2f0] antialiased">
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <a
           href="#main-content"
           className="print-hide fixed left-3 top-3 z-[100] -translate-y-24 rounded bg-signal px-3 py-2 font-mono text-xs font-medium text-[#07080a] transition-transform focus:translate-y-0"
