@@ -9,15 +9,19 @@ import {
 } from '../../content/profile';
 
 describe('profile content integrity', () => {
-  it('has unique project slugs and codes', () => {
+  it('has unique project slugs, codes, and repo slugs', () => {
     const slugs = profile.projects.map((project) => project.slug);
     const codes = profile.projects.map((project) => project.code);
+    const repoSlugs = profile.projects.map((project) =>
+      project.repo.slug.toLowerCase()
+    );
 
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(new Set(codes).size).toBe(codes.length);
+    expect(new Set(repoSlugs).size).toBe(repoSlugs.length);
   });
 
-  it('gives every project a complete case-study body', () => {
+  it('gives every project a complete case-study body and valid diagram', () => {
     for (const project of profile.projects) {
       expect(project.stack.length).toBeGreaterThan(0);
       expect(project.facts.length).toBeGreaterThan(0);
@@ -27,7 +31,39 @@ describe('profile content integrity', () => {
       expect(project.scopeNote.length).toBeGreaterThan(40);
       expect(project.adr.decision.length).toBeGreaterThan(20);
       expect(project.adr.consequence.length).toBeGreaterThan(20);
+
+      // Diagram integrity
+      const nodeIds = new Set(project.diagram.nodes.map((node) => node.id));
+      expect(project.diagram.nodes.length).toBeGreaterThanOrEqual(3);
+      expect(project.diagram.edges.length).toBeGreaterThanOrEqual(2);
+      for (const edge of project.diagram.edges) {
+        expect(nodeIds.has(edge.from)).toBe(true);
+        expect(nodeIds.has(edge.to)).toBe(true);
+      }
     }
+  });
+
+  it('validates repository visibility provenance across public and private staged builds', () => {
+    let publicCount = 0;
+    let privateCount = 0;
+
+    for (const project of profile.projects) {
+      expect(project.repo.slug).toMatch(/^mueezahmed455\/[a-zA-Z0-9._-]+$/);
+
+      if (project.repo.visibility === 'public') {
+        publicCount += 1;
+        expect(project.repo.href).toMatch(
+          /^https:\/\/github\.com\/mueezahmed455\//
+        );
+      } else {
+        privateCount += 1;
+        expect(project.repo.href).toBeUndefined();
+        expect(project.repo.note.length).toBeGreaterThan(15);
+      }
+    }
+
+    expect(publicCount).toBeGreaterThanOrEqual(6);
+    expect(privateCount).toBeGreaterThanOrEqual(6);
   });
 
   it('covers every declared engineering track', () => {

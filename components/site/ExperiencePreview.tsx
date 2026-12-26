@@ -7,63 +7,56 @@ export function ExperiencePreview() {
     <section
       id="experience"
       aria-labelledby="experience-preview-title"
-      className="scroll-mt-24 border-t border-white/[0.08] py-20 md:py-24"
+      className="scroll-mt-20 border-t border-white/[0.08] py-20 md:py-24"
     >
       <div className="shell">
         <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="mono-label">Experience / evidence</p>
+            <p className="mono-label">Experience / record</p>
             <h2
               id="experience-preview-title"
-              className="mt-3 font-display text-3xl font-medium tracking-[-0.05em] text-zinc-100 md:text-4xl"
+              className="mt-3 font-display text-3xl font-medium tracking-[-0.045em] text-zinc-50 md:text-4xl"
             >
-              Independent work, documented.
+              Shipped work &amp; active R&amp;D.
             </h2>
           </div>
           <Link
             href="/experience"
-            className="group inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-signal transition-colors hover:text-[#e5f79b]"
+            className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.09em] text-signal transition-colors hover:text-[#e1fa80]"
           >
-            Open the full dossier
-            <ArrowUpRight
-              className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
+            Open full dossier
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {experience.map((entry, index) => (
+        <div className="mt-6 divide-y divide-white/[0.07] border-b border-white/[0.07]">
+          {experience.map((entry) => (
             <article
               key={entry.id}
-              className="rail-card group relative flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-surface/70 p-5"
+              className="grid gap-3 py-5 md:grid-cols-[10rem_minmax(0,1fr)_auto] md:items-start md:gap-8"
             >
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-signal/80 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-80"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-1 -top-4 font-display text-[4.5rem] font-semibold leading-none tracking-[-0.08em] text-white/[0.03]"
-              >
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <p className="relative font-mono text-[8px] uppercase tracking-[0.08em] text-zinc-600">
-                {entry.kind} / {entry.period}
-              </p>
-              <h3 className="relative mt-4 font-display text-lg font-medium leading-snug tracking-[-0.03em] text-zinc-100">
-                {entry.role}
-              </h3>
-              <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-zinc-500">
-                {entry.organization}
-              </p>
-              <p className="mt-3 flex-1 text-sm leading-relaxed text-zinc-400">
-                {entry.summary}
-              </p>
-              <div className="mt-4 border-t border-white/[0.06] pt-3 font-mono text-[8px] uppercase tracking-[0.08em] text-zinc-600">
-                {entry.slugs.length} linked{' '}
-                {entry.slugs.length === 1 ? 'system' : 'systems'}
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-zinc-500">
+                <span className="block text-zinc-400">{entry.period}</span>
+                <span className="mt-1 block text-[9px] text-zinc-600">
+                  {entry.kind}
+                </span>
               </div>
+
+              <div>
+                <h3 className="font-display text-lg font-medium tracking-[-0.025em] text-zinc-100">
+                  {entry.role}
+                  <span className="ml-2 font-mono text-[11px] font-normal text-zinc-500">
+                    @ {entry.organization}
+                  </span>
+                </h3>
+                <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-zinc-400">
+                  {entry.summary}
+                </p>
+              </div>
+
+              <span className="shrink-0 font-mono text-[9.5px] uppercase tracking-[0.08em] text-zinc-600">
+                {entry.slugs.length} {entry.slugs.length === 1 ? 'system' : 'systems'}
+              </span>
             </article>
           ))}
         </div>

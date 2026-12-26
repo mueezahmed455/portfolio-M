@@ -116,7 +116,7 @@ export async function GET() {
 
   return Response.json(body, {
     headers: {
-      'cache-control': 'no-store',
+      'cache-control': 'public, s-maxage=30, stale-while-revalidate=60',
     },
   });
 }

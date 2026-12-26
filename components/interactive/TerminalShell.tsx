@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import {
   createContext,
@@ -21,16 +20,8 @@ import {
   type Project,
 } from '@/content/profile';
 import { ServiceStatusPanel } from './ServiceStatusPanel';
-import type { ArcadeGame } from './TerminalArcade';
+import { buildCatalogRepositories, type GitHubSnapshot } from '@/lib/github';
 import styles from './TerminalShell.module.css';
-
-const TerminalArcade = dynamic(
-  () => import('./TerminalArcade').then((module) => module.TerminalArcade),
-  {
-    ssr: false,
-    loading: () => <div className={styles.arcadeLoading}>booting arcade…</div>,
-  }
-);
 
 const LOGO = [
   '##   ##  #### ',
@@ -139,7 +130,7 @@ function Meta({ rows }: { rows: Array<[string, ReactNode]> }) {
 
 function Ext({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a className={styles.ext} href={href} target="_blank" rel="noreferrer">
+    <a className={styles.ext} href={href} target="_blank" rel="noopener noreferrer">
       {children}
     </a>
   );
@@ -297,6 +288,73 @@ function projectOutput(project: Project) {
   );
 }
 
+function GitHubStatusPanel() {
+  const [data, setData] = useState<GitHubSnapshot | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/github', { cache: 'no-store', signal: controller.signal })
+      .then((res) => (res.ok ? (res.json() as Promise<GitHubSnapshot>) : null))
+      .then((json) => {
+        if (json) setData(json);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
+
+  if (loading && !data) {
+    return <p className={styles.p}>syncing with github.com/mueezahmed455…</p>;
+  }
+
+  const repos = data?.repos ?? buildCatalogRepositories();
+  const mode = data?.mode ?? 'fallback';
+  const publicCount = repos.filter((r) => r.visibility === 'public').length;
+  const privateCount = repos.length - publicCount;
+
+  return (
+    <div>
+      <p className={styles.p}>
+        <span className={mode === 'live' ? styles.acc : styles.dim}>
+          {mode === 'live' ? '● connected live' : '○ catalog snapshot'}
+        </span>{' '}
+        <span className={styles.dim}>
+          · {publicCount} public · {privateCount} private (code staged) ·{' '}
+        </span>
+        <Ext href="https://github.com/mueezahmed455">github.com/mueezahmed455 ↗</Ext>
+      </p>
+      <div className={styles.rows}>
+        {repos.map((repo) => (
+          <div className={styles.row} key={repo.slug}>
+            <span className={styles.rowHead}>
+              {repo.visibility === 'public' ? 'pub' : 'prv'}
+            </span>
+            <span className={styles.rowName}>
+              {repo.visibility === 'public' && repo.href ? (
+                <Ext href={repo.href}>{repo.name}</Ext>
+              ) : (
+                <span>{repo.name}</span>
+              )}
+            </span>
+            <span className={styles.rowMeta}>{repo.primaryLanguage}</span>
+            <span className={styles.rowHead}>
+              {repo.visibility === 'public' ? 'public' : 'private · staged'}
+            </span>
+          </div>
+        ))}
+      </div>
+      {data?.note ? (
+        <p className={styles.hint}>
+          <span className={styles.faint}>{data.note}</span>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function TerminalShell() {
   const router = useRouter();
   const [lines, setLines] = useState<Line[]>(() => [
@@ -310,8 +368,8 @@ export function TerminalShell() {
           </p>
           <p className={styles.p}>
             <span className={styles.dim}>tip:</span> type <Cmd cmd="help">help</Cmd>
-            , run <Cmd cmd="games">games</Cmd> for the arcade, press{' '}
-            <kbd className={styles.kbd}>tab</kbd> to complete, or just click around.
+            , run <Cmd cmd="github">github</Cmd> for live repository sync, press{' '}
+            <kbd className={styles.kbd}>tab</kbd> to complete, or click any underlined command.
           </p>
         </div>
       ),
@@ -323,7 +381,6 @@ export function TerminalShell() {
   const [theme, setTheme] = useState<'dark' | 'paper'>('dark');
   const [clock, setClock] = useState('--:-- utc');
   const [toast, setToast] = useState('');
-  const [arcade, setArcade] = useState<ArcadeGame | null>(null);
   const [activeWin, setActiveWin] = useState<'home' | 'projects' | 'repos' | 'help'>(
     'home'
   );
@@ -380,52 +437,7 @@ export function TerminalShell() {
     setLines((prev) => [...prev, { id: idRef.current, cmd, output }]);
   }, []);
 
-  const openArcade = (game: ArcadeGame) => {
-    setArcade(game);
-    inputRef.current?.blur();
-    (document.activeElement as HTMLElement | null)?.blur?.();
-    const titles: Record<ArcadeGame, string> = {
-      vice: 'Vice Bay',
-      snake: 'Snake',
-      doom: 'Doom-ish',
-    };
-    return (
-      <span>
-        ↗ launching <span className={styles.acc}>{titles[game]}</span>{' '}
-        <span className={styles.dim}>— esc returns to the shell</span>
-      </span>
-    );
-  };
-
-  const gamesOutput = () => (
-    <div>
-      <p className={styles.p}>
-        <span className={styles.dim}>Three games, one arcade. Nothing is fetched.</span>
-      </p>
-      <div className={styles.rows}>
-        {(
-          [
-            ['vice', 'Vice Bay', 'synthwave free drive', 'WASD · shift · R · C'],
-            ['snake', 'Snake', '24×24 grid', 'arrows / WASD · space'],
-            ['doom', 'Doom-ish', 'original canvas raycaster', 'WASD · space fire · R'],
-          ] as const
-        ).map(([id, name, kind, controls]) => (
-          <div className={styles.row} key={id}>
-            <span className={styles.rowHead}>{id}</span>
-            <span className={styles.rowName}>
-              <Cmd cmd={id}>{name}</Cmd>
-            </span>
-            <span className={styles.rowMeta}>{kind}</span>
-            <span className={styles.rowHead}>{controls}</span>
-          </div>
-        ))}
-      </div>
-      <p className={styles.hint}>
-        Doom-ish is an original raycaster built for this shell — no Doom WAD or id
-        Software assets are included.
-      </p>
-    </div>
-  );
+  const reposOutput = () => <GitHubStatusPanel />;
 
   const aboutOutput = () => (
     <div>
@@ -578,34 +590,44 @@ export function TerminalShell() {
     </div>
   );
 
-  const reposOutput = () => (
-    <div>
-      <p className={styles.p}>
-        <span className={styles.dim}>
-          {publicRepositories.length} original public repositories · forks and this
-          portfolio&apos;s source excluded
-        </span>
-      </p>
-      <div className={styles.rows}>
-        {publicRepositories.map((repo) => (
-          <div className={styles.row} key={repo.href}>
-            <span className={styles.rowHead}>{repo.year}</span>
-            <span className={styles.rowName}>
-              <Ext href={repo.href}>{repo.name}</Ext>
-            </span>
-            <span className={styles.rowMeta}>{repo.stack}</span>
-            <span className={styles.rowHead}>
-              {repo.live ? <Ext href={repo.live}>live ↗</Ext> : repo.kind}
-            </span>
-          </div>
-        ))}
+  const catalogReposOutput = () => {
+    const items = buildCatalogRepositories();
+    const pub = items.filter((repo) => repo.visibility === 'public').length;
+    const prv = items.length - pub;
+    return (
+      <div>
+        <p className={styles.p}>
+          <span className={styles.dim}>
+            {items.length} repositories indexed · {pub} public · {prv} private (code staged)
+          </span>
+        </p>
+        <div className={styles.rows}>
+          {items.map((repo) => (
+            <div className={styles.row} key={repo.slug}>
+              <span className={styles.rowHead}>
+                {repo.visibility === 'public' ? 'pub' : 'prv'}
+              </span>
+              <span className={styles.rowName}>
+                {repo.visibility === 'public' && repo.href ? (
+                  <Ext href={repo.href}>{repo.name}</Ext>
+                ) : (
+                  <span>{repo.name}</span>
+                )}
+              </span>
+              <span className={styles.rowMeta}>{repo.primaryLanguage}</span>
+              <span className={styles.rowHead}>
+                {repo.visibility === 'public' ? 'public' : 'private · staged'}
+              </span>
+            </div>
+          ))}
+        </div>
+        <p className={styles.hint}>
+          <Ext href={profile.links.github}>github.com/mueezahmed455 ↗</Ext> ·{' '}
+          <Cmd cmd="github">github</Cmd> to sync live API status
+        </p>
       </div>
-      <p className={styles.hint}>
-        <Ext href={profile.links.github}>github.com/mueezahmed455 ↗</Ext> ·{' '}
-        <Cmd cmd="projects">projects</Cmd> for the case studies
-      </p>
-    </div>
-  );
+    );
+  };
 
   const treeOutput = () => {
     const shown = profile.projects.slice(0, 10);
@@ -825,17 +847,10 @@ ${shown
       desc: 'live reachability of the services behind this site',
       run: () => <ServiceStatusPanel />,
     },
-    { name: 'games', desc: 'the terminal arcade', run: () => gamesOutput() },
     {
-      name: 'vice',
-      desc: 'Vice Bay — synthwave free drive',
-      run: () => openArcade('vice'),
-    },
-    { name: 'snake', desc: 'Snake — 24×24 grid', run: () => openArcade('snake') },
-    {
-      name: 'doom',
-      desc: 'Doom-ish — original canvas raycaster',
-      run: () => openArcade('doom'),
+      name: 'github',
+      desc: 'live GitHub API sync for public & private staged repos',
+      run: () => reposOutput(),
     },
     {
       name: 'projects',
@@ -860,7 +875,11 @@ ${shown
         );
       },
     },
-    { name: 'repos', desc: 'public GitHub repositories', run: () => reposOutput() },
+    {
+      name: 'repos',
+      desc: 'public & private staged GitHub repositories',
+      run: () => catalogReposOutput(),
+    },
     {
       name: 'experience',
       desc: 'roles, periods and evidence',
@@ -946,8 +965,7 @@ ${shown
       historyIndex.current = null;
 
       const tokens = tokenize(line);
-      const rawName = (tokens[0] ?? '').toLowerCase();
-      const name = rawName === 'drive' ? 'vice' : rawName;
+      const name = (tokens[0] ?? '').toLowerCase();
 
       if (name === 'clear' || name === 'cls') {
         setLines([]);
@@ -1145,11 +1163,6 @@ ${shown
       <div className={styles.window}>
         <div className={styles.titlebar}>
           <div className={styles.titleLeft}>
-            <span className={styles.lights} aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
             <span className={styles.titleText}>
               <span>
                 {ALIAS}@{hostname(profile.siteUrl)}
@@ -1228,7 +1241,7 @@ ${shown
             autoComplete="off"
           >
             <div className={styles.chips} aria-label="Quick commands">
-              {['help', 'status', 'games', 'projects', 'repos', 'experience', 'stack', 'contact', 'theme'].map(
+              {['help', 'github', 'status', 'projects', 'repos', 'experience', 'stack', 'contact', 'theme'].map(
                 (command) => (
                   <button
                     type="button"
@@ -1287,7 +1300,7 @@ ${shown
             ))}
           </nav>
           <span className={styles.sbRight}>
-            <a href={profile.links.github} target="_blank" rel="noreferrer">
+            <a href={profile.links.github} target="_blank" rel="noopener noreferrer">
               ⎇ github
             </a>
             <span>{clock}</span>
@@ -1302,14 +1315,6 @@ ${shown
       >
         {toast}
       </div>
-
-      {arcade ? (
-        <TerminalArcade
-          game={arcade}
-          onSelect={(game) => setArcade(game)}
-          onClose={() => setArcade(null)}
-        />
-      ) : null}
     </div>
   );
 }

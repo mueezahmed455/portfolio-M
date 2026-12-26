@@ -3,7 +3,6 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useRef, useState } from 'react';
 import { DOMAIN_META, type WorkbenchDomain } from '@/content/profile';
-import { MacTrafficLights } from '@/components/site/MacWindow';
 import type { GateDecisionEvent } from '@/components/three/SystemTopologyCanvas';
 import type { PolicyDecision } from '@/lib/lab-engines';
 
@@ -13,9 +12,9 @@ const SystemTopologyCanvas = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex h-full w-full flex-col items-center justify-center gap-3">
-        <div className="h-10 w-10 animate-spin rounded-full border border-white/10 border-t-signal" />
-        <div className="font-mono text-[10px] tracking-[0.2em] text-zinc-600">
-          COMPILING POLICY GATE…
+        <div className="h-8 w-8 animate-spin rounded-full border border-white/10 border-t-signal" />
+        <div className="font-mono text-[10px] tracking-[0.16em] text-zinc-600">
+          INITIALIZING POLICY GATE…
         </div>
       </div>
     ),
@@ -24,7 +23,7 @@ const SystemTopologyCanvas = dynamic(
 
 const DECISIONS: Array<{ key: PolicyDecision; label: string; color: string }> = [
   { key: 'ALLOW', label: 'allow', color: '#7fdd8f' },
-  { key: 'REQUIRE_APPROVAL', label: 'approval', color: '#f1c46b' },
+  { key: 'REQUIRE_APPROVAL', label: 'approve', color: '#f1c46b' },
   { key: 'DENY', label: 'deny', color: '#ff8270' },
 ];
 
@@ -49,77 +48,62 @@ export function TopologyWrapper({
   const onDecision = useCallback((event: GateDecisionEvent) => {
     seq.current += 1;
     const entry = { ...event, id: seq.current };
-    setFeed((current) => [entry, ...current].slice(0, 4));
+    setFeed((current) => [entry, ...current].slice(0, 3));
     setCounts((current) => ({
       ...current,
       [event.decision]: current[event.decision] + 1,
     }));
   }, []);
 
-  const latest = feed[0];
-
   return (
     <div
       role="img"
-      aria-label={`Interactive 3D policy gate for ${meta.short}: ${meta.description}. Agent tool calls are evaluated by the deterministic policy engine and coloured by decision.`}
-      className="mac-window group relative w-full select-none overflow-hidden"
+      aria-label={`Interactive 3D policy gate for ${meta.short}: ${meta.description}. Agent tool calls are evaluated live by the deterministic policy engine.`}
+      className="instrument-panel relative w-full select-none overflow-hidden rounded-lg"
     >
-      <div className="mac-titlebar">
-        <MacTrafficLights />
-        <div className="pointer-events-none absolute inset-y-0 left-20 right-4 flex items-center justify-center sm:right-44">
-          <span className="truncate font-mono text-[10px] tracking-[0.08em] text-zinc-300">
-            policy-gate — {meta.short} — deterministic
-          </span>
-        </div>
-        <span className="hidden font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-500 sm:block">
-          engine: lib/lab-engines
+      <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0e1116] px-4 py-2.5 font-mono text-[9.5px] uppercase tracking-[0.12em]">
+        <span className="truncate text-zinc-300">
+          GATE.TELEMETRY <span className="text-zinc-600">{'//'}</span> MCP Policy Engine
+        </span>
+        <span className="flex shrink-0 items-center gap-1.5 text-signal">
+          <span className="h-1.5 w-1.5 rounded-full bg-signal" />
+          live eval
         </span>
       </div>
-      <div className="relative h-[420px] w-full sm:h-[520px] lg:h-[600px]">
-        <div
+
+      <div className="relative h-[380px] w-full sm:h-[420px] lg:h-[440px]">
+        <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 transition-all duration-700"
-          style={{
-            background: `radial-gradient(circle at 50% 46%, ${meta.accentHex}26, transparent 58%), radial-gradient(circle at 80% 10%, rgba(255,255,255,0.06), transparent 40%)`,
-          }}
-        />
-        <div
+          className="pointer-events-none absolute left-2.5 top-2 font-mono text-[10px] text-zinc-700"
+        >
+          +
+        </span>
+        <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.35]"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px)',
-            backgroundSize: '100% 4px',
-          }}
-        />
+          className="pointer-events-none absolute right-2.5 top-2 font-mono text-[10px] text-zinc-700"
+        >
+          +
+        </span>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2 left-2.5 font-mono text-[10px] text-zinc-700"
+        >
+          +
+        </span>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2 right-2.5 font-mono text-[10px] text-zinc-700"
+        >
+          +
+        </span>
+
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
-          style={{ boxShadow: 'inset 0 0 120px rgba(0,0,0,0.7)' }}
+          style={{
+            background: `radial-gradient(circle at 50% 48%, ${meta.accentHex}14, transparent 58%)`,
+          }}
         />
-
-        <span className="pointer-events-none absolute left-3 top-3 font-mono text-[10px] text-zinc-700">+</span>
-        <span className="pointer-events-none absolute right-3 top-3 font-mono text-[10px] text-zinc-700">+</span>
-        <span className="pointer-events-none absolute bottom-3 left-3 font-mono text-[10px] text-zinc-700">+</span>
-        <span className="pointer-events-none absolute bottom-3 right-3 font-mono text-[10px] text-zinc-700">+</span>
-
-        <div className="pointer-events-none absolute left-4 top-4 z-10 flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-200 backdrop-blur-md">
-            <span
-              className="h-1.5 w-1.5 animate-pulse rounded-full"
-              style={{ backgroundColor: meta.accentHex }}
-            />
-            Policy Gate // {meta.short}
-          </span>
-          <span className="hidden rounded-full border border-white/10 bg-black/40 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-zinc-400 backdrop-blur-md sm:inline">
-            identity → tool → decision
-          </span>
-        </div>
-
-        <div className="pointer-events-none absolute right-4 top-4 z-10 hidden flex-col items-end gap-1 font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-500 sm:flex">
-          <span className="tick">POLICY.GATE — v2027.2</span>
-          <span style={{ color: meta.accentHex }}>● real engine · pointer-reactive</span>
-        </div>
 
         <div className="absolute inset-0 z-0">
           <SystemTopologyCanvas
@@ -127,26 +111,54 @@ export function TopologyWrapper({
             onDecision={onDecision}
           />
         </div>
+      </div>
 
-        <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex flex-col gap-2 font-mono text-[9px] uppercase tracking-[0.1em] sm:flex-row sm:items-end sm:justify-between">
-          <div className="rounded-lg border border-white/10 bg-black/60 px-3 py-2 backdrop-blur-md">
-            <div className="flex flex-wrap items-center gap-3">
-              {DECISIONS.map((decision) => (
-                <span key={decision.key} style={{ color: decision.color }}>
-                  ● {decision.label} {counts[decision.key]}
-                </span>
-              ))}
-              <span className="text-zinc-600">session tally</span>
-            </div>
-            <div className="mt-1 normal-case tracking-normal text-zinc-500">
-              {latest
-                ? `${latest.role} → ${latest.scenario} · ${latest.decision} · ${latest.ruleId}`
-                : 'evaluating tool calls…'}
-            </div>
+      <div className="border-t border-white/[0.08] bg-[#0a0c10] px-4 py-3 font-mono text-[10px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-2">
+          <div className="flex flex-wrap items-center gap-3 uppercase tracking-[0.08em]">
+            {DECISIONS.map((decision) => (
+              <span
+                key={decision.key}
+                className="tabular-nums"
+                style={{ color: decision.color }}
+              >
+                {decision.label} {counts[decision.key]}
+              </span>
+            ))}
           </div>
-          <span className="hidden shrink-0 whitespace-nowrap pb-1 text-zinc-600 sm:block">
-            measured live
+          <span className="text-[9px] uppercase tracking-[0.1em] text-zinc-600">
+            lib/lab-engines.ts
           </span>
+        </div>
+
+        <div className="mt-2 space-y-1 text-[10px]">
+          {feed.length === 0 ? (
+            <p className="text-zinc-500">evaluating deterministic tool calls…</p>
+          ) : (
+            feed.map((entry) => (
+              <div
+                key={entry.id}
+                className="flex items-center justify-between gap-2 tabular-nums"
+              >
+                <span className="truncate text-zinc-400">
+                  <span className="text-zinc-300">{entry.role}</span>
+                  <span className="mx-1.5 text-zinc-600">→</span>
+                  {entry.scenario}
+                </span>
+                <span
+                  className={
+                    entry.decision === 'ALLOW'
+                      ? 'shrink-0 text-emerald-300'
+                      : entry.decision === 'DENY'
+                        ? 'shrink-0 text-rose-300'
+                        : 'shrink-0 text-amber-200'
+                  }
+                >
+                  {entry.ruleId} · {entry.decision}
+                </span>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

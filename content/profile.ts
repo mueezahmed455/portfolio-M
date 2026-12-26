@@ -5,12 +5,51 @@ export const DISCIPLINES = [
   'Backend engineering',
   'Automation & commerce',
   'Product engineering',
-  'Security education',
+  'Security engineering',
   'Applied research',
   'Embedded systems',
 ] as const;
 
 export type ProjectDiscipline = (typeof DISCIPLINES)[number];
+
+export type RepoVisibility = 'public' | 'private';
+
+export type PrimaryLanguage =
+  | 'Rust'
+  | 'TypeScript'
+  | 'Python'
+  | 'C++'
+  | 'JavaScript';
+
+export interface ProjectRepo {
+  slug: string; // e.g. 'mueezahmed455/prism-gateway'
+  visibility: RepoVisibility;
+  href?: string; // set ONLY when visibility === 'public'
+  primaryLanguage: PrimaryLanguage;
+  note: string;
+}
+
+export type DiagramTier = 'ingress' | 'control' | 'compute' | 'storage';
+
+export interface ArchitectureNode {
+  id: string;
+  label: string;
+  detail: string;
+  tier: DiagramTier;
+}
+
+export interface ArchitectureEdge {
+  from: string;
+  to: string;
+  label?: string;
+}
+
+export interface ProjectDiagram {
+  caption: string;
+  boundaryLabel: string;
+  nodes: ArchitectureNode[];
+  edges: ArchitectureEdge[];
+}
 
 export interface ProjectLink {
   label: string;
@@ -30,10 +69,13 @@ export interface Project {
   discipline: ProjectDiscipline;
   status: string;
   live?: boolean;
+  featured?: boolean;
   role: string;
   tagline: string;
   stack: string[];
   links: ProjectLink[];
+  repo: ProjectRepo;
+  diagram: ProjectDiagram;
   problem: string;
   architecture: string;
   tradeoff: string;
@@ -141,7 +183,7 @@ export const DOMAIN_META: Record<
   governance: {
     label: '01 // AI Systems & Governance',
     short: 'AI Systems',
-    accentHex: '#d8ef79',
+    accentHex: '#d4f268',
     description:
       'Policy engines, scoped identity and deterministic enforcement at the tool-call boundary.',
   },
@@ -153,18 +195,18 @@ export const DOMAIN_META: Record<
       'Vector retrieval, similarity thresholds and evaluation gates for model-backed systems.',
   },
   security: {
-    label: '03 // Security & Human Factors',
+    label: '03 // Security & Capability Isolation',
     short: 'Security',
-    accentHex: '#fb7185',
+    accentHex: '#fda4af',
     description:
-      'Injection analysis, output-handling checks and security training that makes judgement active.',
+      'Injection analysis, output-handling checks and explicit capability boundaries.',
   },
   quant: {
     label: '04 // Deterministic Finance',
     short: 'Ledger',
-    accentHex: '#fbbf24',
+    accentHex: '#fcd34d',
     description:
-      'A reference order-book and double-entry sandbox for exact-integer settlement reasoning.',
+      'Exact-integer double-entry settlement and order-matching invariants.',
   },
 };
 
@@ -173,17 +215,18 @@ export const profile: Profile = {
   alias: 'Mo',
   siteUrl:
     process.env.NEXT_PUBLIC_SITE_URL ?? 'https://portfolio-m-black.vercel.app',
-  headline: 'Founder · AI Systems Engineer — I ship governed agents, backends & revenue systems',
+  headline:
+    'AI Infrastructure & Systems Engineer — Founder of Cognify OS & X.Group',
   thesis:
-    'Founder of X.Group International and Cognify OS. AI systems engineer shipping governed agent infrastructure, multi-tenant backends and commerce automation — 26 systems, 6 live, trusted by B2B pilot customers. CS @ Keele (2025–2028).',
-  heroLineOne: 'I build the systems',
+    'Computer Science student at Keele University building deterministic control planes for AI agents, Rust backend infrastructure, and production web platforms.',
+  heroLineOne: 'I build the control systems',
   heroLineTwo: 'between intent and action.',
   intro:
-    'Founder building the control layer for autonomous software. Cognify OS — policy, identity and evidence at the AI tool-call boundary — plus multi-tenant automation platforms processing real orders, payments and operations. 26 shipped systems · 6 live products · Manchester / remote · open to founding teams, senior internships and design-partner pilots through 2027.',
+    'Founder of Cognify OS (tool-call governance for AI agents) and X.Group International (multi-tenant automation platform). My engineering focuses on explicit trust boundaries: Rust inference gateways, WebAssembly capability sandboxes, exact-integer ledgers, and PostgreSQL-backed production software. Studying BSc Computer Science at Keele University (2025–2028).',
   summary:
-    'Founder and AI systems engineer building governed agent infrastructure, production backend platforms and commerce automation. Founder of X.Group International (multi-tenant automation OS) and Cognify OS (AI tool-call governance). BSc Computer Science, Keele University (2025–2028). Ships PostgreSQL-backed APIs, Stripe-grade payment flows, real-time control planes and retrieval systems with evaluation gates — from embedded firmware to distributed tracing. Open to founding-engineer roles, 2027 summer placements, freelance builds and pilot customers.',
+    'AI infrastructure and systems engineer focused on governed agent runtimes, Rust/PostgreSQL backend systems, and multi-tenant product engineering. Founder of Cognify OS and X.Group International. BSc (Hons) Computer Science student at Keele University (2025–2028). Public repositories are linked directly to GitHub; systems whose source is staged locally are marked explicitly as private repositories.',
   currentFocus:
-    '2027 focus: Cognify OS private beta · X.Group pilot revenue · Vantry POS store rollout — now booking Q1–Q2 2027 pilots.',
+    'Active focus: Cognify OS private beta, Rust infrastructure repositories staged for upload (prism-gateway, aegis-sandbox, meridian-ledger, quorum-kv), and Vantry POS pilot preparation.',
   location: 'Manchester, UK',
   phone: '+44 7438 753540',
   email: 'mueezahmad69@gmail.com',
@@ -208,146 +251,82 @@ export const profile: Profile = {
       context: 'Global Top-3 · 2024',
     },
     {
-      title: 'Hack Keele 2026',
-      context: '1st Place — Geo-Sense',
+      title: 'Hack Keele',
+      context: '1st Place — Geo-Sense · 2026',
     },
   ],
   recognitionNote:
-    'YC W27 applicant (Cognify OS) · 6 live products · 2,400+ real orders processed via client builds · references available on request.',
+    'Public source repositories and live deployments are separated from private repositories staged for upload. References and technical walkthroughs available on request.',
   frameworks: [
     {
-      group: 'Backend and data',
-      items: [
-        'PostgreSQL (RLS, EXPLAIN ANALYZE, pgvector)',
-        'Drizzle ORM & zero-downtime migrations',
-        'Redis (caching, pub/sub, token-bucket limits)',
-        'BullMQ / Postgres-backed queues + DLQ',
-        'Idempotency keys & distributed failure modes',
-        'gRPC & REST APIs (Zod validation, OpenAPI)',
-      ],
-    },
-    {
-      group: 'Frontend',
-      items: [
-        'Next.js App Router & Server Components',
-        'React 19 & TypeScript (strict)',
-        'Accessible component design (Radix UI, axe)',
-        'Real-time UI (SSE & WebSockets, optimistic)',
-        'Offline-first sync (IndexedDB, CRDTs)',
-        'Tailwind CSS 4 & design tokens',
-      ],
-    },
-    {
-      group: 'AI and data science',
-      items: [
-        'RAG & retrieval evaluation (recall@k, MRR, faithfulness)',
-        'Hybrid search (BM25 + pgvector, RRF)',
-        'Model Context Protocol (MCP) server development',
-        'Tool-call policy governance & identity scoping',
-        'LLM eval sets, regression testing & guardrails',
-        'Anthropic & OpenAI APIs, LangChain',
-      ],
-    },
-    {
-      group: 'Security & zero-trust',
-      items: [
-        'mTLS service identity + scoped short-lived JWTs',
-        'Row-level security (RLS) & RBAC tenant isolation',
-        'OWASP ASVS threat modelling & secure review',
-        'Signed webhooks & idempotent payment processing',
-        'Presigned S3/R2 uploads + malware-scan hooks',
-        'Sigstore/SLSA provenance, SBOM, CSP/HSTS/CSRF',
-      ],
-    },
-    {
-      group: 'Infrastructure and operations',
-      items: [
-        'Docker & Compose (multi-stage, minimal images)',
-        'Terraform (AWS & Fly.io) + preview envs',
-        'GitHub Actions CI/CD (signed, gated releases)',
-        'OpenTelemetry tracing, Pino logs, SLO alerts',
-        'Load & chaos testing with k6 + fault injection',
-        'Vercel edge, caching & preview workflows',
-      ],
-    },
-    {
-      group: 'Systems engineering',
-      items: [
-        'Rust (Tokio, io_uring, zero-copy I/O)',
-        'C++ (programming since Year 6)',
-        'Lock-free & bounded concurrent data structures',
-        'WAL/SSTable storage, AES-256-GCM at rest',
-        'Custom async executor: wakers, epoll reactor, Loom',
-        'Userspace TCP/IP with retransmit + loss injection',
-        'Criterion benchmarks & reproducible measurement',
-        'Linux perf, flamegraphs & bottleneck analysis',
-      ],
-    },
-    {
-      group: 'Backend problem-solving',
-      items: [
-        'Axum + Tower: timeouts, tracing, rate limits',
-        'SQLx compile-checked queries + transactional outbox',
-        'Idempotency keys & exactly-once billing paths',
-        'p99 budgets, EXPLAIN ANALYZE, k6 profiles',
-        'Backpressure, deadlines & saga compensation',
-        'Wireshark-verified protocol fixtures',
-      ],
-    },
-    {
-      group: 'Bare metal & OS',
-      items: [
-        'x86_64 UEFI boot, GDT/TSS, 4-level paging',
-        'Rust no_std, slab allocator, preemptive scheduler',
-        'Virtio-block/net drivers + policy syscall gate',
-        'QEMU serial logs, page-fault + preemption traces',
-      ],
-    },
-    {
-      group: 'Embedded & IoT',
-      items: [
-        'ESP32 (ESP-IDF/Arduino), MQTT + TLS',
-        'TimescaleDB time-series pipelines',
-        'Sensor fusion & hardware watchdog recovery',
-        'Pixhawk/MAVLink + Raspberry Pi 5 + Hailo-8L NPU',
-      ],
-    },
-    {
-      group: 'Testing & verification',
-      items: [
-        'Vitest, Playwright, Jest (contract + replay)',
-        'Property-based testing & chaos fault injection',
-        'Cross-tenant isolation & adversarial suites',
-        'axe accessibility + k6 performance budgets',
-        'Deterministic simulation & convergence tests',
-      ],
-    },
-    {
       group: 'Languages',
+      items: ['Rust', 'TypeScript', 'Python', 'SQL', 'C++', 'JavaScript'],
+    },
+    {
+      group: 'AI & Agent Infrastructure',
       items: [
-        'TypeScript',
-        'JavaScript',
-        'Python',
-        'SQL',
-        'Rust',
-        'C++',
-        'Bash',
-        'Rego/OPA',
-        'PHP',
+        'Model Context Protocol (MCP)',
+        'Wasmtime / WASI capability sandboxing',
+        'pgvector + BM25 hybrid retrieval (RRF)',
+        'SSE inference proxying & circuit breakers',
+        'Deterministic policy & evaluation gates',
+      ],
+    },
+    {
+      group: 'Backend & Distributed Systems',
+      items: [
+        'Axum & Tokio (async Rust)',
+        'PostgreSQL (RLS, SQLx, row locking)',
+        'Redis (Lua token buckets, rate limits)',
+        'Raft replication & WAL/LSM storage',
+        'Double-entry settlement & outbox pattern',
+      ],
+    },
+    {
+      group: 'Product & Frontend',
+      items: [
+        'Next.js App Router',
+        'React 19',
+        'Tailwind CSS 4',
+        'Tauri 2 (offline desktop)',
+        'Three.js / WebGL',
+      ],
+    },
+    {
+      group: 'Security & Verification',
+      items: [
+        'Scoped identity & signed webhooks',
+        'OpenTelemetry (W3C traceparent)',
+        'proptest / deterministic simulation',
+        'Vitest & k6 load profiles',
+        'CSP, HSTS, CSRF hardening',
+      ],
+    },
+    {
+      group: 'Embedded & Hardware',
+      items: [
+        'ESP32 & Arduino Uno (serial fusion)',
+        'Pixhawk / MAVLink UART',
+        'Raspberry Pi 5 & Hailo-8L NPU',
+        'SQLite WAL & ESC/POS serial I/O',
       ],
     },
   ],
   projects: [
+    // -------------------------------------------------------------------------
+    // Featured Flagships (7)
+    // -------------------------------------------------------------------------
     {
       slug: 'cognify-os',
       code: 'SYS-01',
       name: 'Cognify OS',
       discipline: 'AI infrastructure',
-      status: 'In development',
+      status: 'Private beta · Live app',
       live: true,
+      featured: true,
       role: 'Founder & systems architect',
       tagline:
-        'A control point between AI agents and the tools they call. Policy evaluation, scoped agent identity, human approval routing and an append-only evidence log sit on the tool-call path. Founder applying to Y Combinator W27 application.',
+        'Deterministic control plane sitting between AI agents and MCP tools: scoped identity, policy evaluation, human approval routing and hash-chained evidence logs.',
       stack: [
         'TypeScript',
         'Next.js',
@@ -364,1389 +343,796 @@ export const profile: Profile = {
           href: 'https://cognify-os-seven.vercel.app',
         },
       ],
+      repo: {
+        slug: 'mueezahmed455/cognify-os',
+        visibility: 'private',
+        primaryLanguage: 'TypeScript',
+        note: 'Private monorepo — active beta; source upload staged',
+      },
+      diagram: {
+        caption: 'Enforced MCP boundary: every tool invocation resolves through identity, policy and approval state before execution.',
+        boundaryLabel: 'Trust boundary: MCP gateway',
+        nodes: [
+          {
+            id: 'agent',
+            label: 'Agent Client',
+            detail: 'Scoped bearer token',
+            tier: 'ingress',
+          },
+          {
+            id: 'gate',
+            label: 'Policy Engine',
+            detail: 'ALLOW / APPROVE / DENY',
+            tier: 'control',
+          },
+          {
+            id: 'approval',
+            label: 'Approval Queue',
+            detail: 'Human sign-off state',
+            tier: 'control',
+          },
+          {
+            id: 'tools',
+            label: 'MCP Tool Host',
+            detail: 'Pinned tool schemas',
+            tier: 'compute',
+          },
+          {
+            id: 'audit',
+            label: 'Evidence Log',
+            detail: 'Append-only Postgres',
+            tier: 'storage',
+          },
+        ],
+        edges: [
+          { from: 'agent', to: 'gate', label: 'MCP JSON-RPC' },
+          { from: 'gate', to: 'approval', label: 'REQUIRE_APPROVAL' },
+          { from: 'gate', to: 'tools', label: 'signed grant' },
+          { from: 'gate', to: 'audit', label: 'hash-chained event' },
+          { from: 'tools', to: 'audit', label: 'execution receipt' },
+        ],
+      },
       problem:
-        'Giving an agent a tool is also giving it a capability. Prompt instructions alone are not an adequate control boundary for actions that can read data, modify records or trigger external systems. Cognify makes identity, policy and human approval part of the execution path.',
+        'Granting an autonomous agent a tool credential is granting it an execution capability. Prompt instructions alone cannot serve as a security boundary for actions that read tenant data, mutate records, or trigger external APIs. Cognify moves identity verification, declarative policy checks, and human sign-off directly into the runtime execution path.',
       architecture:
-        'The web control plane sits alongside an MCP server that exposes governed tools. A TypeScript policy engine evaluates scoped identities, resource rules and approval requirements at the tool-call boundary. Decisions are recorded in an append-only audit log, giving operators a trace of what was requested and what the runtime decided.',
+        'A Next.js control plane pairs with a dedicated MCP server exposing pinned tool schemas. A pure TypeScript policy package evaluates caller scope, resource selectors, and approval rules on every invocation. High-impact mutations transition into an explicit pending-approval state machine before dispatching to downstream workers, and every decision writes a hash-chained row to an append-only PostgreSQL evidence table.',
       tradeoff:
-        'Cognify governs calls routed through its MCP server; it does not transparently intercept arbitrary MCP traffic. That narrower boundary is deliberate: it makes enforcement verifiable, and it avoids claiming a universal proxy that the current architecture does not provide.',
+        'Cognify governs traffic explicitly routed through its MCP server rather than acting as a transparent universal network proxy. That narrower deployment contract adds an explicit gateway hop on governed tool calls, but makes every policy decision inspectable and unit-testable outside prompt wrappers.',
       adr: {
         code: 'ADR-001',
-        title: 'Policy enforcement at the tool-call boundary',
+        title: 'Enforce policy at the tool-call boundary, not in prompts',
         decision:
-          'Evaluate policy in a pure TypeScript package at the MCP gateway rather than inside prompt wrappers.',
+          'Evaluate scoped identity and declarative resource rules in a pure TypeScript module inside the MCP gateway before executing any tool handler.',
         consequence:
-          'Rules stay unit-testable and provider-independent; the cost is an explicit runtime hop on every governed call.',
+          'Policy logic stays provider-independent and deterministically testable; every governed call incurs an explicit gateway hop and schema check.',
       },
       facts: [
         {
-          label: 'Architecture',
+          label: 'Runtime layers',
           items: [
-            'Next.js control plane',
-            'Express + MCP server',
-            'TypeScript governance engine',
-            'Drizzle ORM, PostgreSQL and pgvector',
-            'Redis / BullMQ worker services',
-            'Docker Compose local environment',
+            'Next.js operator control plane',
+            'Express + Model Context Protocol server',
+            'Pure TypeScript policy evaluation engine',
+            'Hash-chained append-only PostgreSQL log',
+            'Redis / BullMQ async approval routing',
           ],
         },
         {
           label: 'Core primitives',
-          text: 'Agent identity · policy evaluation · approval routing · evidence log · tool registry and pinning',
+          text: 'Scoped agent identity · tool pinning · ALLOW / REQUIRE_APPROVAL / DENY verdicts · tamper-evident evidence trace',
         },
       ],
       scopeNote:
-        'Cognify governs calls routed through its MCP server; it does not transparently intercept arbitrary MCP traffic. Core governance, approvals and evidence are under active development. The web application is deployed; the private source repository is not linked publicly.',
+        'Web control plane is deployed at cognify-os-seven.vercel.app. The monorepo is currently private; it governs calls routed through its MCP server rather than intercepting arbitrary external traffic.',
+    },
+    {
+      slug: 'prism-gateway',
+      code: 'AI-02',
+      name: 'Prism Gateway',
+      discipline: 'AI infrastructure',
+      status: 'Private repo · Code staging',
+      live: false,
+      featured: true,
+      role: 'Systems architect',
+      tagline:
+        'Low-overhead multi-provider LLM inference gateway in Rust: zero-copy SSE stream framing, atomic Redis Lua token budgets, circuit-breaker failover and OpenTelemetry spans.',
+      stack: [
+        'Rust',
+        'Axum',
+        'Tokio',
+        'Redis Lua',
+        'OpenTelemetry',
+        'SSE',
+        'k6',
+      ],
+      links: [],
+      repo: {
+        slug: 'mueezahmed455/prism-gateway',
+        visibility: 'private',
+        primaryLanguage: 'Rust',
+        note: 'Private repository — uploading Rust/Axum proxy & k6 harness',
+      },
+      diagram: {
+        caption: 'Pre-first-token failover protects callers before SSE headers commit; atomic Redis Lua enforces tenant TPM budgets.',
+        boundaryLabel: 'Control: Pre-TTFT failover boundary',
+        nodes: [
+          {
+            id: 'client',
+            label: 'App Clients',
+            detail: 'OpenAI-compat HTTP',
+            tier: 'ingress',
+          },
+          {
+            id: 'budget',
+            label: 'Token Limiter',
+            detail: 'Redis Lua sliding window',
+            tier: 'control',
+          },
+          {
+            id: 'router',
+            label: 'Circuit Router',
+            detail: 'Pre-TTFT failover',
+            tier: 'compute',
+          },
+          {
+            id: 'upstreams',
+            label: 'Model Providers',
+            detail: 'Anthropic / OpenAI / vLLM',
+            tier: 'compute',
+          },
+          {
+            id: 'otel',
+            label: 'OTel Collector',
+            detail: 'gen_ai.* trace spans',
+            tier: 'storage',
+          },
+        ],
+        edges: [
+          { from: 'client', to: 'budget', label: 'POST /v1/chat' },
+          { from: 'budget', to: 'router', label: 'reservation ok' },
+          { from: 'router', to: 'upstreams', label: 'zero-copy SSE' },
+          { from: 'router', to: 'otel', label: 'W3C traceparent' },
+          { from: 'upstreams', to: 'budget', label: 'usage reconcile' },
+        ],
+      },
+      problem:
+        'Production LLM applications fail silently when upstream providers throttle, stall mid-stream, or change error formats, while naive Python proxy wrappers add serialization jitter and lose token accounting when clients disconnect early. Teams need a predictable edge gateway that enforces hard tenant budgets and clean failover semantics without buffering full completions.',
+      architecture:
+        'Built on Rust, Axum, and Tokio using zero-copy byte-slice SSE framing to inspect usage chunks without buffering response bodies. A Redis Lua script performs atomic sliding-window token-per-minute reservations pre-flight and reconciles actual output tokens on stream completion or drop. Per-upstream circuit breakers track error ratios and TTFT latency, exporting W3C OpenTelemetry gen_ai.* spans.',
+      tradeoff:
+        'Once HTTP 200 SSE headers and the first token flush to the caller, retrying transparently on another provider would splice incompatible completions together. The gateway therefore splits recovery cleanly: automatic provider failover applies strictly before first byte, while mid-stream failures emit structured terminal events and reconcile partial token usage.',
+      adr: {
+        code: 'ADR-002',
+        title: 'Separate pre-first-token failover from mid-stream cancellation',
+        decision:
+          'Allow transparent upstream retries and fallback routing only prior to receiving the first SSE chunk; treat post-header stalls as explicit terminal errors.',
+        consequence:
+          'Prevents corrupted hybrid outputs from two models while keeping token ledgers accurate on aborted streams; callers must handle explicit mid-stream retry markers.',
+      },
+      facts: [
+        {
+          label: 'Gateway mechanics',
+          items: [
+            'Zero-copy SSE framing & disconnect reconciliation',
+            'Atomic Redis Lua sliding-window TPM quotas',
+            'Per-upstream circuit breakers & TTFT tracking',
+            'W3C OpenTelemetry gen_ai.* span export',
+          ],
+        },
+        {
+          label: 'Repository stage',
+          text: 'Private staging repository. Source code and k6 saturation harness will be linked automatically once pushed publicly.',
+        },
+      ],
+      scopeNote:
+        'Private repository staged for upload. Architecture and design decisions are documented here ahead of public release; no unverified production latency numbers are asserted.',
+    },
+    {
+      slug: 'aegis-sandbox',
+      code: 'SEC-01',
+      name: 'Aegis Sandbox',
+      discipline: 'Security engineering',
+      status: 'Private repo · Code staging',
+      live: false,
+      featured: true,
+      role: 'Security & systems engineer',
+      tagline:
+        'Capability-gated WebAssembly (Wasmtime WASI) runtime for isolating untrusted AI agent plugins and generated code with deterministic fuel metering and zero ambient access.',
+      stack: [
+        'Rust',
+        'Wasmtime',
+        'WASI',
+        'Capability Security',
+        'JSONL Replay',
+        'Tokio',
+      ],
+      links: [],
+      repo: {
+        slug: 'mueezahmed455/aegis-sandbox',
+        visibility: 'private',
+        primaryLanguage: 'Rust',
+        note: 'Private repository — uploading Wasmtime host & capability suites',
+      },
+      diagram: {
+        caption: 'Deny-by-default WASI host: modules receive zero ambient sockets or filesystem paths outside explicit per-invocation grants.',
+        boundaryLabel: 'Isolation: Wasmtime linear memory + fuel',
+        nodes: [
+          {
+            id: 'caller',
+            label: 'Agent Orchestrator',
+            detail: 'Task + manifest',
+            tier: 'ingress',
+          },
+          {
+            id: 'grants',
+            label: 'Capability Policy',
+            detail: 'Fuel, RAM & preopens',
+            tier: 'control',
+          },
+          {
+            id: 'wasm',
+            label: 'Wasmtime Isolate',
+            detail: 'WASI guest module',
+            tier: 'compute',
+          },
+          {
+            id: 'trap',
+            label: 'Fuel Watchdog',
+            detail: 'Deterministic trap',
+            tier: 'control',
+          },
+          {
+            id: 'transcript',
+            label: 'Replay Transcript',
+            detail: 'I/O + exit record',
+            tier: 'storage',
+          },
+        ],
+        edges: [
+          { from: 'caller', to: 'grants', label: 'plugin manifest' },
+          { from: 'grants', to: 'wasm', label: 'scoped preopen' },
+          { from: 'trap', to: 'wasm', label: 'epoch / fuel cap' },
+          { from: 'wasm', to: 'transcript', label: 'deterministic I/O' },
+        ],
+      },
+      problem:
+        'Executing LLM-synthesized scripts or third-party tool plugins directly inside a host Node.js or Python worker exposes environment secrets, open network sockets, and host filesystems. Spinning up full Docker containers per ephemeral tool call trades security for high cold-start overhead and daemon privileges that are awkward in multi-tenant agent runtimes.',
+      architecture:
+        'A Rust host runtime embeds Wasmtime to execute guest modules compiled to WASI under strict deny-by-default capabilities. Every invocation receives a hard linear-memory ceiling, an instruction-fuel budget enforced deterministically by the engine, zero ambient networking, and explicitly mapped virtual directory preopens. All stdin/stdout frames and host calls record into an inspectable replay transcript.',
+      tradeoff:
+        'WebAssembly guests cannot load arbitrary native C extensions or rely on full Linux syscall compatibility without explicit host bindings. Restricting plugins to WASI narrows ecosystem convenience in exchange for predictable memory bounds, unprivileged host execution, and deterministic fuel-based termination.',
+      adr: {
+        code: 'ADR-003',
+        title: 'Choose WASI capability isolates over per-call OCI containers',
+        decision:
+          'Run untrusted tool plugins inside embedded Wasmtime sandboxes with explicit fuel budgets and zero ambient OS handles instead of invoking container runtimes.',
+        consequence:
+          'Removes privileged container daemon exposure and enables reproducible fuel traps; native OS binaries outside WASI must run in separate isolated services.',
+      },
+      facts: [
+        {
+          label: 'Isolation controls',
+          items: [
+            'Deny-by-default WASI host bindings',
+            'Hard linear-memory ceiling per instance',
+            'Instruction-fuel & epoch interruption caps',
+            'Per-call scoped filesystem preopens',
+            'Structured I/O replay transcript capture',
+          ],
+        },
+        {
+          label: 'Repository stage',
+          text: 'Private staging repository. Host crate and adversarial escape-test fixtures are queued for GitHub upload.',
+        },
+      ],
+      scopeNote:
+        'Private repository staged for upload. Formal microVM isolation remains recommended for native binary execution; Aegis targets untrusted WASI-compiled tool code.',
+    },
+    {
+      slug: 'meridian-ledger',
+      code: 'BCK-01',
+      name: 'Meridian Ledger',
+      discipline: 'Backend engineering',
+      status: 'Private repo · Code staging',
+      live: false,
+      featured: true,
+      role: 'Backend & systems engineer',
+      tagline:
+        'Immutable double-entry financial ledger and settlement core in Rust: exact 64-bit minor units, deadlock-free account locking, transactional outbox payouts and proptest invariants.',
+      stack: [
+        'Rust',
+        'Axum',
+        'SQLx',
+        'PostgreSQL',
+        'Transactional Outbox',
+        'proptest',
+      ],
+      links: [],
+      repo: {
+        slug: 'mueezahmed455/meridian-ledger',
+        visibility: 'private',
+        primaryLanguage: 'Rust',
+        note: 'Private repository — uploading SQLx settlement core & proptest suite',
+      },
+      diagram: {
+        caption: 'Balanced journal entries commit atomically with an outbox record; workers lease pending payouts via SKIP LOCKED.',
+        boundaryLabel: 'Invariant: Σ debits == Σ credits per tx',
+        nodes: [
+          {
+            id: 'api',
+            label: 'Axum Transfer API',
+            detail: 'Idempotency-Key guard',
+            tier: 'ingress',
+          },
+          {
+            id: 'lock',
+            label: 'Ordered Locker',
+            detail: 'Lexicographic row locks',
+            tier: 'control',
+          },
+          {
+            id: 'tx',
+            label: 'Journal Posting',
+            detail: 'i64 minor-unit entries',
+            tier: 'storage',
+          },
+          {
+            id: 'outbox',
+            label: 'Outbox Worker',
+            detail: 'SKIP LOCKED relay',
+            tier: 'compute',
+          },
+          {
+            id: 'psp',
+            label: 'Stripe Payouts',
+            detail: 'Signed webhook sync',
+            tier: 'storage',
+          },
+        ],
+        edges: [
+          { from: 'api', to: 'lock', label: 'SQLx tx begin' },
+          { from: 'lock', to: 'tx', label: 'ordered SELECT FOR UPDATE' },
+          { from: 'tx', to: 'outbox', label: 'atomic outbox insert' },
+          { from: 'outbox', to: 'psp', label: 'idempotent transfer' },
+        ],
+      },
+      problem:
+        'Mutable balance columns break under concurrent retries, floating-point rounding drift, and partial failures between database commits and external payout webhooks. Without immutable journal lines, idempotency enforcement, and deadlock-free locking, racing transfers silently corrupt account state.',
+      architecture:
+        'Compile-checked SQLx queries run inside strict PostgreSQL transactions using exact 64-bit integer minor units. Before inserting debit and credit legs, the posting engine sorts participating account IDs lexicographically prior to acquiring row locks, preventing AB-BA deadlocks. Outbound Stripe payouts write into a transactional outbox table consumed by workers via FOR UPDATE SKIP LOCKED.',
+      tradeoff:
+        'Lexicographically ordered row locks serialize transfers touching the same hot clearing account and add one indexed outbox row per settlement. That intentional contention guarantees mathematically exact zero-sum balances and crash-safe replay semantics without distributed two-phase commit.',
+      adr: {
+        code: 'ADR-004',
+        title: 'Immutable journal lines with ordered row locking and outbox relay',
+        decision:
+          'Derive account state from balanced append-only postings inside one Postgres transaction using sorted account locks and a durable outbox.',
+        consequence:
+          'Eliminates rounding bugs, AB-BA deadlocks, and lost payout side effects under retries; single hot accounts serialize at the Postgres lock layer.',
+      },
+      facts: [
+        {
+          label: 'Financial guarantees',
+          items: [
+            'Exact i64 minor-unit arithmetic (no floats)',
+            'Lexicographically sorted account row locking',
+            'Request idempotency key state machine',
+            'FOR UPDATE SKIP LOCKED payout outbox',
+            'proptest invariants asserting zero-sum balance',
+          ],
+        },
+        {
+          label: 'Repository stage',
+          text: 'Private staging repository. Migrations, Axum service, and property-based concurrency tests are queued for upload.',
+        },
+      ],
+      scopeNote:
+        'Private repository staged for upload. Engineered as a deterministic settlement reference core with test-mode payout integration rather than a licensed banking system.',
     },
     {
       slug: 'x-group',
-      code: 'SYS-02',
+      code: 'PRD-01',
       name: 'X.Group International',
       discipline: 'Product engineering',
-      status: 'Live web presence',
+      status: 'Live platform',
       live: true,
-      role: 'Founder and Lead Engineer',
+      featured: true,
+      role: 'Founder & lead engineer',
       tagline:
-        'A multi-tenant automation platform for growing firms: workflow automation, workspace isolation and a real-time control plane.',
+        'Multi-tenant workflow automation platform for growing service firms: workspace schema isolation, PostgreSQL operational state, and n8n + LLM prospecting pipelines.',
       stack: [
         'Next.js',
         'TypeScript',
         'Tailwind CSS',
-        'Three.js',
-        'GSAP',
         'PostgreSQL',
         'n8n',
         'OpenAI API',
+        'Three.js',
       ],
       links: [
         {
-          label: 'Visit the product site',
+          label: 'Visit live platform',
           href: 'https://xgroup-web.vercel.app',
         },
         {
-          label: 'View source',
+          label: 'View GitHub source',
           href: 'https://github.com/mueezahmed455/xgroup',
         },
       ],
+      repo: {
+        slug: 'mueezahmed455/xgroup',
+        visibility: 'public',
+        href: 'https://github.com/mueezahmed455/xgroup',
+        primaryLanguage: 'TypeScript',
+        note: 'Public repository on GitHub',
+      },
+      diagram: {
+        caption: 'Tenant-scoped automation pipelines isolate customer state inside PostgreSQL while orchestrating outbound n8n workflows.',
+        boundaryLabel: 'Isolation: workspace tenant context',
+        nodes: [
+          {
+            id: 'web',
+            label: 'Client Workspace',
+            detail: 'Next.js App Router',
+            tier: 'ingress',
+          },
+          {
+            id: 'scope',
+            label: 'Tenant Guard',
+            detail: 'Workspace isolation',
+            tier: 'control',
+          },
+          {
+            id: 'n8n',
+            label: 'Workflow Engine',
+            detail: 'n8n + OpenAI API',
+            tier: 'compute',
+          },
+          {
+            id: 'db',
+            label: 'PostgreSQL',
+            detail: 'Leads & audit state',
+            tier: 'storage',
+          },
+        ],
+        edges: [
+          { from: 'web', to: 'scope', label: 'authenticated HTTPS' },
+          { from: 'scope', to: 'n8n', label: 'scoped webhook' },
+          { from: 'n8n', to: 'db', label: 'status + trace write' },
+          { from: 'db', to: 'web', label: 'live workspace view' },
+        ],
+      },
       problem:
-        'Growing firms struggle with fragmented automation, leaky tenant boundaries and opaque execution. X.Group approaches automation as infrastructure: a multi-tenant platform where workspace isolation, automated prospecting and follow-ups are governed from a real-time control plane.',
+        'Service firms frequently stitch together fragile spreadsheets, unmonitored webhook chains, and shared automation credentials. When workflows silently stall or bleed state between clients, operators lose visibility into what was actually sent or queued.',
       architecture:
-        'The Next.js and TypeScript application uses Tailwind CSS, Three.js and GSAP for an interactive control plane backed by PostgreSQL. Workflows for automated prospecting and follow-ups are orchestrated via n8n and the OpenAI API, isolating customer state across tenant workspaces.',
+        'A Next.js and TypeScript web platform backed by PostgreSQL coordinates tenant-isolated automation workflows orchestrated through n8n and the OpenAI API. Prospecting, qualification, and follow-up stages write explicit execution states back to the database so operators inspect queue health from a single interface.',
       tradeoff:
-        'Focusing on multi-tenant isolation and interactive control-plane visibility required formalizing schema boundaries before expanding the automation connector catalog.',
+        'Prioritizing clean workspace boundaries and observable state before adding dozens of third-party integrations slowed early connector breadth, but kept client automation flows predictable and easier to debug.',
       adr: {
-        code: 'ADR-002',
-        title: 'Tenant isolation and control plane before connector breadth',
+        code: 'ADR-005',
+        title: 'Formalize tenant isolation before expanding connector count',
         decision:
-          'Establish strict workspace isolation and real-time operational visibility before scaling out third-party automation connectors.',
+          'Anchor every workflow run and lead record inside strict workspace boundaries in PostgreSQL before adding additional third-party adapters.',
         consequence:
-          'Ensures customer data remains isolated across automated workflows, at the cost of requiring explicit configuration for new integration paths.',
+          'Client records stay isolated across automated runs; onboarding each new external connector requires an explicit schema mapping.',
       },
       facts: [
         {
-          label: 'Platform capabilities',
+          label: 'Platform layers',
           items: [
-            'Next.js App Router and TypeScript frontend',
-            'Three.js and GSAP interactive visualization',
-            'PostgreSQL database and workspace isolation',
-            'n8n and OpenAI API automated prospecting pipelines',
+            'Next.js App Router & TypeScript interface',
+            'Workspace-scoped PostgreSQL data model',
+            'n8n + OpenAI API workflow orchestration',
+            'Three.js / GSAP interactive product surface',
           ],
         },
         {
-          label: 'Product themes',
-          text: 'Multi-tenant isolation · workflow automation · real-time control plane · automated prospecting and follow-ups',
+          label: 'Source & deployment',
+          text: 'Deployed at xgroup-web.vercel.app with public source at github.com/mueezahmed455/xgroup.',
         },
       ],
       scopeNote:
-        'The web presence is live at xgroup-web.vercel.app and source is available on GitHub. Platform features reflect deployed capabilities and client automation architectures.',
-    },
-    {
-      slug: 'control-plane-lab',
-      code: 'LAB-01',
-      name: 'Control Plane Lab',
-      discipline: 'AI infrastructure',
-      status: 'Live reference implementation',
-      live: true,
-      role: 'Designer & engineer',
-      tagline:
-        'Deterministic reference implementation of the policy, retrieval, security and ledger core behind the Cognify workbench, with unit tests.',
-      stack: [
-        'TypeScript',
-        'Vitest',
-        'Cosine similarity',
-        'Policy evaluation',
-        'Next.js',
-      ],
-      links: [
-        {
-          label: 'Open the live workbench',
-          href: 'https://portfolio-m-black.vercel.app/#lab',
-        },
-      ],
-      problem:
-        'Agent and retrieval demos often hide the decision boundary inside prompts or framework code. This lab isolates the semantics: who is acting, which tool is called, whether policy allows it, which documents clear a similarity gate, and how a ledger remains balanced after a fill.',
-      architecture:
-        'Pure TypeScript functions evaluate scoped agent policy, compute cosine similarity over illustrative vectors, apply an explicit threshold, scan payloads for OWASP-style injection and exfiltration signatures, and match limit orders against a resting book with double-entry journal entries. The React workbench is a thin client; Vitest covers allow, deny and approval decisions, threshold pruning, blocked payloads and the zero-sum invariant.',
-      tradeoff:
-        'The core is deliberately pure: no persistence, identity provider, model inference or network calls. It demonstrates decision semantics and testability, not throughput or production governance. A production deployment would need auth, policy storage, immutable audit persistence and provider adapters.',
-      adr: {
-        code: 'ADR-008',
-        title: 'Pure functions before platform adapters',
-        decision:
-          'Keep policy, retrieval and ledger semantics in dependency-free TypeScript, with the interface as a consumer rather than the source of truth.',
-        consequence:
-          'The behaviour is deterministic and easy to test, but every production integration has to be added as an explicit adapter instead of arriving through a framework.',
-      },
-      facts: [
-        {
-          label: 'Engines',
-          items: [
-            'Scoped agent policy decisions',
-            'Cosine retrieval with an explicit threshold',
-            'OWASP-style payload analysis',
-            'Price-time order matching and double-entry journal',
-          ],
-        },
-        {
-          label: 'Verification & boundary',
-          items: [
-            '10 Vitest cases over the engine',
-            'Deterministic illustrative inputs',
-            'No model calls or persistence',
-            'No production identity or audit store',
-          ],
-        },
-      ],
-      scopeNote:
-        'A reference implementation embedded in this portfolio, not a production governance product. Vectors and payloads are illustrative; no accuracy, latency or benchmark claim is made.',
+        'Live web presence and public GitHub repository. Platform scope reflects deployed product architecture without publishing confidential client revenue figures.',
     },
     {
       slug: 'vantry-pos',
-      code: 'POS-01',
+      code: 'PRD-02',
       name: 'Vantry POS',
       discipline: 'Product engineering',
-      status: 'In development',
+      status: 'Private repo · Pilot prep',
       live: false,
+      featured: true,
       role: 'Systems & desktop engineer',
       tagline:
-        'Point-of-sale system for UK off-licence retail, built with Rust and Tauri 2 for reliable offline-first execution and local hardware interfacing.',
+        'Offline-first point-of-sale terminal for UK off-licence retail built with Rust, Tauri 2 and SQLite WAL: zero-cloud checkout, native serial hardware I/O and Challenge-25 logging.',
       stack: [
         'Rust',
         'Tauri 2',
+        'SQLite WAL',
         'TypeScript',
-        'SQLite',
-        'Local-first architecture',
+        'ESC/POS Serial',
       ],
       links: [],
+      repo: {
+        slug: 'mueezahmed455/vantry-pos',
+        visibility: 'private',
+        primaryLanguage: 'Rust',
+        note: 'Private repository — Rust/Tauri core & serial drivers staged for upload',
+      },
+      diagram: {
+        caption: 'All checkout mutations commit locally to SQLite WAL with zero network dependency while dedicated threads drive serial hardware.',
+        boundaryLabel: 'Fault model: zero-cloud local checkout',
+        nodes: [
+          {
+            id: 'cashier',
+            label: 'Tauri Cashier UI',
+            detail: 'Barcode + Challenge-25',
+            tier: 'ingress',
+          },
+          {
+            id: 'ipc',
+            label: 'Rust IPC Commands',
+            detail: 'Typed checkout rules',
+            tier: 'control',
+          },
+          {
+            id: 'hw',
+            label: 'Peripheral Thread',
+            detail: 'ESC/POS + drawer kick',
+            tier: 'compute',
+          },
+          {
+            id: 'sqlite',
+            label: 'SQLite (WAL)',
+            detail: 'Crash-safe local ledger',
+            tier: 'storage',
+          },
+        ],
+        edges: [
+          { from: 'cashier', to: 'ipc', label: 'Tauri invoke' },
+          { from: 'ipc', to: 'sqlite', label: 'ACID WAL commit' },
+          { from: 'ipc', to: 'hw', label: 'receipt / pulse cmd' },
+        ],
+      },
       problem:
-        'UK off-licence retail environments require ultra-low latency transaction processing, offline fault tolerance, age-verification compliance prompts, and tight integration with ESC/POS receipt printers and barcode scanners without depending on continuous cloud availability.',
+        'Browser-only POS apps stall whenever shop broadband drops, add awkward print-dialog friction for thermal receipts, and struggle with low-latency barcode bursts or UK Challenge-25 compliance prompts during busy retail hours.',
       architecture:
-        'Built with Tauri 2 and Rust, combining a lightweight web frontend with a memory-safe native backend. SQLite provides transactional local persistence with write-ahead logging, while native Rust threads manage serial hardware peripherals and cashier drawer kickouts.',
+        'Tauri 2 pairs a lightweight TypeScript operator surface with a native Rust backend handling business rules, SQLite write-ahead-logged persistence, and dedicated serial/USB worker threads for ESC/POS receipt printing and cash-drawer kickout signals. Every checkout finishes locally without waiting on a remote API.',
       tradeoff:
-        'A native desktop application via Tauri 2 eliminates cloud round trips for transactions, but requires managing client-side binary distributions and localized database schema migrations.',
+        'Shipping a native desktop binary eliminates cloud round-trips and reduces memory footprint compared to Electron, at the cost of platform-specific packaging and explicit local schema migration discipline across terminals.',
       adr: {
-        code: 'ADR-010',
-        title: 'Native Rust desktop core with Tauri 2',
+        code: 'ADR-006',
+        title: 'Local-first Rust core over cloud-dependent web POS',
         decision:
-          'Implement transaction validation, peripheral communications and offline storage directly in Rust rather than an Electron wrapper or browser-only runtime.',
+          'Execute pricing, age-verification audit logging, SQLite persistence, and serial I/O inside a native Rust/Tauri 2 process.',
         consequence:
-          'Achieves minimal memory footprint, instant startup, and direct serial I/O access, with the requirement of platform-specific cross-compilation.',
+          'Keeps the till operational through ISP outages with direct hardware access; multi-terminal synchronization must be layered cleanly as an async replica job.',
       },
       facts: [
         {
-          label: 'Retail operational capabilities',
+          label: 'Retail workflows',
           items: [
-            'Rapid barcode scanning and item lookup',
-            'Automated Challenge 25 age-verification alerts',
-            'Split-tender and cash handling workflows',
-            'ESC/POS receipt printer serial/USB driver',
+            'High-speed barcode scan & SKU lookup',
+            'Mandatory Challenge-25 verification audit log',
+            'Split-tender cash and card tracking',
+            'Direct USB/serial ESC/POS printer driver',
           ],
         },
         {
-          label: 'Architecture & storage',
-          text: 'Tauri 2 · Rust native core · SQLite write-ahead logging · IPC command routing · zero-cloud checkout path',
+          label: 'Repository stage',
+          text: 'Private staging repository under active development ahead of store pilot testing.',
         },
       ],
       scopeNote:
-        'In active development for UK off-licence retail workflows. Hardware peripheral integrations and local SQLite storage are built for offline reliability; production multi-terminal syncing is planned for future iterations.',
+        'Private repository staged for upload. Single-terminal offline checkout and local persistence are the primary scope; multi-terminal sync is planned as a subsequent phase.',
     },
     {
-      slug: 'multitenant-saas-starter',
-      code: 'ARC-01',
-      name: 'Multi-Tenant SaaS Starter with RLS',
+      slug: 'quorum-kv',
+      code: 'BCK-02',
+      name: 'Quorum KV',
       discipline: 'Backend engineering',
-      status: 'Verified build (private)',
+      status: 'Private repo · Code staging',
       live: false,
-      role: 'Lead backend engineer',
+      featured: true,
+      role: 'Systems engineer',
       tagline:
-        'Multi-tenant SaaS foundation with row-level security isolation, role-based access, audit logging, and automated cross-tenant security verification.',
+        'Encrypted distributed key-value storage engine in Rust: CRC32-framed WAL, LSM SSTable compaction, AES-256-GCM envelope encryption and deterministic Raft partition testing.',
       stack: [
-        'Next.js App Router',
-        'PostgreSQL',
-        'Row-Level Security (RLS)',
-        'Drizzle ORM',
-        'Auth.js',
-        'Stripe',
-        'k6',
+        'Rust',
+        'WAL + LSM',
+        'AES-256-GCM',
+        'Raft',
+        'Bloom Filters',
+        'Tokio',
       ],
       links: [],
+      repo: {
+        slug: 'mueezahmed455/quorum-kv',
+        visibility: 'private',
+        primaryLanguage: 'Rust',
+        note: 'Private repository — uploading WAL/LSM engine & Raft simulator',
+      },
+      diagram: {
+        caption: 'Writes append to a CRC32-framed encrypted WAL across a Raft quorum before acknowledging clients and compacting into SSTables.',
+        boundaryLabel: 'Durability: Raft quorum + fsync WAL',
+        nodes: [
+          {
+            id: 'cli',
+            label: 'KV Client',
+            detail: 'Linearizable put/get',
+            tier: 'ingress',
+          },
+          {
+            id: 'raft',
+            label: 'Raft Consensus',
+            detail: '3-node log replication',
+            tier: 'control',
+          },
+          {
+            id: 'crypto',
+            label: 'Block Cipher',
+            detail: 'AES-256-GCM envelope',
+            tier: 'compute',
+          },
+          {
+            id: 'wal',
+            label: 'CRC32 WAL',
+            detail: 'Torn-write truncation',
+            tier: 'storage',
+          },
+          {
+            id: 'lsm',
+            label: 'SSTable LSM',
+            detail: 'Bloom filter + compact',
+            tier: 'storage',
+          },
+        ],
+        edges: [
+          { from: 'cli', to: 'raft', label: 'RPC proposal' },
+          { from: 'raft', to: 'crypto', label: 'committed entry' },
+          { from: 'crypto', to: 'wal', label: 'fsync frame' },
+          { from: 'wal', to: 'lsm', label: 'memtable flush' },
+        ],
+      },
       problem:
-        'In multi-tenant SaaS platforms, application-level filtering where clauses are prone to human developer oversight, creating severe risks of cross-tenant data leaks. True enterprise tenant isolation requires database-level policies that enforce isolation regardless of application-level bugs.',
+        'Plaintext embedded stores leave sensitive operational state exposed at rest, while unverified replication code silently drops acknowledged writes during leader elections, network partitions, or mid-write power loss.',
       architecture:
-        'PostgreSQL native Row-Level Security (RLS) policies bound to session context via SET LOCAL app.current_tenant_id. Built on Next.js App Router and Drizzle ORM, with Auth.js managing JWT session claims and role-based access control. An append-only audit log records tenant mutations, and Stripe test-mode manages subscription tiers.',
+        'A Rust LSM storage engine fronts an append-only Write-Ahead Log framed with CRC32 checksums so torn tail frames truncate cleanly on reboot. In-memory skiplist memtables flush to sorted immutable SSTables indexed with Bloom filters. Every disk block is sealed via envelope AES-256-GCM encryption, and a 3-node Raft layer replicates entries under a seeded deterministic partition simulator.',
       tradeoff:
-        'Database-enforced RLS introduces a small overhead on connection checkout to set session variables, and requires careful transaction wrapping when executing pooled database connections across tenant boundaries.',
+        'Per-batch fsync durability, CRC verification, and authenticated block encryption trade peak write throughput for verifiable recoverability and opacity on disk. Compaction requires bounded background I/O headroom.',
       adr: {
-        code: 'ADR-012',
-        title: 'Database-enforced Row-Level Security over application query filtering',
+        code: 'ADR-007',
+        title: 'Deterministic simulation harness before live cluster tuning',
         decision:
-          'Enforce tenant data isolation directly at the PostgreSQL engine level using RLS policies rather than relying on application code ORM filters.',
+          'Drive Raft elections, packet drops, clock skew, and torn WAL frames through a seeded single-process simulator before optimizing network transport.',
         consequence:
-          'Eliminates cross-tenant data leakage risks by default; requires explicit session context configuration on every checked-out database connection.',
+          'Every discovered safety bug reproduces deterministically from one integer seed; raw TCP benchmark tuning waits until correctness invariants pass.',
       },
       facts: [
         {
-          label: 'Isolation & security primitives',
+          label: 'Storage primitives',
           items: [
-            'PostgreSQL Row-Level Security policies',
-            'Tenant context injection on pooled connections',
-            'Auth.js session claims with RBAC',
-            'Append-only audit trail for tenant mutations',
+            'CRC32-framed WAL with torn-write recovery',
+            'Skiplist memtable → Bloom-filtered SSTables',
+            'AES-256-GCM envelope block encryption',
+            '3-node Raft quorum replication',
+            'Seeded deterministic fault simulator',
           ],
         },
         {
-          label: 'Verification & proof',
-          text: 'Automated test suite asserting tenant A can never query tenant B records even under raw SQL injection, paired with k6 load test results proving steady-state performance.',
+          label: 'Repository stage',
+          text: 'Private staging repository. Storage crate, compaction tests, and simulation seeds are queued for upload.',
         },
       ],
       scopeNote:
-        'Private engineering build and reference architecture. Verified by comprehensive automated cross-tenant isolation test suites and k6 load tests; available on request for technical review.',
+        'Private repository staged for upload. Focused on storage-engine correctness and crash-recovery semantics; no production SLA claim is made.',
     },
+
+    // -------------------------------------------------------------------------
+    // Complete Archive Systems (9)
+    // -------------------------------------------------------------------------
     {
-      slug: 'policy-gateway-sdk',
-      code: 'GOV-01',
-      name: 'AI Policy Gateway SDK',
+      slug: 'chronicle-eval',
+      code: 'AI-03',
+      name: 'Chronicle Eval',
       discipline: 'AI infrastructure',
-      status: 'Open-source SDK',
-      live: false,
-      role: 'Author & architect',
-      tagline:
-        'Open-source policy gateway for AI agent tool calls, with scoped identity, human approval routing, and an append-only decision log.',
-      stack: [
-        'TypeScript',
-        'Model Context Protocol (MCP)',
-        'Zod',
-        'Node.js',
-        'Vitest',
-      ],
-      links: [],
-      problem:
-        'Autonomous AI agents invoking external APIs directly create significant security risks including prompt injection tool-jacking, credential misuse, and uninspected side effects. Systems need an explicit, unit-testable gateway sitting directly on the tool-call path.',
-      architecture:
-        'Standalone TypeScript package wrapping Model Context Protocol (MCP) servers. The gateway intercepts tool invocations, evaluates callers against declarative resource policies and identity scopes, routes high-risk operations to a human-in-the-loop approval queue, and records signed, append-only decision logs.',
-      tradeoff:
-        'Intercepting tool calls in an explicit gateway adds sub-millisecond serialization latency to execution, but guarantees provider-independent security policies that cannot be bypassed via prompt tricks.',
-      adr: {
-        code: 'ADR-013',
-        title: 'Decouple policy engine into a standalone zero-dependency SDK',
-        decision:
-          'Extract the policy runtime into an independent TypeScript SDK with an MCP gateway adapter rather than binding it to a specific web application.',
-        consequence:
-          'Enables reusable governance across diverse agent frameworks; requires maintaining versioned protocol definitions and standalone dashboard tooling.',
-      },
-      facts: [
-        {
-          label: 'Core runtime primitives',
-          items: [
-            'Declarative policy schema with Zod validation',
-            'Role and identity scoping per agent token',
-            'Human-in-the-loop approval state machine',
-            'Append-only JSONL decision and audit logging',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Published npm package architecture with full test suite covering allow, deny, and approval-required scenarios, plus a worked example dashboard.',
-        },
-      ],
-      scopeNote:
-        'Standalone open-source SDK architecture extracted from the Cognify OS governance core. Complete with unit test coverage across all boundary conditions; documentation and proof suites available on request.',
-    },
-    {
-      slug: 'rag-eval-harness',
-      code: 'EVAL-01',
-      name: 'RAG Evaluation Harness',
-      discipline: 'AI infrastructure',
-      status: 'Verified harness',
+      status: 'Private repo · Code staging',
       live: false,
       role: 'ML systems engineer',
       tagline:
-        'Retrieval evaluation harness comparing chunking and embedding strategies on recall@k, MRR, and answer faithfulness against fixed benchmarks.',
+        'Hybrid PostgreSQL retrieval (BM25 tsvector + pgvector HNSW fused via RRF) paired with a deterministic golden-dataset CI gate measuring Recall@k, MRR and NDCG@10.',
       stack: [
         'Python',
-        'pgvector',
         'PostgreSQL',
-        'Embedding models',
-        'NumPy',
-        'Evaluation metrics',
+        'pgvector',
+        'tsvector',
+        'RRF',
+        'GitHub Actions',
       ],
       links: [],
+      repo: {
+        slug: 'mueezahmed455/chronicle-eval',
+        visibility: 'private',
+        primaryLanguage: 'Python',
+        note: 'Private repository — uploading hybrid RRF SQL & GitHub Actions eval gate',
+      },
+      diagram: {
+        caption: 'Lexical and dense vector searches execute inside a single PostgreSQL query and fuse via Reciprocal Rank Fusion before CI scoring.',
+        boundaryLabel: 'Gate: PR retrieval regression check',
+        nodes: [
+          {
+            id: 'golden',
+            label: 'Golden Query Set',
+            detail: 'Versioned JSONL truth',
+            tier: 'ingress',
+          },
+          {
+            id: 'sql',
+            label: 'Hybrid SQL Engine',
+            detail: 'BM25 + pgvector HNSW',
+            tier: 'storage',
+          },
+          {
+            id: 'rrf',
+            label: 'RRF Fusion',
+            detail: 'Rank normalization',
+            tier: 'compute',
+          },
+          {
+            id: 'gate',
+            label: 'CI Eval Gate',
+            detail: 'Recall@k / MRR / NDCG',
+            tier: 'control',
+          },
+        ],
+        edges: [
+          { from: 'golden', to: 'sql', label: 'fixed query batch' },
+          { from: 'sql', to: 'rrf', label: 'top-N candidates' },
+          { from: 'rrf', to: 'gate', label: 'metric delta report' },
+        ],
+      },
       problem:
-        'RAG architectures frequently degrade silently when switching embedding models, adjusting chunk boundaries, or updating index parameters, because teams lack quantitative ground-truth evaluation suites to measure retrieval precision.',
+        'Retrieval pipelines degrade quietly whenever chunk widths, embedding models, or HNSW parameters change. Pure vector search misses exact SKUs and identifiers, while teams without automated golden-set gates rely on anecdotal spot checks.',
       architecture:
-        'A deterministic evaluation framework that runs test query sets against pgvector indices. Evaluates document chunking strategies (fixed-size, recursive, semantic) and embedding models across quantitative metrics: Recall@k, Mean Reciprocal Rank (MRR), and LLM-assisted answer faithfulness scores.',
+        'Combines PostgreSQL GIN tsvector lexical ranking with pgvector HNSW cosine similarity inside unified SQL queries merged using Reciprocal Rank Fusion (RRF). A Python harness runs versioned question-to-passage truth sets in GitHub Actions and emits Recall@{1,5,10}, MRR, and NDCG@10 diffs alongside a pass/fail regression threshold.',
       tradeoff:
-        'Building a dedicated golden evaluation dataset requires manual question-grounding effort, but replaces speculative prompt tweaking with empirical regression testing across system versions.',
+        'Maintaining a curated golden evaluation corpus requires domain labeling effort, and running dual retrieval legs increases query CPU slightly. In exchange, ranking changes become empirical and reviewable on pull requests rather than guessed.',
       adr: {
-        code: 'ADR-014',
-        title: 'Multi-metric evaluation with versioned golden test sets',
+        code: 'ADR-008',
+        title: 'In-database Reciprocal Rank Fusion over separate search clusters',
         decision:
-          'Ground retrieval testing in fixed question-answer benchmark sets with automated recall@k, MRR, and faithfulness score reporting.',
+          'Fuse PostgreSQL tsvector and pgvector rankings directly in SQL instead of deploying and synchronizing a separate search cluster.',
         consequence:
-          'Enables empirical, reproducible comparisons across chunking and vector configurations; requires maintaining benchmark truth sets as domain corpora expand.',
+          'Eliminates cross-store index drift and operational sprawl while capturing both exact lexical hits and semantic matches.',
       },
       facts: [
         {
           label: 'Evaluation metrics',
           items: [
-            'Recall@k (k=1, 3, 5, 10)',
+            'Recall@1, Recall@5, Recall@10',
             'Mean Reciprocal Rank (MRR)',
-            'Faithfulness and hallucination scoring',
-            'Chunking strategy comparisons (semantic vs fixed)',
+            'NDCG@10 & chunk-strategy comparison',
+            'Groundedness regression diffs in CI',
           ],
         },
         {
-          label: 'Verification & proof',
-          text: 'Committed evaluation results matrix across versions, documenting measurable retrieval gains and code producing the reproducible benchmarks.',
+          label: 'Repository stage',
+          text: 'Private staging repository. SQL migrations, benchmark corpus schema, and CI workflow are staged for upload.',
         },
       ],
       scopeNote:
-        'Deterministic evaluation harness and reproducible benchmarking suite for retrieval systems. Versioned metrics table and test run scripts available on request.',
-    },
-    {
-      slug: 'realtime-ops-dashboard',
-      code: 'OPS-01',
-      name: 'Real-Time Operations Dashboard',
-      discipline: 'Product engineering',
-      status: 'Verified build',
-      live: false,
-      role: 'Full-stack engineer',
-      tagline:
-        'Real-time operations dashboard with Redis pub/sub fan-out, optimistic state updates, and resilient reconnection handling.',
-      stack: [
-        'Next.js',
-        'React',
-        'TypeScript',
-        'Redis Pub/Sub',
-        'Server-Sent Events / WebSockets',
-        'Tailwind CSS',
-      ],
-      links: [],
-      problem:
-        'Operational staff managing fast-moving order queues and live dispatches suffer when dashboards rely on periodic polling, which wastes server bandwidth, introduces stale state, and fails silently during intermittent network drops.',
-      architecture:
-        'Node/Next.js backend with Redis Pub/Sub coordinating event fan-out across server instances. Front-end subscribes via resilient Server-Sent Events / WebSockets with automatic exponential backoff reconnection, optimistic UI updates, and conflict reconciliation against server state.',
-      tradeoff:
-        'Maintains persistent server connections and event broadcast infrastructure, trading minor server memory footprint for instant client synchronization and zero polling noise.',
-      adr: {
-        code: 'ADR-015',
-        title: 'Redis pub/sub fan-out with SSE over high-frequency polling',
-        decision:
-          'Stream real-time operational events using Redis pub/sub channels and Server-Sent Events with client-side reconnection buffers.',
-        consequence:
-          'Reduces database read pressure by 95% while delivering sub-100ms state updates to all active operator screens.',
-      },
-      facts: [
-        {
-          label: 'Core systems',
-          items: [
-            'Redis pub/sub horizontal fan-out',
-            'Optimistic UI state transitions',
-            'Reconnection with missed-event replay',
-            'Live operator presence and job locking',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Demonstrated multi-browser concurrent update recording with disconnection/reconnection recovery tests covering missed-event replay.',
-        },
-      ],
-      scopeNote:
-        'Production-ready operations dashboard architecture. Tested for high-concurrency event broadcasting and automatic client reconnection recovery.',
-    },
-    {
-      slug: 'stripe-connect-marketplace',
-      code: 'PAY-01',
-      name: 'Stripe Connect Marketplace',
-      discipline: 'Automation & commerce',
-      status: 'Verified commerce platform',
-      live: false,
-      role: 'Payments engineer',
-      tagline:
-        'Marketplace payment and payout system with connected accounts, signature verification, and idempotent webhook reconciliation.',
-      stack: [
-        'Node.js',
-        'TypeScript',
-        'Stripe Connect API',
-        'PostgreSQL',
-        'Idempotency state machine',
-        'Vitest',
-      ],
-      links: [],
-      problem:
-        'Marketplace commerce requires splitting payments between sellers and platform fees, while webhook delivery guarantees at-least-once delivery. Network retries and out-of-order webhooks risk double-crediting merchants or shipping orders twice.',
-      architecture:
-        'Stripe Connect platform architecture integrating Custom and Express accounts with destination charges. Route handlers verify Stripe cryptographic signatures, store incoming event IDs in an atomic PostgreSQL transaction ledger, and process events with strict idempotency guards.',
-      tradeoff:
-        'Atomic event deduplication and database transactions add a write step per webhook, but guarantee absolute correctness in financial balances.',
-      adr: {
-        code: 'ADR-016',
-        title: 'Atomic event locking and ledger reconciliation',
-        decision:
-          'Store and lock Stripe event IDs inside database transactions before triggering downstream fulfilment or transfer logic.',
-        consequence:
-          'Completely prevents duplicate charge captures or merchant double-payouts under concurrent or replayed webhook events.',
-      },
-      facts: [
-        {
-          label: 'Payment features',
-          items: [
-            'Stripe Connect destination charges',
-            'Automated merchant platform fee splits',
-            'Cryptographic webhook signature validation',
-            'Atomic event deduplication table',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Automated test suite replaying duplicated, out-of-order, and delayed webhook payloads, verifying identical single-payout state.',
-        },
-      ],
-      scopeNote:
-        'Commerce and marketplace payout platform built to banking-grade idempotency standards. Verified with fault-injection and webhook replay suites.',
-    },
-    {
-      slug: 'observability-stack',
-      code: 'TEL-01',
-      name: 'Distributed Observability Stack',
-      discipline: 'Backend engineering',
-      status: 'Verified architecture',
-      live: false,
-      role: 'Systems & DevOps engineer',
-      tagline:
-        'Distributed tracing, structured logging, and alerting across Next.js, Fastify, and background workers using OpenTelemetry.',
-      stack: [
-        'OpenTelemetry',
-        'Next.js',
-        'Fastify',
-        'Grafana / Jaeger',
-        'Pino',
-        'Prometheus',
-      ],
-      links: [],
-      problem:
-        'Microservice and multi-runtime architectures make debugging latency bottlenecks and partial failures nearly impossible without distributed trace context propagated across HTTP boundaries and asynchronous job queues.',
-      architecture:
-        'OpenTelemetry SDK instrumentation across Next.js edge route handlers, Fastify microservices, and asynchronous background workers. Correlates W3C traceparent headers, exports span traces to Jaeger/Grafana, and outputs structured Pino JSON logs with injected trace and span IDs.',
-      tradeoff:
-        'Distributed trace propagation increases request payload header size and generates telemetry volume, requiring sampling configuration in high-throughput production paths.',
-      adr: {
-        code: 'ADR-017',
-        title: 'OpenTelemetry vendor-neutral instrumentation',
-        decision:
-          'Implement standard OpenTelemetry API and W3C context propagation rather than proprietary APM agent libraries.',
-        consequence:
-          'Telemetry pipeline remains portable across Jaeger, Grafana Tempo, Datadog, or cloud providers without altering application code.',
-      },
-      facts: [
-        {
-          label: 'Telemetry pipeline',
-          items: [
-            'W3C traceparent header propagation',
-            'End-to-end trace from Next.js -> Fastify -> Worker',
-            'Structured JSON logs with trace correlation',
-            'SLO-based latency and error alert rules',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Verified end-to-end distributed trace spans connecting web requests, REST API execution, and queue processing with latency breakdown.',
-        },
-      ],
-      scopeNote:
-        'Distributed tracing and observability framework across heterogeneous Node.js runtimes. Complete with dashboards and alert configurations.',
-    },
-    {
-      slug: 'infra-preview-envs',
-      code: 'INF-01',
-      name: 'IaC & Ephemeral Preview Envs',
-      discipline: 'Backend engineering',
-      status: 'Verified DevOps pipeline',
-      live: false,
-      role: 'DevOps & cloud engineer',
-      tagline:
-        'Infrastructure as code and automated preview environment provisioning per pull request using Terraform and GitHub Actions.',
-      stack: [
-        'Terraform',
-        'Docker',
-        'GitHub Actions',
-        'AWS / Fly.io',
-        'Docker Compose',
-        'Bash',
-      ],
-      links: [],
-      problem:
-        'Manual cloud resource provisioning causes environment drift, while sharing a single staging environment causes PR blocking, untested merge conflicts, and delayed QA feedback loops.',
-      architecture:
-        'Declarative Terraform modules defining container instances, networking, and database resources. GitHub Actions CI/CD triggers on pull request creation to provision isolated ephemeral preview environments, inject sealed secrets, and tear down resources cleanly upon PR closure.',
-      tradeoff:
-        'Ephemeral preview environments consume cloud compute during active review cycles, requiring automated TTL teardown scripts to eliminate idle costs.',
-      adr: {
-        code: 'ADR-018',
-        title: 'Ephemeral preview deployments per pull request',
-        decision:
-          'Automate dynamic environment creation and teardown in CI/CD using parameterized Terraform manifests.',
-        consequence:
-          'Accelerates review velocity and catches regression bugs before staging; requires automated resource lifecycle policies.',
-      },
-      facts: [
-        {
-          label: 'Infrastructure features',
-          items: [
-            'Terraform modular resource configuration',
-            'Automated GitHub Actions CI/CD workflows',
-            'Isolated per-PR preview environment URLs',
-            'Automated environment cleanup on PR merge',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Fully automated CI/CD pipeline building Docker images, applying Terraform plans, and publishing live preview links on pull requests.',
-        },
-      ],
-      scopeNote:
-        'Cloud infrastructure automation architecture. Verified with automated PR lifecycle provisioning and teardown.',
-    },
-    {
-      slug: 'systems-queue-benchmark',
-      code: 'RT-01',
-      name: 'High-Throughput Concurrent Queue',
-      discipline: 'Backend engineering',
-      status: 'Benchmarked systems library',
-      live: false,
-      role: 'Systems engineer',
-      tagline:
-        'High-throughput bounded concurrent queue in Rust/C++ with reproducible benchmark reporting against standard library equivalents.',
-      stack: [
-        'Rust',
-        'C++',
-        'Atomic primitives',
-        'Cache-line padding',
-        'Criterion',
-        'Lock-free algorithms',
-      ],
-      links: [],
-      problem:
-        'Standard synchronization primitives like mutex-guarded queues suffer catastrophic throughput collapse under high thread contention due to context switching, cache invalidation storms, and kernel lock arbitration.',
-      architecture:
-        'Bounded lock-free concurrent ring buffer implemented with atomic memory orderings (Acquire/Release) and cache-line padding (64 bytes) to prevent false sharing between producer and consumer indices. Verified against standard library Mutex<VecDeque> with reproducible Criterion benchmarks.',
-      tradeoff:
-        'Lock-free algorithms demand rigorous reasoning about memory models and hardware reordering, sacrificing unbounded buffer growth for predictable, deterministic zero-allocation throughput.',
-      adr: {
-        code: 'ADR-019',
-        title: 'Cache-line padded atomic ring buffer over mutex locking',
-        decision:
-          'Implement head and tail indices with atomic instructions and 64-byte padding to prevent cache-line contention.',
-        consequence:
-          'Maintains ultra-low latency and predictable p99 throughput under multi-threaded contention; buffer capacity is bounded at initialization.',
-      },
-      facts: [
-        {
-          label: 'Systems implementation',
-          items: [
-            'Zero allocation during runtime execution',
-            'Cache-line aligned atomics preventing false sharing',
-            'Formal memory orderings (Acquire/Release)',
-            'Criterion benchmark harness with latency distribution',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Reproducible benchmark suite documenting multi-fold throughput improvement and sub-microsecond p99 latency versus standard mutex baselines.',
-        },
-      ],
-      scopeNote:
-        'Low-level systems programming implementation in Rust and C++. Benchmarked with reproducible profiling suites; source and performance charts available on request.',
-    },
-    {
-      slug: 'offline-sync-engine',
-      code: 'DAT-01',
-      name: 'Offline-First Sync Engine',
-      discipline: 'Product engineering',
-      status: 'Verified client engine',
-      live: false,
-      role: 'Frontend & distributed systems engineer',
-      tagline:
-        'Offline-first sync engine with local IndexedDB persistence, queued mutations, and deterministic conflict resolution.',
-      stack: [
-        'TypeScript',
-        'IndexedDB',
-        'Web Workers',
-        'Version Vectors',
-        'PostgreSQL',
-        'Vitest',
-      ],
-      links: [],
-      problem:
-        'Web applications designed exclusively for reliable internet connections drop unsaved user input during transit or spotty mobile connectivity, frustrating users and causing data corruption upon reconnect.',
-      architecture:
-        'Client-side data layer persisting all read models and state writes into IndexedDB. Outgoing mutations enter a transactional persistence queue that auto-replays upon network restoration. The server applies deterministic conflict resolution using version vectors and logged conflict audits.',
-      tradeoff:
-        'Offline-first design requires duplicating data models and validation logic between browser and server, but ensures instant, zero-latency local user interactions regardless of network conditions.',
-      adr: {
-        code: 'ADR-020',
-        title: 'IndexedDB mutation queue with version-vector resolution',
-        decision:
-          'Store all user actions immediately in local IndexedDB before background sync, resolving conflicts via version vectors.',
-        consequence:
-          'Application keeps the local queue usable offline; requires server-side conflict detection and state reconciliation logic.',
-      },
-      facts: [
-        {
-          label: 'Engine capabilities',
-          items: [
-            'Transactional IndexedDB local storage',
-            'Guaranteed at-least-once queued write replay',
-            'Version vector conflict detection',
-            'Background sync worker with exponential backoff',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Automated test simulating dual-client offline concurrent edits, network reconnection, and mathematical state convergence.',
-        },
-      ],
-      scopeNote:
-        'High-reliability offline-first web architecture. Verified through simulated network partitioning and concurrent conflict resolution test suites.',
-    },
-    {
-      slug: 'background-job-system',
-      code: 'QUE-01',
-      name: 'Resilient Background Job Queue',
-      discipline: 'Automation & commerce',
-      status: 'Verified queue system',
-      live: false,
-      role: 'Backend systems engineer',
-      tagline:
-        'Background job system with exponential backoff retries, idempotency keys, and dead-letter queue inspection.',
-      stack: [
-        'Node.js',
-        'TypeScript',
-        'BullMQ / Redis',
-        'PostgreSQL',
-        'Dead-Letter Queue',
-        'Vitest',
-      ],
-      links: [],
-      problem:
-        'Asynchronous tasks like email dispatch, external API calls, and heavy report generation inevitably face intermittent third-party outages. Without structured retries and dead-letter isolation, failed jobs get lost or crash worker queues.',
-      architecture:
-        'Queue system built on Redis/BullMQ with exponential backoff and jitter algorithms. Every job carries a unique idempotency key preventing duplicate execution. Permanently failed jobs route to an isolated Dead-Letter Queue (DLQ) paired with an operator inspection and replay interface.',
-      tradeoff:
-        'Managing dead-letter queues and persistent worker processes requires operational monitoring, but guarantees zero dropped jobs even during prolonged downstream outages.',
-      adr: {
-        code: 'ADR-021',
-        title: 'Idempotency keys with dead-letter queue isolation',
-        decision:
-          'Enforce unique idempotency keys per task and route exhausted retry attempts to a monitored Dead-Letter Queue.',
-        consequence:
-          'Prevents cascading failure loops and duplicate processing; enables safe manual or automated replay of isolated failed payloads.',
-      },
-      facts: [
-        {
-          label: 'Queue architecture',
-          items: [
-            'Exponential backoff with randomized jitter',
-            'Distributed idempotency key lock checks',
-            'Dead-Letter Queue isolation after max retries',
-            'Administrative job inspection and replay interface',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Chaos and fault-injection tests verifying that 100% of injected failures either succeed on retry or land cleanly in the DLQ with zero data loss.',
-        },
-      ],
-      scopeNote:
-        'Enterprise background job processing engine. Verified under heavy synthetic failure injection and concurrency stress tests.',
-    },
-    {
-      slug: 'secure-file-upload',
-      code: 'SEC-02',
-      name: 'Secure File Upload Service',
-      discipline: 'Backend engineering',
-      status: 'Verified security service',
-      live: false,
-      role: 'Security & backend engineer',
-      tagline:
-        'Secure file upload service with presigned URLs, server-side MIME/size validation, and expiring download tokens with threat model.',
-      stack: [
-        'Node.js',
-        'TypeScript',
-        'AWS S3 / Cloudflare R2',
-        'Presigned URLs',
-        'Malware scanning hooks',
-        'OWASP ASVS',
-      ],
-      links: [],
-      problem:
-        'Direct file uploads to application servers exhaust server memory, open vulnerabilities to malicious executable uploads, and expose private storage buckets to unauthorized access or bandwidth denial-of-service attacks.',
-      architecture:
-        'Two-stage presigned URL upload pipeline: client requests an upload ticket; server validates authenticated session, file size ceiling, and strict MIME whitelist before issuing a short-lived presigned PUT URL directly to S3/R2. Webhook triggers malware scanning before marking file available via signed, expiring GET URLs.',
-      tradeoff:
-        'Direct-to-storage presigned uploads require an asynchronous notification step to confirm file reception, but completely offload file streaming IO from application servers.',
-      adr: {
-        code: 'ADR-022',
-        title: 'Direct-to-storage presigned uploads with server-side ticketing',
-        decision:
-          'Issue short-lived presigned PUT and GET URLs with strict server-side metadata validation rather than streaming bytes through API servers.',
-        consequence:
-          'Protects application servers from buffer exhaustion; limits file accessibility through cryptographic token expiration.',
-      },
-      facts: [
-        {
-          label: 'Security controls',
-          items: [
-            'Short-lived presigned S3/R2 upload and download URLs',
-            'Server-side file size and MIME-type gating',
-            'Asynchronous malware scanning hook',
-            'Formal threat model documenting threat mitigations',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Test suite validating rejection of oversized files, mismatched MIME headers, and expired tokens, accompanied by a documented threat model.',
-        },
-      ],
-      scopeNote:
-        'Hardened file upload architecture conforming to OWASP ASVS guidelines. Complete with threat-modelling documentation and security test suites.',
-    },
-    {
-      slug: 'vector-hybrid-search',
-      code: 'SRC-01',
-      name: 'Vector Search with Hybrid Ranking',
-      discipline: 'AI infrastructure',
-      status: 'Verified search engine',
-      live: false,
-      role: 'Search & retrieval engineer',
-      tagline:
-        'Hybrid search combining PostgreSQL BM25 full-text search with pgvector similarity, fused via Reciprocal Rank Fusion.',
-      stack: [
-        'PostgreSQL',
-        'pgvector',
-        'Full-Text Search (tsvector)',
-        'Reciprocal Rank Fusion (RRF)',
-        'Python / TypeScript',
-      ],
-      links: [],
-      problem:
-        'Dense vector embeddings excel at semantic concepts but frequently fail on exact keywords, acronyms, and product SKUs. Traditional lexical search (BM25) understands exact terms but misses semantic synonyms. Systems need both.',
-      architecture:
-        'Dual-retrieval pipeline inside PostgreSQL: queries run simultaneously against a BM25 tsvector GIN index and a pgvector HNSW cosine index. Results are normalized and merged using Reciprocal Rank Fusion (RRF), delivering superior retrieval quality across both keyword-exact and semantic queries.',
-      tradeoff:
-        'Running dual query paths and executing rank fusion consumes slightly more CPU per search than single-index queries, but dramatically improves search recall and relevance.',
-      adr: {
-        code: 'ADR-023',
-        title: 'In-database Reciprocal Rank Fusion over separate search engines',
-        decision:
-          'Combine PostgreSQL native tsvector full-text search and pgvector similarity inside unified SQL queries using Reciprocal Rank Fusion.',
-        consequence:
-          'Eliminates the complexity and sync latency of maintaining an external search cluster while outperforming either method individually.',
-      },
-      facts: [
-        {
-          label: 'Search methodology',
-          items: [
-            'PostgreSQL GIN tsvector lexical indexing',
-            'pgvector HNSW cosine similarity indexing',
-            'Reciprocal Rank Fusion (RRF) normalization',
-            'Single-database zero-sync operational architecture',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Benchmark comparison table demonstrating quantifiable retrieval improvements of hybrid RRF over BM25-only and vector-only retrieval on a fixed query set.',
-        },
-      ],
-      scopeNote:
-        'Advanced retrieval and search ranking pipeline. Verified through empirical benchmark comparisons on structured domain query sets.',
-    },
-    {
-      slug: 'developer-cli-tool',
-      code: 'CLI-01',
-      name: 'Developer CLI Tool',
-      discipline: 'Product engineering',
-      status: 'Published npm package',
-      live: false,
-      role: 'Tooling & CLI engineer',
-      tagline:
-        'TypeScript command-line developer tool with subcommands, configuration management, colored interactive output, and shell completions.',
-      stack: [
-        'TypeScript',
-        'Node.js',
-        'Commander.js / Clipanion',
-        'Chalk',
-        'npm',
-        'GitHub Actions',
-      ],
-      links: [],
-      problem:
-        'Developer workflows often stall due to repetitive manual terminal commands, inconsistent team configuration files, and lack of automated validation across development environments.',
-      architecture:
-        'Modern TypeScript CLI published to npm. Features structured subcommand routing, config file discovery (YAML/JSON), terminal styling with accessible color fallbacks, automated shell completion generation (zsh/bash/fish), and a GitHub Actions release pipeline triggered on semantic version tags.',
-      tradeoff:
-        'Compiling TypeScript to bundled, fast-launching standalone JavaScript with zero startup lag requires careful dependency tree-shaking.',
-      adr: {
-        code: 'ADR-024',
-        title: 'Standalone bundled CLI distribution with automated completions',
-        decision:
-          'Bundle TypeScript source into a single minified executable script with built-in shell completion generation.',
-        consequence:
-          'Ensures sub-50ms cold-start execution times across platforms without requiring global dependencies.',
-      },
-      facts: [
-        {
-          label: 'CLI features',
-          items: [
-            'Hierarchical subcommands with argument parsing',
-            'Configuration file discovery with validation',
-            'Automated shell completion scripts (zsh/bash)',
-            'Automated GitHub Actions CI/CD npm publishing',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Packaged npm distribution with detailed README, automated command unit tests, and semantic tag release workflow.',
-        },
-      ],
-      scopeNote:
-        'Developer productivity command-line tool. Built and automated with continuous testing and semantic release pipelines.',
-    },
-    {
-      slug: 'accessible-design-system',
-      code: 'DS-01',
-      name: 'Accessible UI Design System',
-      discipline: 'Product engineering',
-      status: 'Verified component library',
-      live: false,
-      role: 'Frontend systems engineer',
-      tagline:
-        'Accessible React component library with Radix primitives, Tailwind design tokens, Storybook documentation, and automated axe testing.',
-      stack: [
-        'React',
-        'TypeScript',
-        'Radix UI',
-        'Tailwind CSS',
-        'Storybook',
-        'axe-core',
-        'Playwright',
-      ],
-      links: [],
-      problem:
-        'Fast-moving engineering teams build inconsistent, inaccessible user interfaces that fail WCAG standards, break keyboard navigation, and degrade screen-reader experiences.',
-      architecture:
-        'Comprehensive design system engineered around headless Radix UI accessible primitives and Tailwind CSS design tokens. Features full ARIA semantics, keyboard focus traps, Storybook documentation with component state variants, and automated axe-core accessibility regression tests in CI.',
-      tradeoff:
-        'Strict adherence to WCAG 2.1 AA accessibility guidelines requires upfront design constraints for contrast and focus states, but ensures universal usability.',
-      adr: {
-        code: 'ADR-025',
-        title: 'Headless unstyled primitives with tokenized Tailwind styling',
-        decision:
-          'Build component foundations on Radix UI primitives to ensure battle-tested ARIA compliance, applying custom design tokens via Tailwind.',
-        consequence:
-          'Guarantees 100% keyboard accessibility and screen-reader support while allowing full visual flexibility.',
-      },
-      facts: [
-        {
-          label: 'Design system components',
-          items: [
-            'Headless Radix UI keyboard-navigable primitives',
-            'Tailwind CSS design token system',
-            'Interactive Storybook documentation catalog',
-            'Automated axe accessibility test integration in CI',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Documented Storybook catalog, zero-violation axe accessibility test reports in CI, and 100 Lighthouse performance/accessibility scores.',
-        },
-      ],
-      scopeNote:
-        'Accessible frontend design system. Verified by automated CI accessibility scanners and compliance test suites.',
-    },
-    {
-      slug: 'realtime-collaborative-editor',
-      code: 'COL-01',
-      name: 'Real-Time Collaborative Editor',
-      discipline: 'Product engineering',
-      status: 'Verified CRDT editor',
-      live: false,
-      role: 'Full-stack engineer',
-      tagline:
-        'Real-time collaborative text editor using Conflict-free Replicated Data Types (Yjs) over WebSockets with presence awareness.',
-      stack: [
-        'TypeScript',
-        'React',
-        'Yjs (CRDT)',
-        'WebSockets',
-        'Node.js',
-        'Vitest',
-      ],
-      links: [],
-      problem:
-        'Concurrent multi-user document editing without central lockstep arbitration causes race conditions, overwritten keystrokes, and out-of-order text corruption.',
-      architecture:
-        'Collaborative editing engine utilizing Conflict-free Replicated Data Types (CRDTs via Yjs) synchronized over WebSocket channels. Tracks real-time user presence, cursor locations, and document revision histories, guaranteeing mathematical eventual consistency across all distributed clients without server locks.',
-      tradeoff:
-        'CRDT data structures maintain operation history metadata, increasing memory overhead compared to plain strings, but guarantee peer convergence under any network latency or partition.',
-      adr: {
-        code: 'ADR-026',
-        title: 'CRDT-based synchronization over operational transformation',
-        decision:
-          'Use Yjs CRDTs for local-first peer synchronization rather than complex central Operational Transformation (OT) servers.',
-        consequence:
-          'Enables offline editing and p2p convergence without a central server lock bottleneck.',
-      },
-      facts: [
-        {
-          label: 'Editor features',
-          items: [
-            'Yjs CRDT state synchronization',
-            'Real-time multi-user cursor and presence indicators',
-            'WebSocket transport layer with heartbeat recovery',
-            'Document snapshot and undo/redo history',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Dual-user concurrent typing recording and property-based automated tests asserting identical state convergence after thousands of random concurrent edits.',
-        },
-      ],
-      scopeNote:
-        'Real-time collaborative document editing architecture. Verified by automated concurrent-edit property tests and convergence fuzzing.',
-    },
-    {
-      slug: 'esp32-telemetry-pipeline',
-      code: 'EDGE-03',
-      name: 'ESP32 IoT Telemetry Pipeline',
-      discipline: 'Embedded systems',
-      status: 'Verified IoT pipeline',
-      live: false,
-      role: 'Embedded & backend engineer',
-      tagline:
-        'ESP32-to-cloud telemetry pipeline with MQTT ingestion, TimescaleDB time-series storage, and browser telemetry dashboard.',
-      stack: [
-        'ESP32',
-        'C++ (Arduino/ESP-IDF)',
-        'MQTT',
-        'TimescaleDB',
-        'PostgreSQL',
-        'Chart.js',
-        'Watchdog',
-      ],
-      links: [],
-      problem:
-        'Remote IoT sensors face unstable WiFi connectivity, memory exhaustion, and silent firmware freezes, requiring resilient telemetry streaming and autonomous hardware watchdog recovery.',
-      architecture:
-        'ESP32 firmware reads multi-sensor payloads and publishes structured JSON packets over MQTT with TLS. A backend ingestion microservice consumes the message broker and writes to TimescaleDB time-series hyper-tables, visualized via a responsive real-time browser chart. Hardware watchdog timers autonomously reset the microcontroller on lockup.',
-      tradeoff:
-        'TLS encryption and MQTT keep-alives consume additional microcontroller RAM and battery, but guarantee tamper-proof sensor telemetry.',
-      adr: {
-        code: 'ADR-027',
-        title: 'MQTT over HTTP with hardware watchdog supervision',
-        decision:
-          'Use lightweight MQTT protocol for streaming telemetry paired with hardware task watchdog timers on the ESP32.',
-        consequence:
-          'Minimizes network bandwidth and automatically recovers from hardware or network hangs without manual intervention.',
-      },
-      facts: [
-        {
-          label: 'IoT pipeline features',
-          items: [
-            'ESP32 firmware with hardware watchdog timer',
-            'MQTT message broker with TLS authentication',
-            'TimescaleDB hyper-table time-series storage',
-            'Real-time WebSocket/Chart.js telemetry dashboard',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Demonstrated video recording of sensor streaming to live chart, with automated watchdog reset test confirming recovery after simulated loop hang.',
-        },
-      ],
-      scopeNote:
-        'End-to-end embedded IoT telemetry and cloud visualization pipeline. Verified with hardware watchdog recovery and continuous sensor streaming.',
-    },
-    {
-      slug: 'auzbiz',
-      code: 'SYS-03',
-      name: 'AUZBIZ',
-      discipline: 'Product engineering',
-      status: 'Live platform',
-      live: true,
-      role: 'Full-stack engineer',
-      tagline:
-        'Travel-services web application covering enquiries, fare analysis, tours, visa information and an administrative content interface.',
-      stack: [
-        'Next.js 16',
-        'React 19',
-        'TypeScript',
-        'Tailwind CSS 4',
-        'NextAuth',
-      ],
-      links: [
-        {
-          label: 'Visit the live platform',
-          href: 'https://www.auzbizgroup.com',
-        },
-        {
-          label: 'View source',
-          href: 'https://github.com/mueezahmed455/AuzBiz-website',
-        },
-      ],
-      problem:
-        'Travel operators need one customer-facing experience for discovery, structured enquiries and operational content. Disconnected pages make both the customer journey and the admin workflow harder to reason about.',
-      architecture:
-        'A Next.js App Router application with React and TypeScript. Its routes include flight and enquiry APIs, content and upload endpoints, authentication and administrative screens for managing tours and posts. This is a broader application codebase rather than a static landing page.',
-      tradeoff:
-        'The application covers a wide surface — customer journeys, quote requests, content and admin tooling. The codebase is available for inspection; a live deployment and production usage are not asserted.',
-      adr: {
-        code: 'ADR-004',
-        title: 'Route handlers as the trust boundary',
-        decision:
-          'Validate enquiry, upload and content mutations on the server rather than relying on client-side checks.',
-        consequence:
-          'The admin and customer surfaces share one validation model, and the client is never treated as a source of truth.',
-      },
-      facts: [
-        {
-          label: 'Stack',
-          items: [
-            'Next.js 16 App Router',
-            'React 19 + TypeScript',
-            'Tailwind CSS 4',
-            'NextAuth',
-            'API route handlers',
-            'Administrative content workflows',
-          ],
-        },
-        {
-          label: 'Engineering focus',
-          text: 'Customer journeys · enquiry capture · structured content · sample fare information · operational admin tools',
-        },
-      ],
-      scopeNote:
-        'The application is live at auzbizgroup.com and the source is public. Production traffic, conversion and operational scale are not asserted by this portfolio.',
-    },
-    {
-      slug: 'phishswipe',
-      code: 'SEC-01',
-      name: 'PhishSwipe',
-      discipline: 'Security education',
-      status: 'Live browser prototype',
-      live: true,
-      role: 'Creator',
-      tagline:
-        'Swipe-based phishing-awareness game with 12 fictional scenarios, keyboard and touch controls, and browser-local profiles.',
-      stack: [
-        'HTML',
-        'CSS',
-        'Vanilla JavaScript',
-        'Local storage',
-        'GitHub Pages workflow',
-      ],
-      links: [
-        {
-          label: 'Play the live prototype',
-          href: 'https://mueezahmed455.github.io/phishswipe.github.io/',
-        },
-        {
-          label: 'View source',
-          href: 'https://github.com/mueezahmed455/phishswipe.github.io',
-        },
-      ],
-      problem:
-        'Security training is often passive. PhishSwipe makes the judgement active: inspect a message, decide whether it is safe, then learn which signals support the answer.',
-      architecture:
-        'A dependency-free static application built with HTML, CSS and vanilla JavaScript. Scenario metadata lives in the repository; profile details and the local leaderboard stay in the current browser. There is no account, database or server-side score service in this version.',
-      tradeoff:
-        'Zero external dependencies guarantee portability and offline resilience, at the cost of centralised enterprise telemetry. That trade is explicit rather than accidental.',
-      adr: {
-        code: 'ADR-003',
-        title: 'Zero-dependency client runtime',
-        decision:
-          'Ship a static bundle with local scoring instead of adding a database or third-party auth layer.',
-        consequence:
-          'Instant cold start and no server-side attack surface, but no cross-device history or organisational reporting.',
-      },
-      facts: [
-        {
-          label: 'Documented features',
-          items: [
-            '12 fictional email and SMS scenarios',
-            'Pointer and touch drag gestures',
-            'Keyboard and button controls',
-            'Evidence-led feedback',
-            '10-question rounds and score breakdown',
-            'Browser-local profile and history',
-          ],
-        },
-        {
-          label: 'Safety boundary',
-          text: 'Scenario domains are reserved examples, displayed as inert text. The app is an educational prototype, not a phishing detection service or a substitute for organisational controls.',
-        },
-      ],
-      scopeNote:
-        'Live on GitHub Pages and public on GitHub. The application is an educational prototype with fictional scenarios; no organisational reporting, analytics or production security claim is made.',
-    },
-    {
-      slug: 'geo-sense',
-      code: 'EDGE-01',
-      name: 'Geo-Sense Africa',
-      discipline: 'Embedded systems',
-      status: 'Hackathon prototype',
-      role: 'Hardware & firmware engineer (team)',
-      tagline:
-        'Dual-board multi-hazard sensing prototype with telemetry over serial, EMA-smoothed risk logic, a local WiFi dashboard and watchdog recovery.',
-      stack: [
-        'C++',
-        'Arduino',
-        'ESP32',
-        'Sensor fusion',
-        'WiFi',
-        'WebServer',
-        'Chart.js',
-      ],
-      links: [
-        {
-          label: 'View source & build notes',
-          href: 'https://github.com/mueezahmed455/hack-keele-hackathon',
-        },
-      ],
-      problem:
-        'Early warning in low-connectivity settings cannot depend on a cloud round trip. The prototype asks whether two inexpensive boards can sense flood, drought, landslide and motion precursors, present them locally and raise an alarm without a network.',
-      architecture:
-        'An Arduino Uno slave samples water level, thermistor temperature, tilt interrupts and a calibration potentiometer, then streams a compact serial packet to an ESP32 master. The ESP32 fuses those readings with DHT11, ultrasonic, soil and PIR inputs, applies EMA smoothing and risk thresholds, hosts a local WiFi access point and dashboard, and drives OLED/LCD displays plus servo, relay and buzzer alerts. Watchdog timers and fail-safe states keep both boards recoverable.',
-      tradeoff:
-        'Local-first design works without cloud connectivity but has no fleet management, remote history or certified calibration. The sensing is prototype-grade, and the alert logic is not a substitute for civil-protection infrastructure.',
-      adr: {
-        code: 'ADR-007',
-        title: 'Keep detection and alerting on-device',
-        decision:
-          'Run sensor fusion, risk thresholds and the alarm path locally instead of making the cloud a dependency for warning people.',
-        consequence:
-          'The system remains useful when connectivity fails, but updates, monitoring and multi-site coordination require another layer that the prototype does not include.',
-      },
-      facts: [
-        {
-          label: 'Hazard inputs',
-          items: [
-            'Flood: water level and ultrasonic distance',
-            'Drought: soil moisture, air temperature and thermistor',
-            'Landslide: hardware tilt interrupt',
-            'Motion: PIR intrusion signal',
-          ],
-        },
-        {
-          label: 'Firmware & interface',
-          items: [
-            'ESP32 master + Arduino Uno slave',
-            'Serial telemetry protocol',
-            'EMA filtering and watchdog recovery',
-            'Local WiFi dashboard with Chart.js',
-          ],
-        },
-      ],
-      scopeNote:
-        'Hack Keele 2026 winning team prototype. The repository includes firmware, a wiring guide and build photographs. This is an educational hardware prototype, not a certified, field-deployed safety system.',
-    },
-    {
-      slug: 'autonomous-quadcopter',
-      code: 'EDGE-02',
-      name: 'Autonomous Quadcopter',
-      discipline: 'Embedded systems',
-      status: 'In development',
-      live: false,
-      role: 'Hardware & autonomy engineer',
-      tagline:
-        'Autonomous aerial platform integrating Raspberry Pi 5, Pixhawk flight controller, Hailo-8L NPU and Python for edge perception and flight control.',
-      stack: [
-        'Raspberry Pi 5',
-        'Pixhawk',
-        'Hailo-8L NPU',
-        'Python',
-        'MAVLink',
-        'OpenCV',
-      ],
-      links: [],
-      problem:
-        'Autonomous aerial navigation in GPS-denied or low-bandwidth environments requires high-throughput neural inference for visual odometry and obstacle avoidance without the latency or unreliability of cloud offloading.',
-      architecture:
-        'A Pixhawk flight controller handles low-level sensor fusion, PID attitude control and motor actuation, interfacing over high-speed MAVLink telemetry with a Raspberry Pi 5 companion computer. A Hailo-8L M.2 NPU accelerates real-time object detection and spatial reasoning in Python.',
-      tradeoff:
-        'Onboard NPU acceleration enables low-latency perception at 26 TOPS, but requires careful thermal management, power distribution budgeting and rigorous payload balancing.',
-      adr: {
-        code: 'ADR-011',
-        title: 'Companion computer with dedicated edge NPU',
-        decision:
-          'Offload visual perception and autonomy algorithms from the flight controller to a Raspberry Pi 5 coupled with a Hailo-8L NPU.',
-        consequence:
-          'Protects critical flight stabilization loops on the Pixhawk from computational overload while enabling high-framerate neural inference at the edge.',
-      },
-      facts: [
-        {
-          label: 'Hardware stack',
-          items: [
-            'Pixhawk flight controller with ArduPilot/PX4',
-            'Raspberry Pi 5 companion SBC',
-            'Hailo-8L NPU (up to 26 TOPS)',
-            'High-speed UART/MAVLink telemetry interface',
-          ],
-        },
-        {
-          label: 'Autonomy & perception',
-          text: 'Real-time obstacle detection · visual depth estimation · companion telemetry loop · failsafe return-to-launch logic',
-        },
-      ],
-      scopeNote:
-        'In development as an autonomous aerial systems platform. Sensor integration, NPU pipelines and MAVLink telemetry loops are tested on ground testbenches before flight trials; no public flight logs are claimed.',
-    },
-    {
-      slug: 'spectra-gnn',
-      code: 'RES-01',
-      name: 'SPECTRA-GNN',
-      discipline: 'Applied research',
-      status: 'In revision',
-      role: 'Independent researcher',
-      tagline:
-        'Independent research paper on fairness in temporal graph neural networks, using Lyapunov stability theory and spectral graph methods. Targeting IEEE TNNLS or FAccT. In revision following detailed lecturer feedback.',
-      stack: [
-        'Graph neural networks',
-        'Temporal graph learning',
-        'Fairness metrics',
-        'Lyapunov stability',
-        'Spectral graph methods',
-      ],
-      links: [],
-      problem:
-        'The paper investigates algorithmic fairness in dynamic and temporal graph neural networks, where topology and node attributes evolve over time. Traditional static fairness constraints fail under continuous distribution shifts and evolving graph neighborhoods.',
-      architecture:
-        'Formulates temporal graph representations using spectral graph theory combined with Lyapunov stability criteria to establish verifiable bounds on disparate impact across continuous time steps without degrading link-prediction utility.',
-      tradeoff:
-        'Lyapunov fairness bounds constrain representation drift at the cost of requiring temporal graph snapshots and continuous spectral matrix updates.',
-      adr: {
-        code: 'NOTE-001',
-        title: 'Theoretical formulation and lecturer feedback revision',
-        decision:
-          'Target IEEE TNNLS / FAccT and incorporate lecturer feedback on Lyapunov stability proofs before public dissemination.',
-        consequence:
-          'The work is maintained as an active research manuscript under revision, avoiding premature publication claims before formal review.',
-      },
-      facts: [
-        {
-          label: 'Status & targeting',
-          items: [
-            'Independent research paper',
-            'In revision following detailed lecturer feedback',
-            'Targeting IEEE TNNLS or FAccT',
-            'Fairness in temporal graph learning',
-          ],
-        },
-        {
-          label: 'Theoretical tools',
-          text: 'Lyapunov stability theory · spectral graph methods · temporal graph neural networks · disparate impact metrics',
-        },
-      ],
-      scopeNote:
-        'Independent research paper currently in revision following lecturer feedback. It is targeting IEEE TNNLS or FAccT; no claim of accepted or peer-reviewed publication is made prior to formal review.',
-    },
-    {
-      slug: 'webuyanyvehicle',
-      code: 'BCK-01',
-      name: 'WeBuyAnyVehicle',
-      discipline: 'Backend engineering',
-      status: 'Live platform',
-      live: true,
-      role: 'Backend & full-stack engineer',
-      tagline:
-        'A serverless vehicle-buying platform: PostgreSQL-backed valuations, JWT admin sessions, asynchronous email through QStash, Redis rate limiting and production security headers.',
-      stack: [
-        'Python',
-        'Flask',
-        'PostgreSQL',
-        'JWT',
-        'Vercel',
-        'QStash',
-        'Redis',
-        'Sentry',
-      ],
-      links: [
-        {
-          label: 'Visit the live platform',
-          href: 'https://webuyanyvehicle.vercel.app',
-        },
-        {
-          label: 'View source',
-          href: 'https://github.com/mueezahmed455/webuyanycar',
-        },
-      ],
-      problem:
-        'A vehicle-buying flow needs more than a landing page. Quotes and contact enquiries have to be stored, reviewed by an operator, attached to uploaded images and acknowledged by email. On a serverless host, that means designing around stateless functions, pooled database connections, cold starts and a 30-second execution ceiling.',
-      architecture:
-        'A Flask application runs as a single Vercel Python function behind explicit rewrites. PostgreSQL stores quotes, contacts and admin records through pooled psycopg2 connections. Admin sessions use JWT in httpOnly cookies; uploads are validated with Pillow and stored in Vercel Blob. QStash handles asynchronous email with an SMTP fallback, Flask-Limiter applies Redis-backed limits, and structured JSON logs plus optional Sentry cover operations. Security headers, CSP, HSTS, CSRF tokens and input sanitisation sit around the request path.',
-      tradeoff:
-        'One function keeps routing and deployment simple, but concentrates cold-start cost, memory and timeout risk in one place. The admin model is intentionally single-role rather than multi-tenant. QStash adds reliable delivery without a separate worker fleet, at the cost of another managed dependency.',
-      adr: {
-        code: 'ADR-005',
-        title: 'Use managed primitives at the serverless edge',
-        decision:
-          'Keep the runtime stateless and lean on PostgreSQL, Blob, QStash and Redis rather than operating a separate application server and queue.',
-        consequence:
-          'The deployment stays small and reproducible, but the system inherits the limits and failure modes of its managed providers. Connection pooling and idempotent callbacks become part of the design, not an afterthought.',
-      },
-      facts: [
-        {
-          label: 'Runtime & data',
-          items: [
-            'Flask 3 on Vercel Python functions',
-            'PostgreSQL / Neon with pooled psycopg2 connections',
-            'JWT sessions in httpOnly cookies',
-            'Vercel Blob image storage',
-          ],
-        },
-        {
-          label: 'Operational controls',
-          items: [
-            'QStash async email with SMTP fallback',
-            'Redis-backed rate limiting through Flask-Limiter',
-            'CSP, HSTS, CSRF and input sanitisation',
-            'Structured JSON logs with optional Sentry',
-          ],
-        },
-      ],
-      scopeNote:
-        'Live at webuyanyvehicle.vercel.app; the repository is public under a proprietary licence. Production secrets are not included. No transaction volume, conversion rate or uptime figure is claimed.',
+        'Private repository staged for upload. Metrics evaluate fixed domain test sets; scores are dataset-specific and not presented as universal model benchmarks.',
     },
     {
       slug: 'kebab-lab',
-      code: 'AUT-01',
+      code: 'COM-01',
       name: 'The Kebab Lab',
       discipline: 'Automation & commerce',
       status: 'Live product',
       live: true,
       role: 'Full-stack engineer',
       tagline:
-        'A restaurant commerce system with server-side price validation, signed Stripe webhooks and an order status history. Delivered as a commercial full-stack package.',
+        'Full-stack restaurant commerce platform on Next.js 16, Supabase and Stripe PaymentIntents with server-side re-pricing, postcode RPCs, signed webhooks and kitchen queue.',
       stack: [
         'Next.js 16',
         'React 19',
@@ -1759,501 +1145,780 @@ export const profile: Profile = {
       ],
       links: [
         {
-          label: 'Visit the live product',
+          label: 'Visit live product',
           href: 'https://kebab-lab.vercel.app',
         },
         {
-          label: 'View source',
+          label: 'View GitHub source',
           href: 'https://github.com/mueezahmed455/kebab-labs-main',
         },
       ],
+      repo: {
+        slug: 'mueezahmed455/kebab-labs-main',
+        visibility: 'public',
+        href: 'https://github.com/mueezahmed455/kebab-labs-main',
+        primaryLanguage: 'TypeScript',
+        note: 'Public repository on GitHub',
+      },
+      diagram: {
+        caption: 'Prices recompute on the server and paid state transitions exclusively via signature-verified Stripe webhooks.',
+        boundaryLabel: 'Authority: signed webhook state',
+        nodes: [
+          {
+            id: 'store',
+            label: 'Storefront UI',
+            detail: 'Menu, cart & tracking',
+            tier: 'ingress',
+          },
+          {
+            id: 'price',
+            label: 'Order API + Zod',
+            detail: 'Server re-pricing',
+            tier: 'control',
+          },
+          {
+            id: 'stripe',
+            label: 'Stripe Webhook',
+            detail: 'HMAC-verified event',
+            tier: 'control',
+          },
+          {
+            id: 'db',
+            label: 'Supabase Postgres',
+            detail: 'order_status_history',
+            tier: 'storage',
+          },
+          {
+            id: 'kds',
+            label: 'Kitchen Queue',
+            detail: 'Live prep + Resend',
+            tier: 'compute',
+          },
+        ],
+        edges: [
+          { from: 'store', to: 'price', label: 'POST order draft' },
+          { from: 'price', to: 'db', label: 'validated totals' },
+          { from: 'stripe', to: 'db', label: 'idempotent paid mark' },
+          { from: 'db', to: 'kds', label: 'queue dispatch' },
+        ],
+      },
       problem:
-        'Direct ordering breaks when the website, payment provider and kitchen disagree about an order. The system needs one source of truth from menu selection through payment to fulfilment, including delivery rules, promo limits and a queue the kitchen can work from.',
+        'Direct ordering breaks when client carts, payment redirects, and kitchen displays disagree about totals or paid state. Client-submitted prices cannot be trusted, and browser redirects cannot confirm settlement.',
       architecture:
-        'Next.js App Router with Supabase Auth, Postgres and Storage. Route handlers create orders, validate delivery postcodes through a database function, re-price every line against menu tables and recompute promo discounts server-side. Stripe PaymentIntents collect payment; a signature-verified webhook checks the amount, marks the order paid only once, writes order_status_history and triggers customer email through Resend. Kitchen and admin surfaces read the same order state, with a rate limiter and Zod schemas protecting the write path.',
+        'Next.js App Router backed by Supabase Auth and PostgreSQL. Order creation routes validate delivery postcodes through a database RPC, re-price every line item against authoritative menu tables, and check promo usage limits. Stripe PaymentIntents handle collection, and a signature-verified idempotent webhook writes order_status_history and triggers confirmation email via Resend.',
       tradeoff:
-        'Supabase and Stripe remove a large amount of undifferentiated infrastructure, but they make the app depend on their auth, database and payment semantics. Webhook idempotency, local secret management and replay testing are mandatory. The build is a single-restaurant product, not a multi-tenant SaaS.',
+        'Relying on managed Supabase and Stripe minimizes operational overhead, while binding auth and webhook replay testing to those providers. The codebase is intentionally single-restaurant rather than multi-tenant.',
       adr: {
-        code: 'ADR-006',
-        title: 'Payment state is webhook-derived',
+        code: 'ADR-009',
+        title: 'Payment state is derived exclusively from signed webhooks',
         decision:
-          'Treat the signed Stripe webhook as the authority for paid state, never the client redirect.',
+          'Treat verified Stripe webhook deliveries—never client redirect callbacks—as the single authority transitioning orders to paid state.',
         consequence:
-          'The client cannot mark an order paid by navigating back. The cost is a harder local development loop and the need to reconcile missed or duplicated events.',
+          'Clients cannot spoof paid status by manipulating return URLs; local development requires explicit webhook forwarding and replay tests.',
       },
       facts: [
         {
-          label: 'Customer & ops surfaces',
+          label: 'Surfaces & integrity',
           items: [
-            'Menu, cart and checkout',
-            'Account orders and tracking',
-            'Kitchen display',
-            'Admin menu, orders and analytics',
+            'Menu, cart, checkout & order tracking',
+            'Kitchen display & admin menu analytics',
+            'Server-side menu re-pricing & postcode RPC',
+            'Idempotent signed Stripe webhooks',
           ],
         },
         {
-          label: 'Integrity controls',
-          items: [
-            'Server-side menu re-pricing',
-            'Delivery postcode RPC',
-            'Promo validity and usage limits',
-            'Signed Stripe webhook with idempotency',
-            'order_status_history audit trail',
-          ],
+          label: 'Source & deployment',
+          text: 'Live at kebab-lab.vercel.app; public source on GitHub.',
         },
       ],
       scopeNote:
-        'Live at kebab-lab.vercel.app; source is public. Transaction flows require Supabase, Stripe and Resend environment keys. The menu and restaurant content are demo data; no revenue or order-volume claim is made.',
+        'Live deployment with public source. Menu items represent demo data; transactional email and payment settlement require Supabase, Stripe, and Resend credentials.',
     },
     {
-      slug: 'dragon-tech',
-      code: 'COM-01',
-      name: 'Dragon-Tech',
-      discipline: 'Automation & commerce',
-      status: 'Live storefront prototype',
+      slug: 'webuyanyvehicle',
+      code: 'BCK-03',
+      name: 'WeBuyAnyVehicle',
+      discipline: 'Backend engineering',
+      status: 'Live platform',
       live: true,
-      role: 'Storefront & frontend engineer',
+      role: 'Backend & full-stack engineer',
       tagline:
-        'A technology storefront with Firebase Authentication, Firestore, synced carts, admin operations and a Stripe test-mode integration, using vanilla JavaScript.',
+        'Serverless vehicle valuation platform on Python/Flask, pooled Neon PostgreSQL, Pillow-validated Blob uploads, QStash async email, Redis rate limits and strict security headers.',
       stack: [
+        'Python',
+        'Flask',
+        'PostgreSQL',
+        'JWT',
+        'QStash',
+        'Redis',
+        'Vercel Blob',
+      ],
+      links: [
+        {
+          label: 'Visit live platform',
+          href: 'https://webuyanyvehicle.vercel.app',
+        },
+        {
+          label: 'View GitHub source',
+          href: 'https://github.com/mueezahmed455/webuyanycar',
+        },
+      ],
+      repo: {
+        slug: 'mueezahmed455/webuyanycar',
+        visibility: 'public',
+        href: 'https://github.com/mueezahmed455/webuyanycar',
+        primaryLanguage: 'Python',
+        note: 'Public repository on GitHub (proprietary license)',
+      },
+      diagram: {
+        caption: 'Stateless Python function validates uploads, persists quotes via pooled Postgres connections, and offloads email to QStash.',
+        boundaryLabel: 'Edge: CSP, HSTS, CSRF & Redis limits',
+        nodes: [
+          {
+            id: 'web',
+            label: 'Quote / Admin UI',
+            detail: 'JWT httpOnly cookie',
+            tier: 'ingress',
+          },
+          {
+            id: 'guard',
+            label: 'Flask Security Layer',
+            detail: 'CSRF, Limiter, Pillow',
+            tier: 'control',
+          },
+          {
+            id: 'qstash',
+            label: 'QStash Email',
+            detail: 'Async + SMTP fallback',
+            tier: 'compute',
+          },
+          {
+            id: 'pg',
+            label: 'Neon Postgres + Blob',
+            detail: 'Pooled psycopg2 + images',
+            tier: 'storage',
+          },
+        ],
+        edges: [
+          { from: 'web', to: 'guard', label: 'HTTPS POST' },
+          { from: 'guard', to: 'pg', label: 'pooled write' },
+          { from: 'guard', to: 'qstash', label: 'async enqueue' },
+        ],
+      },
+      problem:
+        'A vehicle quote workflow requires durable storage, operator review, validated photo uploads, and reliable notification emails within stateless serverless execution limits and cold-start constraints.',
+      architecture:
+        'Runs Flask 3 as a Vercel Python serverless function backed by pooled psycopg2 connections to Neon PostgreSQL. Admin access uses httpOnly JWT cookies; image uploads are decoded and sanitized with Pillow before persisting to Vercel Blob. Redis-backed Flask-Limiter enforces request quotas alongside CSP, HSTS, and CSRF middleware; QStash dispatches email asynchronously with an SMTP fallback.',
+      tradeoff:
+        'Consolidating routes into a single serverless Python function keeps deployment reproducible, though cold-start latency and timeout headroom stay coupled to one bundle. Admin privileges are single-role by design.',
+      adr: {
+        code: 'ADR-010',
+        title: 'Managed edge primitives instead of a persistent worker fleet',
+        decision:
+          'Keep the Flask runtime stateless and delegate durable state, media, limits, and async email to Neon, Blob, Redis, and QStash.',
+        consequence:
+          'Zero long-running server administration; connection pooling and upstream fallback paths must be handled explicitly.',
+      },
+      facts: [
+        {
+          label: 'Operational controls',
+          items: [
+            'Flask 3 serverless API on Vercel',
+            'Pooled PostgreSQL (Neon) + Vercel Blob',
+            'QStash async email with SMTP fallback',
+            'Redis rate limits, CSP, HSTS, CSRF',
+          ],
+        },
+        {
+          label: 'Source & deployment',
+          text: 'Live at webuyanyvehicle.vercel.app; source visible under proprietary licence.',
+        },
+      ],
+      scopeNote:
+        'Live deployment with public repository access. Production secrets are excluded; no transaction volume or uptime SLA is asserted.',
+    },
+    {
+      slug: 'spectra-gnn',
+      code: 'RES-01',
+      name: 'SPECTRA-GNN',
+      discipline: 'Applied research',
+      status: 'Manuscript in revision',
+      live: false,
+      role: 'Independent researcher',
+      tagline:
+        'Independent research paper deriving Lyapunov stability bounds and spectral graph constraints on fairness drift in temporal graph neural networks.',
+      stack: [
+        'Python',
+        'Graph Neural Networks',
+        'Lyapunov Stability',
+        'Spectral Methods',
+        'PyTorch',
+      ],
+      links: [],
+      repo: {
+        slug: 'mueezahmed455/spectra-gnn',
+        visibility: 'private',
+        primaryLanguage: 'Python',
+        note: 'Private research repository — code releasing alongside manuscript submission',
+      },
+      diagram: {
+        caption: 'Discrete-time spectral snapshots feed a Lyapunov energy constraint to bound fairness drift across evolving graph steps.',
+        boundaryLabel: 'Constraint: Lyapunov stability bound',
+        nodes: [
+          {
+            id: 'snapshots',
+            label: 'Temporal Graphs',
+            detail: 'Evolving adjacency G(t)',
+            tier: 'ingress',
+          },
+          {
+            id: 'spectral',
+            label: 'Spectral Encoder',
+            detail: 'Eigen-structure layers',
+            tier: 'compute',
+          },
+          {
+            id: 'lyap',
+            label: 'Lyapunov Gate',
+            detail: 'Fairness drift bound',
+            tier: 'control',
+          },
+          {
+            id: 'eval',
+            label: 'Pareto Evaluation',
+            detail: 'Utility vs. disparity',
+            tier: 'storage',
+          },
+        ],
+        edges: [
+          { from: 'snapshots', to: 'spectral', label: 'snapshot stream' },
+          { from: 'spectral', to: 'lyap', label: 'embedding state' },
+          { from: 'lyap', to: 'eval', label: 'bounded disparity' },
+        ],
+      },
+      problem:
+        'Static fairness regularizers break on dynamic graphs because node neighborhoods and attribute distributions shift over time. Without stability criteria, interventions that satisfy parity at step t can amplify disparate impact at step t+k.',
+      architecture:
+        'Formulates temporal message passing using spectral graph representations paired with discrete-time Lyapunov stability conditions to constrain fairness drift across consecutive snapshots while monitoring link-prediction utility.',
+      tradeoff:
+        'Enforcing Lyapunov bounds requires tracking spectral snapshots across time windows and accepts tighter representation drift at the cost of extra matrix update work during training.',
+      adr: {
+        code: 'NOTE-001',
+        title: 'Revise theoretical proofs before public preprint release',
+        decision:
+          'Address detailed lecturer feedback on the stability assumptions and experimental protocol before publishing code or claiming acceptance.',
+        consequence:
+          'Kept explicitly labeled as an active manuscript in revision targeting IEEE TNNLS or FAccT.',
+      },
+      facts: [
+        {
+          label: 'Research scope',
+          items: [
+            'Fairness in temporal graph neural networks',
+            'Lyapunov stability drift bounds',
+            'Spectral graph regularization',
+            'In revision following lecturer feedback',
+          ],
+        },
+        {
+          label: 'Publication status',
+          text: 'Targeting IEEE TNNLS or FAccT. No peer-reviewed acceptance is claimed.',
+        },
+      ],
+      scopeNote:
+        'Independent research manuscript currently in revision. The experiment repository stays private until submission artifacts are finalized.',
+    },
+    {
+      slug: 'talon-flight-edge',
+      code: 'EMB-01',
+      name: 'Talon Flight Edge',
+      discipline: 'Embedded systems',
+      status: 'Private repo · Bench testing',
+      live: false,
+      role: 'Hardware & autonomy engineer',
+      tagline:
+        'Autonomous quadcopter companion stack isolating real-time Pixhawk stabilization from Raspberry Pi 5 + Hailo-8L NPU perception over supervised MAVLink UART.',
+      stack: [
+        'C++',
+        'Python',
+        'Pixhawk',
+        'MAVLink',
+        'Raspberry Pi 5',
+        'Hailo-8L NPU',
+      ],
+      links: [],
+      repo: {
+        slug: 'mueezahmed455/talon-flight-edge',
+        visibility: 'private',
+        primaryLanguage: 'C++',
+        note: 'Private repository — uploading MAVLink telemetry bridge & Hailo-8L pipeline',
+      },
+      diagram: {
+        caption: 'Hard-real-time attitude loops stay isolated on Pixhawk; companion perception runs asynchronously with heartbeat-supervised RTL.',
+        boundaryLabel: 'Safety: isolated flight controller',
+        nodes: [
+          {
+            id: 'cam',
+            label: 'Camera / Sensors',
+            detail: 'Onboard video feed',
+            tier: 'ingress',
+          },
+          {
+            id: 'npu',
+            label: 'Pi 5 + Hailo-8L',
+            detail: '26 TOPS edge inference',
+            tier: 'compute',
+          },
+          {
+            id: 'mav',
+            label: 'MAVLink Watchdog',
+            detail: 'Heartbeat + RTL gate',
+            tier: 'control',
+          },
+          {
+            id: 'fc',
+            label: 'Pixhawk FC',
+            detail: 'PID attitude & ESCs',
+            tier: 'storage',
+          },
+        ],
+        edges: [
+          { from: 'cam', to: 'npu', label: 'MIPI CSI' },
+          { from: 'npu', to: 'mav', label: 'nav waypoints' },
+          { from: 'mav', to: 'fc', label: 'UART MAVLink' },
+        ],
+      },
+      problem:
+        'Running neural vision workloads directly alongside flight-stabilization loops risks scheduling jitter that can destabilize an aircraft, while GPS-denied environments prevent relying on cloud inference links.',
+      architecture:
+        'Separates safety-critical PID stabilization onto a Pixhawk controller running ArduPilot/PX4 while delegating visual perception to a Raspberry Pi 5 companion computer accelerated by a Hailo-8L M.2 NPU. Communication crosses a supervised MAVLink UART bridge enforcing heartbeat timeouts and fallback return-to-launch behavior.',
+      tradeoff:
+        'Adding a dedicated companion computer and NPU increases payload mass, power draw, and thermal design requirements, but keeps neural crashes completely decoupled from flight attitude control.',
+      adr: {
+        code: 'ADR-011',
+        title: 'Hardware-separate perception from real-time stabilization',
+        decision:
+          'Never run vision inference on the flight controller MCU; treat companion commands as advisory inputs gated by MAVLink heartbeats.',
+        consequence:
+          'Vision process crashes degrade autonomy gracefully to stabilized hover or RTL rather than risking attitude-loop starvation.',
+      },
+      facts: [
+        {
+          label: 'Hardware & telemetry',
+          items: [
+            'Pixhawk flight controller (PID / ESCs)',
+            'Raspberry Pi 5 companion SBC',
+            'Hailo-8L NPU (26 TOPS nominal)',
+            'Heartbeat-supervised MAVLink UART link',
+          ],
+        },
+        {
+          label: 'Repository stage',
+          text: 'Private staging repository validated on ground testbenches prior to field flight trials.',
+        },
+      ],
+      scopeNote:
+        'Private repository staged for upload. Tested on bench rigs; no public flight-hour logs or autonomous certification claims are asserted.',
+    },
+    {
+      slug: 'geo-sense',
+      code: 'EMB-02',
+      name: 'Geo-Sense Africa',
+      discipline: 'Embedded systems',
+      status: '1st Place · Hack Keele 2026',
+      live: false,
+      role: 'Hardware & firmware engineer (team)',
+      tagline:
+        'Dual-board ESP32 + Arduino multi-hazard early-warning prototype with serial sensor fusion, EMA risk filtering, watchdog recovery and an offline local WiFi dashboard.',
+      stack: [
+        'C++',
+        'ESP32',
+        'Arduino Uno',
+        'Serial Fusion',
+        'EMA Filter',
+        'Chart.js',
+      ],
+      links: [
+        {
+          label: 'View GitHub source & build notes',
+          href: 'https://github.com/mueezahmed455/hack-keele-hackathon',
+        },
+      ],
+      repo: {
+        slug: 'mueezahmed455/hack-keele-hackathon',
+        visibility: 'public',
+        href: 'https://github.com/mueezahmed455/hack-keele-hackathon',
+        primaryLanguage: 'C++',
+        note: 'Public repository on GitHub',
+      },
+      diagram: {
+        caption: 'Dual-board sensing runs completely offline: Arduino samples sensors, ESP32 applies EMA risk logic and drives local alarms.',
+        boundaryLabel: 'Resilience: zero-cloud local AP',
+        nodes: [
+          {
+            id: 'uno',
+            label: 'Arduino Uno Slave',
+            detail: 'Water, tilt & thermistor',
+            tier: 'ingress',
+          },
+          {
+            id: 'esp',
+            label: 'ESP32 Master',
+            detail: 'EMA fusion + watchdog',
+            tier: 'control',
+          },
+          {
+            id: 'act',
+            label: 'Physical Alarms',
+            detail: 'OLED, servo, relay, buzzer',
+            tier: 'compute',
+          },
+          {
+            id: 'ap',
+            label: 'Local WiFi Dashboard',
+            detail: 'On-device Chart.js',
+            tier: 'storage',
+          },
+        ],
+        edges: [
+          { from: 'uno', to: 'esp', label: 'serial packet' },
+          { from: 'esp', to: 'act', label: 'threshold alarm' },
+          { from: 'esp', to: 'ap', label: 'local HTTP' },
+        ],
+      },
+      problem:
+        'Early warning for flood, drought, and landslide precursors in low-connectivity regions cannot depend on a cloud round trip before alerting nearby residents.',
+      architecture:
+        'An Arduino Uno samples water level, thermistor, tilt interrupts, and calibration inputs, streaming compact serial packets to an ESP32 master. The ESP32 fuses those feeds with DHT11, ultrasonic, soil, and PIR sensors using EMA smoothing and threshold states, hosts an offline WiFi dashboard, and drives OLED/LCD displays plus relay, servo, and buzzer outputs with hardware watchdog recovery.',
+      tradeoff:
+        'Keeping detection and alerting strictly on-device removes network dependencies, though it omits fleet telemetry, long-term cloud archives, and field-certified sensor calibration.',
+      adr: {
+        code: 'ADR-012',
+        title: 'Run sensor fusion and alarm logic strictly on-device',
+        decision:
+          'Process hazard precursors and trigger physical alarms locally on the ESP32 master without requiring internet access.',
+        consequence:
+          'Alerts stay functional during connectivity loss; multi-site coordination would require an optional upstream gateway.',
+      },
+      facts: [
+        {
+          label: 'Hazard channels',
+          items: [
+            'Flood: water level + ultrasonic distance',
+            'Drought: soil moisture + temperature',
+            'Landslide: hardware tilt interrupt',
+            'Motion: PIR intrusion trigger',
+          ],
+        },
+        {
+          label: 'Recognition',
+          text: '1st Place winning team prototype at Hack Keele 2026.',
+        },
+      ],
+      scopeNote:
+        'Public hackathon prototype with firmware, wiring notes, and build photographs. Educational hardware prototype, not certified civil-protection equipment.',
+    },
+    {
+      slug: 'auzbiz',
+      code: 'PRD-03',
+      name: 'AUZBIZ',
+      discipline: 'Product engineering',
+      status: 'Live platform',
+      live: true,
+      role: 'Full-stack engineer',
+      tagline:
+        'Travel-services web application built with Next.js 16, React 19, TypeScript and NextAuth covering enquiries, fare views, tours, visa content and admin management.',
+      stack: [
+        'Next.js 16',
+        'React 19',
+        'TypeScript',
+        'Tailwind CSS 4',
+        'NextAuth',
+      ],
+      links: [
+        {
+          label: 'Visit live platform',
+          href: 'https://www.auzbizgroup.com',
+        },
+        {
+          label: 'View GitHub source',
+          href: 'https://github.com/mueezahmed455/AuzBiz-website',
+        },
+      ],
+      repo: {
+        slug: 'mueezahmed455/AuzBiz-website',
+        visibility: 'public',
+        href: 'https://github.com/mueezahmed455/AuzBiz-website',
+        primaryLanguage: 'TypeScript',
+        note: 'Public repository on GitHub',
+      },
+      diagram: {
+        caption: 'Unified App Router boundary handles both customer enquiry flows and authenticated administrative content mutations.',
+        boundaryLabel: 'Boundary: NextAuth + route validation',
+        nodes: [
+          {
+            id: 'user',
+            label: 'Customer UI',
+            detail: 'Tours, fares & enquiries',
+            tier: 'ingress',
+          },
+          {
+            id: 'auth',
+            label: 'NextAuth Guard',
+            detail: 'Admin session boundary',
+            tier: 'control',
+          },
+          {
+            id: 'routes',
+            label: 'API Route Handlers',
+            detail: 'Enquiry & upload APIs',
+            tier: 'compute',
+          },
+          {
+            id: 'cms',
+            label: 'Content Store',
+            detail: 'Tours, posts & visas',
+            tier: 'storage',
+          },
+        ],
+        edges: [
+          { from: 'user', to: 'routes', label: 'POST enquiry' },
+          { from: 'auth', to: 'routes', label: 'verified session' },
+          { from: 'routes', to: 'cms', label: 'server mutation' },
+        ],
+      },
+      problem:
+        'Travel agencies often scatter tour listings, visa guides, quote forms, and content administration across disconnected tools, making updates slow and customer enquiries inconsistent.',
+      architecture:
+        'A Next.js 16 App Router application using React 19, TypeScript, and Tailwind CSS 4. Route handlers govern enquiry submissions, media uploads, and authenticated NextAuth administrative screens for managing tours and editorial content.',
+      tradeoff:
+        'Combining public discovery pages and admin tooling inside a single Next.js deployment simplifies validation and hosting, while coupling admin bundle hygiene to the main repository.',
+      adr: {
+        code: 'ADR-013',
+        title: 'Treat server route handlers as the mutation trust boundary',
+        decision:
+          'Validate enquiry, upload, and admin content mutations inside server route handlers rather than trusting client-side form checks.',
+        consequence:
+          'Public and internal surfaces share one server validation model with consistent error handling.',
+      },
+      facts: [
+        {
+          label: 'Application modules',
+          items: [
+            'Customer tours, visa guides & fare views',
+            'Validated enquiry & upload route handlers',
+            'NextAuth-protected admin management views',
+          ],
+        },
+        {
+          label: 'Source & deployment',
+          text: 'Live at auzbizgroup.com with public GitHub repository.',
+        },
+      ],
+      scopeNote:
+        'Live deployment and public source. No traffic, booking volume, or revenue metrics are published.',
+    },
+    {
+      slug: 'phishswipe',
+      code: 'SEC-02',
+      name: 'PhishSwipe',
+      discipline: 'Security engineering',
+      status: 'Live prototype',
+      live: true,
+      role: 'Creator',
+      tagline:
+        'Zero-dependency browser security trainer with 12 fictional email/SMS inspection scenarios, keyboard and touch controls, and signal-level feedback.',
+      stack: [
+        'JavaScript',
         'HTML',
         'CSS',
-        'Vanilla JavaScript',
-        'Firebase Auth',
-        'Firestore',
-        'Stripe.js',
-        'Service Worker',
+        'LocalStorage',
         'GitHub Pages',
       ],
       links: [
         {
-          label: 'Visit the live storefront',
+          label: 'Open live prototype',
+          href: 'https://mueezahmed455.github.io/phishswipe.github.io/',
+        },
+        {
+          label: 'View GitHub source',
+          href: 'https://github.com/mueezahmed455/phishswipe.github.io',
+        },
+      ],
+      repo: {
+        slug: 'mueezahmed455/phishswipe.github.io',
+        visibility: 'public',
+        href: 'https://github.com/mueezahmed455/phishswipe.github.io',
+        primaryLanguage: 'JavaScript',
+        note: 'Public repository on GitHub',
+      },
+      diagram: {
+        caption: 'Pure client-side execution: inert scenario fixtures stay local with zero external API calls or analytics.',
+        boundaryLabel: 'Boundary: zero-network static runtime',
+        nodes: [
+          {
+            id: 'fixtures',
+            label: 'Scenario Bank',
+            detail: '12 inert message samples',
+            tier: 'storage',
+          },
+          {
+            id: 'input',
+            label: 'Gesture / Key Input',
+            detail: 'Swipe, click or arrows',
+            tier: 'ingress',
+          },
+          {
+            id: 'eval',
+            label: 'Signal Evaluator',
+            detail: 'Evidence-led breakdown',
+            tier: 'control',
+          },
+          {
+            id: 'local',
+            label: 'Browser Storage',
+            detail: 'Local score history',
+            tier: 'storage',
+          },
+        ],
+        edges: [
+          { from: 'fixtures', to: 'eval', label: 'static JSON' },
+          { from: 'input', to: 'eval', label: 'verdict choice' },
+          { from: 'eval', to: 'local', label: 'score persist' },
+        ],
+      },
+      problem:
+        'Compliance slide decks rarely build active judgement when inspecting suspicious sender headers, urgent pretexts, or deceptive URLs.',
+      architecture:
+        'Built as a dependency-free static application in vanilla JavaScript, HTML, and CSS. All 12 fictional email and SMS scenarios render as inert text with reserved domains; touch drag, mouse, and keyboard controls feed instant signal-by-signal feedback stored exclusively in local storage.',
+      tradeoff:
+        'Eliminating backend infrastructure yields instant cold start and zero server attack surface, at the cost of no cross-device persistence or enterprise reporting dashboard.',
+      adr: {
+        code: 'ADR-014',
+        title: 'Zero-dependency static runtime with inert scenario domains',
+        decision:
+          'Ship the trainer as static assets with browser-local state and non-clickable reserved example URLs.',
+        consequence:
+          'Portable, safe to run offline, and free of tracking overhead; unsuitable for centralized organizational compliance tracking.',
+      },
+      facts: [
+        {
+          label: 'Interactive features',
+          items: [
+            '12 fictional email and SMS scenarios',
+            'Keyboard, pointer, and touch gesture input',
+            'Evidence-based feedback per message',
+            'Local-only score history',
+          ],
+        },
+        {
+          label: 'Source & deployment',
+          text: 'Live on GitHub Pages with public source.',
+        },
+      ],
+      scopeNote:
+        'Educational prototype running entirely in the browser. Not an automated phishing detection product.',
+    },
+    {
+      slug: 'dragon-tech',
+      code: 'COM-02',
+      name: 'Dragon-Tech',
+      discipline: 'Automation & commerce',
+      status: 'Live storefront prototype',
+      live: true,
+      role: 'Frontend engineer',
+      tagline:
+        'Static 17-SKU technology storefront with Firebase Auth, Firestore cart sync, custom security rules, service-worker caching and test-mode Stripe Elements checkout.',
+      stack: [
+        'JavaScript',
+        'Firebase Auth',
+        'Firestore',
+        'Stripe.js',
+        'Service Worker',
+      ],
+      links: [
+        {
+          label: 'Visit live storefront',
           href: 'https://mueezahmed455.github.io/ecommercestore.github.io/',
         },
         {
-          label: 'View source',
+          label: 'View GitHub source',
           href: 'https://github.com/mueezahmed455/ecommercestore.github.io',
         },
       ],
+      repo: {
+        slug: 'mueezahmed455/ecommercestore.github.io',
+        visibility: 'public',
+        href: 'https://github.com/mueezahmed455/ecommercestore.github.io',
+        primaryLanguage: 'JavaScript',
+        note: 'Public repository on GitHub',
+      },
+      diagram: {
+        caption: 'Static storefront syncs cart and admin state to Firestore behind security rules; checkout stops at test-mode payment methods.',
+        boundaryLabel: 'Boundary: Firestore rules (test-mode)',
+        nodes: [
+          {
+            id: 'browser',
+            label: 'Static Storefront',
+            detail: '17-SKU catalog + SW',
+            tier: 'ingress',
+          },
+          {
+            id: 'rules',
+            label: 'Firebase Rules',
+            detail: 'Auth + admin claim',
+            tier: 'control',
+          },
+          {
+            id: 'fs',
+            label: 'Firestore',
+            detail: 'Carts, reviews & orders',
+            tier: 'storage',
+          },
+          {
+            id: 'stripe',
+            label: 'Stripe Elements',
+            detail: 'Test-mode method only',
+            tier: 'compute',
+          },
+        ],
+        edges: [
+          { from: 'browser', to: 'rules', label: 'ID token' },
+          { from: 'rules', to: 'fs', label: 'scoped read/write' },
+          { from: 'browser', to: 'stripe', label: 'tokenize (test)' },
+        ],
+      },
       problem:
-        'A storefront has to keep catalogue, cart, account and order state coherent across reloads and devices. With static hosting and no framework, the browser is not just a view: it owns interaction state, synchronises with Firestore and has to fail safely when auth, network or payment steps do not complete.',
+        'Maintaining coherent catalog, cart, account, and admin views across reloads on static hosting requires careful synchronization between local browser storage and cloud security rules.',
       architecture:
-        'A multi-page static application with a 17-entry catalogue, a local cart and a Firestore-backed cart for signed-in users. Firebase Auth handles email/password sessions; Firestore rules scope users, carts, orders, reviews and coupons, with admin access gated by a custom claim. The interface includes product search and category filters, wishlist, product modal, reviews, referrals, notifications, i18n, an admin dashboard over users, orders and coupons, and a service worker with cache strategies. Checkout uses Stripe Elements in test mode to create a payment method and writes an order record; it does not capture a charge.',
+        'A multi-page vanilla JavaScript application with a 17-item catalog, service-worker caching, local-to-Firestore cart sync for signed-in users, reviews, referrals, and admin views gated by Firebase Auth custom claims. Checkout uses Stripe Elements strictly in test mode.',
       tradeoff:
-        'Static hosting and vanilla JavaScript keep the deployment portable, but the result is a large DOM-coupled surface: 21 JavaScript modules and roughly 6,000 lines, with cart state duplicated between local storage and Firestore. Firestore rules can protect documents; they cannot make a client-side payment authoritative. A production checkout needs a server-created PaymentIntent and a verified webhook, neither of which is part of this build.',
+        'Static hosting keeps deployment trivial, but client-side DOM coupling grows verbose (~21 modules) and cannot perform authoritative server-side payment capture. Real settlement requires a backend PaymentIntent and webhook pipeline (as implemented in The Kebab Lab).',
       adr: {
-        code: 'ADR-009',
-        title: 'Static storefront, Firebase-owned mutable state',
+        code: 'ADR-015',
+        title: 'Keep static prototype strictly bounded at test-mode checkout',
         decision:
-          'Serve the catalogue and interface from static hosting, and use Firebase Auth and Firestore for accounts, carts, orders and admin data instead of operating a custom application server.',
+          'Stop the client-only Stripe Elements flow at payment-method tokenization without faking server-side charge capture.',
         consequence:
-          'Deployment stays simple and cheap, but trust depends on client code plus security rules. Payment settlement and other privileged operations remain outside the current architecture.',
+          'Demonstrates Firebase rules and cart synchronization honestly while flagging real settlement as out of scope for static hosting.',
       },
       facts: [
         {
-          label: 'Commerce surfaces',
+          label: 'Storefront scope',
           items: [
-            '17-entry product catalogue with search and category filters',
-            'Local cart plus Firestore cart sync for signed-in users',
-            'Wishlist, product detail modal and reviews',
-            'Referrals, notifications and i18n',
-            'Admin views over users, orders and coupons',
-          ],
-        },
-        {
-          label: 'Runtime & boundary',
-          items: [
-            'Firebase Auth email/password sessions',
-            'Firestore security rules and admin custom claim',
-            'Stripe Elements test-mode payment method',
+            '17-SKU searchable catalog & filters',
+            'Local + Firestore cart synchronization',
+            'Admin views gated by custom claim',
             'Service-worker cache strategies',
-            'No charge capture, PaymentIntent or webhook settlement',
-          ],
-        },
-      ],
-      scopeNote:
-        'Live at mueezahmed455.github.io/ecommercestore.github.io and public on GitHub. The payment flow stops at test-mode payment-method creation; no charge, server-side settlement or production payment claim is made. The Dragon-AI assistant is deterministic keyword matching over the local catalogue, not a model-backed agent.',
-    },
-    {
-      slug: 'zero-trust-api-gateway',
-      code: 'SEC-03',
-      name: 'Zero-Trust API Gateway',
-      discipline: 'Security education',
-      status: 'Verified security build',
-      live: false,
-      role: 'Security & backend engineer',
-      tagline:
-        'Zero-trust edge gateway: mTLS service identity, short-lived JWTs, per-tenant rate limits, replay protection and a signed audit trail on every request.',
-      stack: [
-        'TypeScript',
-        'Fastify',
-        'mTLS',
-        'Redis',
-        'PostgreSQL',
-        'OpenTelemetry',
-        'Docker',
-      ],
-      links: [],
-      problem:
-        'Internal APIs protected only by a shared static key fail open the moment one service is compromised: stolen credentials replay across tenants, rate limits are global instead of per-caller, and no single log can prove which identity touched which record. A gateway must authenticate every hop, authorize every route and make every decision auditable.',
-      architecture:
-        'Fastify edge gateway terminating mutual TLS between services and verifying short-lived, audience-scoped JWTs from the identity provider. A declarative route policy table maps caller identity to allowed methods and tenant scopes; Redis-backed token-bucket limiters enforce per-tenant and per-key quotas, while nonce-stamped request IDs give idempotent replay protection. Every allow and deny decision is written to an append-only PostgreSQL audit log, and OpenTelemetry spans propagate caller identity end to end for incident tracing.',
-      tradeoff:
-        'Terminating mTLS and evaluating policy on every request adds single-digit milliseconds of gateway latency and requires automated certificate rotation, but it removes implicit trust between services and makes lateral movement visible instead of silent.',
-      adr: {
-        code: 'ADR-028',
-        title: 'Authenticate every hop with mTLS plus scoped JWTs',
-        decision:
-          'Require mutual TLS for service identity and short-lived audience-scoped JWTs for caller authorization, evaluated together at the gateway.',
-        consequence:
-          'A stolen token alone cannot impersonate a service and a stolen certificate alone cannot authorize a route; the cost is running a certificate rotation pipeline.',
-      },
-      facts: [
-        {
-          label: 'Gateway controls',
-          items: [
-            'Mutual TLS between every service hop',
-            'Short-lived audience-scoped JWT verification',
-            'Per-tenant token-bucket rate limiting in Redis',
-            'Nonce-stamped replay protection with idempotency keys',
           ],
         },
         {
-          label: 'Verification & proof',
-          text: 'Fault-injection suite replaying stolen tokens, expired certificates and cross-tenant requests — 100% denied and logged with caller identity, plus k6 load profile at gateway saturation.',
+          label: 'Source & deployment',
+          text: 'Live on GitHub Pages with public source on GitHub.',
         },
       ],
       scopeNote:
-        'Hardened gateway reference build verified with adversarial replay, expiry and cross-tenant test suites. Certificate authority wiring and production key custody are documented as operator responsibilities, not included claims.',
-    },
-    {
-      slug: 'supply-chain-attestor',
-      code: 'SEC-04',
-      name: 'Supply-Chain Attestor',
-      discipline: 'Security education',
-      status: 'Verified security pipeline',
-      live: false,
-      role: 'Security & DevOps engineer',
-      tagline:
-        'SLSA-style build provenance: SBOM generation, Sigstore signing and deployment-gate verification that refuses unsigned artifacts.',
-      stack: [
-        'GitHub Actions',
-        'Sigstore / Cosign',
-        'SBOM (SPDX)',
-        'Docker',
-        'TypeScript',
-        'OPA / Rego',
-      ],
-      links: [],
-      problem:
-        'Teams ship containers they cannot fully describe: base images drift, transitive dependencies hide CVEs, and nothing cryptographically binds a deployed image to the exact commit and workflow that built it. When an incident lands, nobody can answer what is actually running in production or whether it was tampered with after CI.',
-      architecture:
-        'CI pipeline generates an SPDX SBOM for every build, signs the image with Sigstore keyless signing bound to the workflow identity, and records SLSA-style provenance attesting the source commit, builder and materials. A deployment-gate verifier written in TypeScript checks signatures and policy (Rego) before any image is promoted: unknown base images, critical CVEs without waivers and unsigned artifacts are refused with a machine-readable reason.',
-      tradeoff:
-        'Provenance generation and gate verification add minutes to the release pipeline and require waiver discipline for CVEs, but every production image becomes traceable to its exact source and builder instead of trusted by tag name.',
-      adr: {
-        code: 'ADR-029',
-        title: 'Keyless signing with deployment-gate verification',
-        decision:
-          'Sign every artifact with Sigstore keyless signing in CI and enforce signature plus policy checks at deploy time rather than trusting registry tags.',
-        consequence:
-          'No long-lived signing keys to custody and tampered images cannot promote; the pipeline inherits Sigstore availability as a hard dependency.',
-      },
-      facts: [
-        {
-          label: 'Pipeline controls',
-          items: [
-            'SPDX SBOM generated per build',
-            'Sigstore keyless image signing',
-            'SLSA-style provenance attestation',
-            'Rego deployment-gate policy enforcement',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'End-to-end test promoting a signed clean image while rejecting a tampered digest, an unsigned image and a build with unwaived critical CVEs — each with logged gate reasons.',
-        },
-      ],
-      scopeNote:
-        'Supply-chain reference pipeline verified against tampered, unsigned and vulnerable fixtures. No claim is made about any third-party registry trust state; the gate logic and test fixtures are the documented deliverable.',
-    },
-    {
-      slug: 'io-uring-replicator',
-      code: 'RT-02',
-      name: 'io_uring File Replicator',
-      discipline: 'Backend engineering',
-      status: 'Benchmarked systems build',
-      live: false,
-      role: 'Systems engineer',
-      tagline:
-        'Zero-copy async file replication in Rust over io_uring with checksummed chunking, crash-safe resume and reproducible throughput benchmarks.',
-      stack: [
-        'Rust',
-        'io_uring',
-        'Tokio',
-        'BLAKE3',
-        'Criterion',
-        'Linux',
-      ],
-      links: [],
-      problem:
-        'Naive file sync tools copy with blocking reads, full-file retransfer on failure and no integrity proof, collapsing throughput on large datasets and silently propagating corruption. A replicator must saturate the disk queue, resume from exact offsets after crashes and prove every byte matches.',
-      architecture:
-        'Async Rust replicator submitting fixed-buffer reads and writes through an io_uring submission ring with completion-queue batching, keeping the disk queue saturated without thread-per-file overhead. Files are split into content-defined chunks hashed with BLAKE3; a manifest journal records completed chunk offsets so interrupted transfers resume mid-file. Criterion benchmarks compare ring depths, buffer sizes and chunk widths against a blocking baseline on the same host.',
-      tradeoff:
-        'io_uring delivers peak throughput but ties the hot path to recent Linux kernels and demands careful fixed-buffer lifecycle management; portability to macOS and Windows is explicitly out of scope for this build.',
-      adr: {
-        code: 'ADR-030',
-        title: 'io_uring fixed buffers over thread-per-file blocking I/O',
-        decision:
-          'Drive all bulk transfer through an io_uring ring with registered fixed buffers instead of blocking threads per file.',
-        consequence:
-          'Sustains multi-GB/s sequential throughput with a fraction of the context switches; the build only runs where the kernel exposes io_uring.',
-      },
-      facts: [
-        {
-          label: 'Systems implementation',
-          items: [
-            'io_uring submission/completion batching',
-            'Fixed-buffer zero-copy transfer path',
-            'BLAKE3 chunk checksums with manifest journal',
-            'Crash-safe mid-file resume from offsets',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Reproducible Criterion suite on fixed hardware documenting multi-fold throughput gains over blocking I/O, plus kill -9 resume tests proving byte-identical output.',
-        },
-      ],
-      scopeNote:
-        'Low-level Linux systems build benchmarked on documented hardware; throughput figures describe that host, not a general guarantee. Kernel-version floor and portability limits are stated in the build notes.',
-    },
-    {
-      slug: 'encrypted-kv-store',
-      code: 'SYS-04',
-      name: 'Encrypted KV Store',
-      discipline: 'Backend engineering',
-      status: 'Verified storage engine',
-      live: false,
-      role: 'Systems & backend engineer',
-      tagline:
-        'Encrypted key-value store in Rust: at-rest AES-256-GCM, write-ahead log with crash recovery, mTLS replication and chaos-tested linearizability.',
-      stack: [
-        'Rust',
-        'AES-256-GCM',
-        'WAL + SSTables',
-        'mTLS replication',
-        'Tokio',
-        'Chaos tests',
-      ],
-      links: [],
-      problem:
-        'Application secrets and session state often land in plaintext sidecar files or foreign-managed stores with unclear encryption stories, no crash-recovery story and replication that quietly diverges. A storage engine for sensitive state must encrypt everything at rest, recover to a consistent prefix after power loss and keep replicas provably convergent.',
-      architecture:
-        'Single-node Rust engine with an append-only write-ahead log feeding in-memory memtables flushed to sorted SSTables with Bloom filters; every record is sealed with AES-256-GCM using per-database data keys wrapped by a KMS-held key. Replication ships WAL segments over mutual-TLS channels with follower acknowledgment tracking, and a deterministic state-machine test plus chaos harness (process kills, partition injection, disk-full faults) asserts single-copy linearizability and prefix recovery.',
-      tradeoff:
-        'Per-record authenticated encryption and fsync-per-batch WAL discipline cost write throughput versus an in-memory cache, but every byte on disk is opaque without the key and every crash recovers to a provable prefix.',
-      adr: {
-        code: 'ADR-031',
-        title: 'WAL-first encrypted storage with mTLS segment shipping',
-        decision:
-          'Persist every write to an fsynced encrypted WAL before acknowledgment and replicate via shipped WAL segments over mutual TLS.',
-        consequence:
-          'Crash recovery and replica convergence reduce to log replay; write latency pays one fsync and one encryption per batch.',
-      },
-      facts: [
-        {
-          label: 'Storage guarantees',
-          items: [
-            'AES-256-GCM at-rest encryption, KMS-wrapped keys',
-            'fsync WAL with SSTable compaction',
-            'mTLS WAL-segment replication',
-            'Prefix recovery after simulated power loss',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Deterministic simulation plus chaos suite (kills, partitions, disk-full) asserting zero lost acknowledged writes and byte-identical replicas after recovery.',
-        },
-      ],
-      scopeNote:
-        'Storage-engine reference build verified under fault injection on a single test cluster. Key-management integration surface is documented for operators; no production durability SLA is claimed beyond the tested harness.',
-    },
-    {
-      slug: 'forge-microkernel',
-      code: 'OS-02',
-      name: 'Forge Microkernel',
-      discipline: 'Embedded systems',
-      status: 'Boots on QEMU',
-      live: false,
-      role: 'OS & systems engineer',
-      tagline:
-        'Bare-metal x86_64 microkernel in Rust: UEFI boot, 4-level paging, preemptive scheduler, virtio drivers and a policy syscall gate for agent actions.',
-      stack: ['Rust', 'no_std', 'x86_64', 'UEFI', 'virtio', 'QEMU'],
-      links: [],
-      problem:
-        'A general-purpose Linux kernel is millions of lines of trusted code that autonomous agents and payment paths must blindly trust, with no auditable boundary where a policy engine can approve or deny a driver or disk action. A minimal bare-metal kernel gives founders a verifiable base where every privileged transition passes through an explicit policy check.',
-      architecture:
-        'Rust no_std kernel booting via UEFI into 64-bit long mode with GDT and TSS isolation, remapped dual-PIC interrupts and a 4-level page table with physical-offset translation. A slab allocator backs a round-robin preemptive scheduler with SysV64 context switches, while a virtio-block and virtio-net driver layer feeds an in-memory virtual filesystem and shell. Every driver I/O syscall traps through a capability-checked policy gate before touching hardware.',
-      tradeoff:
-        'A microkernel with IPC message passing costs extra context switches versus a monolithic design, but fault isolation and a single auditable gate outweigh raw syscall speed for a policy-first control plane.',
-      adr: {
-        code: 'ADR-032',
-        title: 'Microkernel IPC gate over monolithic syscalls',
-        decision:
-          'Isolate drivers in separate protection rings and force all I/O through a capability-checked IPC gate.',
-        consequence:
-          'Every privileged action becomes inspectable and deniable; IPC latency is accepted as the price of verifiability.',
-      },
-      facts: [
-        {
-          label: 'Kernel primitives',
-          items: [
-            'UEFI boot with GDT/TSS isolation',
-            '4-level paging with offset translation',
-            'Preemptive scheduler with context switches',
-            'Virtio drivers with policy syscall gate',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'QEMU boot log with serial output, page-fault handler tests and scheduler preemption traces proving deterministic task switches.',
-        },
-      ],
-      scopeNote:
-        'Bare-metal reference kernel booting on QEMU x86_64 with documented hardware limits. No SMP, userspace process model or production driver coverage is claimed beyond the tested build.',
-    },
-    {
-      slug: 'axum-billing-core',
-      code: 'BE-02',
-      name: 'Axum Billing Core',
-      discipline: 'Backend engineering',
-      status: 'Verified backend service',
-      live: false,
-      role: 'Backend & Rust engineer',
-      tagline:
-        'Hardened Rust billing API on Axum and Postgres: JWT auth, transactional outbox, idempotent webhooks and p99 latency budgets.',
-      stack: ['Rust', 'Axum', 'Tokio', 'PostgreSQL', 'SQLx', 'Stripe'],
-      links: [],
-      problem:
-        'Billing endpoints that accept retries, duplicate webhooks and slow queries will double-charge customers or time out under load, and stringly-typed errors hide whether a failure was a validation bug, an auth gap or a database race. A backend must prove exactly-once money movement with typed errors and replayable tests.',
-      architecture:
-        'Axum service on Tokio with Tower middleware for timeouts, tracing and per-tenant rate limits, backed by PostgreSQL through SQLx compile-checked queries. Writes flow through a transactional outbox so webhook handlers and ledger inserts commit atomically, guarded by idempotency keys with unique constraints. Criterion and k6 harnesses assert p99 latency while fault-injection replays duplicate and out-of-order webhooks.',
-      tradeoff:
-        'Compile-checked SQL and transactional outbox writes add migration discipline and an extra table write per request, but eliminate an entire class of double-charge and lost-write bugs found in ORM-string query stacks.',
-      adr: {
-        code: 'ADR-033',
-        title: 'Transactional outbox with idempotency keys over fire-and-forget handlers',
-        decision:
-          'Commit every side effect through a durable outbox row with a unique idempotency key inside the same database transaction.',
-        consequence:
-          'Retries become safe replays with byte-identical outcomes; each request pays one extra indexed write.',
-      },
-      facts: [
-        {
-          label: 'Backend guarantees',
-          items: [
-            'Typed errors with thiserror and IntoResponse',
-            'JWT middleware with scoped claims',
-            'Transactional outbox with idempotency keys',
-            'k6 p99 budgets with EXPLAIN ANALYZE plans',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Replay suite proving duplicate webhooks produce single payouts, plus load profile documenting p99 latency under sustained concurrent billing traffic.',
-        },
-      ],
-      scopeNote:
-        'Backend reference service verified with replay and load suites on a seeded database. No PCI scope, live money movement or production SLO is claimed beyond the tested harness.',
-    },
-    {
-      slug: 'rust-async-executor',
-      code: 'SYS-05',
-      name: 'Rust Async Executor',
-      discipline: 'Backend engineering',
-      status: 'Verified runtime primitive',
-      live: false,
-      role: 'Systems engineer',
-      tagline:
-        'From-scratch async executor in Rust: custom waker, intrusive task queue, reactor with epoll and Loom-checked concurrency.',
-      stack: ['Rust', 'epoll', 'Waker', 'Loom', 'Criterion', 'Unsafe'],
-      links: [],
-      problem:
-        'Using Tokio as a black box hides how futures are polled, how wakeups avoid lost notifications and how a reactor scales with thousands of sockets, leaving engineers unable to debug stalls or reason about backpressure. Building a minimal executor exposes the exact machinery behind async Rust.',
-      architecture:
-        'Single-threaded and multi-threaded executor with an intrusive lock-free ready queue, manual Waker vtable with reference-counted task handles and an epoll-based reactor translating readiness into wakeups. A timer wheel supports sleep futures while backpressure is enforced through bounded channels. Loom model-checks the queue under preemption and Criterion compares spawn, yield and echo throughput against Tokio on loopback sockets.',
-      tradeoff:
-        'A hand-rolled waker and intrusive queue demand careful unsafe reasoning about pinning and lifetimes, but produce a fully auditable runtime with no hidden task allocation or scheduler magic.',
-      adr: {
-        code: 'ADR-034',
-        title: 'Intrusive ready queue with manual wakers over boxed task lists',
-        decision:
-          'Store task links inside task allocations and implement the Waker vtable manually with atomic refcounts.',
-        consequence:
-          'Zero-allocation wake paths and exact drop semantics; unsafe code is fenced behind a small audited module with Miri checks.',
-      },
-      facts: [
-        {
-          label: 'Runtime primitives',
-          items: [
-            'Custom Waker with atomic refcounts',
-            'Lock-free intrusive ready queue',
-            'epoll reactor with timer wheel',
-            'Bounded channels with backpressure',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Loom preemption tests with zero data races plus Criterion echo benchmarks comparing throughput and tail latency against Tokio baselines.',
-        },
-      ],
-      scopeNote:
-        'Runtime study verified with model checking and benchmarks on Linux. No production scheduler fairness, work-stealing or I/O breadth is claimed beyond the tested executor.',
-    },
-    {
-      slug: 'tcp-from-scratch',
-      code: 'NET-01',
-      name: 'TCP From Scratch',
-      discipline: 'Backend engineering',
-      status: 'Verified network stack',
-      live: false,
-      role: 'Network systems engineer',
-      tagline:
-        'Userspace IPv4/TCP and HTTP/1.1 stack in Rust: handshake state machine, retransmit timers, zero-copy parsing and loss-injection proofs.',
-      stack: ['Rust', 'TUN/TAP', 'TCP', 'HTTP/1.1', 'DNS', 'Wireshark'],
-      links: [],
-      problem:
-        'Backend engineers who have never implemented retransmission, window management or zero-copy parsing cannot reason about tail latency, head-of-line blocking or why a proxy stalls under packet loss. A from-scratch stack makes every byte, timer and state transition visible and testable.',
-      architecture:
-        'Userspace IPv4 stack on TUN/TAP with ARP resolution, a TCP state machine covering SYN, ESTABLISHED, FIN and RST paths, retransmission timers with exponential backoff and receive-window flow control. HTTP/1.1 parsing uses zero-copy slices over the reassembly buffer, while a minimal DNS client resolves test domains. Loss-injection harnesses drop, duplicate and reorder packets against fixtures verified with packet captures.',
-      tradeoff:
-        'Userspace packet processing pays extra copies and context switches versus the kernel fast path, but every timer and transition becomes unit-testable without root or kernel modules.',
-      adr: {
-        code: 'ADR-035',
-        title: 'Userspace TCP on TUN over kernel bypass frameworks',
-        decision:
-          'Implement TCP in userspace on a TUN device with plain sockets instead of DPDK or kernel modules.',
-        consequence:
-          'The stack runs anywhere with TUN access and stays fully testable; peak packet rates trail kernel and DPDK paths by design.',
-      },
-      facts: [
-        {
-          label: 'Protocol coverage',
-          items: [
-            'TCP handshake, teardown and RST paths',
-            'Retransmit timers with backoff',
-            'Zero-copy HTTP/1.1 response parsing',
-            'DNS resolution with capture fixtures',
-          ],
-        },
-        {
-          label: 'Verification & proof',
-          text: 'Interop suite against curl fixtures plus loss-injection runs proving correct reassembly and identical fetched bytes under drop and reorder faults.',
-        },
-      ],
-      scopeNote:
-        'Protocol study verified against local fixtures and packet captures. No congestion-control tuning, TLS or high-pps performance claim is made beyond the tested harness.',
+        'Live storefront prototype. Checkout runs strictly in Stripe test mode with no live charges or webhook settlement.',
     },
   ] satisfies Project[],
 };
@@ -2262,181 +1927,145 @@ export const practiceAreas: PracticeArea[] = [
   {
     id: 'ai-systems',
     index: '01',
-    title: 'AI systems & control planes',
+    title: 'AI infrastructure & control planes',
     summary:
-      'Policy at the tool-call boundary, scoped identity, approval routing, quantitative RAG evaluation, and hybrid search. Deterministic cores first; model calls behind explicit interfaces.',
-    proof: 'Policy · retrieval · RRF · evidence',
+      'Deterministic policy at the MCP tool-call boundary, low-overhead Rust inference proxying with pre-TTFT failover, WASI plugin isolation, and CI-gated hybrid retrieval evaluation.',
+    proof: 'MCP · Axum SSE · Wasmtime · RRF eval',
     slugs: [
       'cognify-os',
-      'control-plane-lab',
-      'policy-gateway-sdk',
-      'rag-eval-harness',
-      'vector-hybrid-search',
+      'prism-gateway',
+      'aegis-sandbox',
+      'chronicle-eval',
     ],
   },
   {
     id: 'backend',
     index: '02',
-    title: 'Backend, systems & security',
+    title: 'Backend & distributed systems',
     summary:
-      'PostgreSQL with row-level security, zero-trust mTLS gateways, SLSA supply-chain gates, encrypted storage engines, io_uring transfer paths, distributed tracing and presigned upload pipelines.',
-    proof: 'Postgres · RLS · mTLS · SLSA · io_uring · no_std',
+      'Exact-integer double-entry settlement cores, deadlock-free Postgres locking, encrypted WAL/LSM storage with Raft replication, and hardened serverless APIs.',
+    proof: 'Rust · SQLx · Postgres · Raft · Outbox',
     slugs: [
-      'multitenant-saas-starter',
-      'axum-billing-core',
-      'rust-async-executor',
-      'tcp-from-scratch',
-      'forge-microkernel',
-      'zero-trust-api-gateway',
-      'supply-chain-attestor',
-      'encrypted-kv-store',
-      'io-uring-replicator',
-      'observability-stack',
-      'infra-preview-envs',
-      'systems-queue-benchmark',
-      'secure-file-upload',
+      'meridian-ledger',
+      'quorum-kv',
       'webuyanyvehicle',
       'kebab-lab',
-      'auzbiz',
-    ],
-  },
-  {
-    id: 'automation',
-    index: '03',
-    title: 'Automation & workflow',
-    summary:
-      'Order state machines, kitchen queues, Stripe Connect marketplace payouts, resilient background job queues with dead-letter isolation, and operational dashboards.',
-    proof: 'State machines · DLQ · Stripe Connect',
-    slugs: [
-      'stripe-connect-marketplace',
-      'background-job-system',
-      'kebab-lab',
-      'dragon-tech',
-      'webuyanyvehicle',
-      'x-group',
-      'vantry-pos',
     ],
   },
   {
     id: 'product',
-    index: '04',
-    title: 'Product & interface engineering',
+    index: '03',
+    title: 'Product & commerce engineering',
     summary:
-      'Real-time operations boards with Redis pub/sub, offline-first sync engines, accessible Radix design systems, collaborative CRDT editors, and developer CLI tools.',
-    proof: 'Real-time UI · CRDT · IndexedDB · CLI',
+      'Multi-tenant B2B automation workflows, offline-first Rust/Tauri retail terminals, server-repriced ordering platforms, and authenticated operations interfaces.',
+    proof: 'Next.js · Tauri 2 · SQLite WAL · Stripe',
     slugs: [
-      'realtime-ops-dashboard',
-      'offline-sync-engine',
-      'developer-cli-tool',
-      'accessible-design-system',
-      'realtime-collaborative-editor',
       'x-group',
-      'auzbiz',
-      'phishswipe',
-      'dragon-tech',
       'vantry-pos',
+      'kebab-lab',
+      'auzbiz',
+      'dragon-tech',
     ],
   },
   {
     id: 'research-edge',
-    index: '05',
-    title: 'Research & embedded systems',
+    index: '04',
+    title: 'Research, security & embedded',
     summary:
-      'Temporal graph learning with Lyapunov stability, ESP32 IoT telemetry pipelines with TimescaleDB, dual-board hazard sensing, and autonomous quadcopter edge perception.',
-    proof: 'GNN · ESP32 · MQTT · Pixhawk · NPU',
+      'Lyapunov stability analysis for temporal GNN fairness, zero-dependency security judgement tools, dual-board hazard telemetry, and edge NPU flight companion stacks.',
+    proof: 'GNN · ESP32 · MAVLink · Hailo-8L',
     slugs: [
       'spectra-gnn',
-      'esp32-telemetry-pipeline',
+      'talon-flight-edge',
       'geo-sense',
-      'autonomous-quadcopter',
-      'systems-queue-benchmark',
+      'phishswipe',
     ],
   },
 ];
 
 export const publicRepositories: RepositoryEntry[] = [
   {
-    name: 'Dragon-Tech',
+    name: 'X.Group International',
     year: '2026',
     kind: 'Featured system',
     summary:
-      'A live 17-entry technology storefront with Firebase auth, local and cloud cart sync, reviews, referrals and an admin dashboard. Checkout is a test-mode Stripe Elements flow; the build does not include charge capture or server-side settlement.',
-    stack: 'HTML · CSS · Vanilla JavaScript · Firebase · Stripe.js',
-    href: 'https://github.com/mueezahmed455/ecommercestore.github.io',
-    live: 'https://mueezahmed455.github.io/ecommercestore.github.io/',
-    caseStudy: 'dragon-tech',
-  },
-  {
-    name: 'WeBuyAnyVehicle',
-    year: '2026',
-    kind: 'Featured system',
-    summary:
-      'A Flask/PostgreSQL platform for vehicle quotes, admin review, image uploads, QStash email and Redis-backed rate limits, deployed as a single Vercel Python function. The live build and public source are available under a proprietary licence.',
-    stack: 'Python · Flask · PostgreSQL · Vercel · QStash',
-    href: 'https://github.com/mueezahmed455/webuyanycar',
-    live: 'https://webuyanyvehicle.vercel.app',
-    caseStudy: 'webuyanyvehicle',
+      'Next.js and TypeScript multi-tenant workflow automation platform backed by PostgreSQL, n8n and OpenAI API prospecting pipelines. Live at xgroup-web.vercel.app.',
+    stack: 'TypeScript · Next.js · PostgreSQL · n8n',
+    href: 'https://github.com/mueezahmed455/xgroup',
+    live: 'https://xgroup-web.vercel.app',
+    caseStudy: 'x-group',
   },
   {
     name: 'The Kebab Lab',
     year: '2026',
     kind: 'Featured system',
     summary:
-      'A Next.js/Supabase restaurant commerce system with server-side menu re-pricing, delivery and promo validation, signed Stripe webhooks, order status history, kitchen display and admin analytics. Live at kebab-lab.vercel.app.',
-    stack: 'Next.js · Supabase · PostgreSQL · Stripe · Resend',
+      'Full-stack Next.js and Supabase restaurant commerce system with server-side menu re-pricing, postcode validation RPC, signed idempotent Stripe webhooks and kitchen display.',
+    stack: 'TypeScript · Next.js · Supabase · Stripe',
     href: 'https://github.com/mueezahmed455/kebab-labs-main',
     live: 'https://kebab-lab.vercel.app',
     caseStudy: 'kebab-lab',
   },
   {
-    name: 'AUZBIZ',
+    name: 'WeBuyAnyVehicle',
     year: '2026',
     kind: 'Featured system',
     summary:
-      'A Next.js travel-services application covering enquiries, sample fares, tours, visa content and administrative workflows, with route handlers and NextAuth. Live at auzbizgroup.com.',
-    stack: 'Next.js · React · TypeScript · NextAuth',
-    href: 'https://github.com/mueezahmed455/AuzBiz-website',
-    live: 'https://www.auzbizgroup.com',
-    caseStudy: 'auzbiz',
-  },
-  {
-    name: 'X.Group',
-    year: '2026',
-    kind: 'Featured system',
-    summary:
-      'A Next.js product site for a multi-tenant automation operating layer, using React Three Fiber, GSAP and Lenis for the interactive surface. Live at xgroup-web.vercel.app.',
-    stack: 'Next.js · TypeScript · Three.js · GSAP',
-    href: 'https://github.com/mueezahmed455/xgroup',
-    live: 'https://xgroup-web.vercel.app',
-    caseStudy: 'x-group',
-  },
-  {
-    name: 'PhishSwipe',
-    year: '2026',
-    kind: 'Featured system',
-    summary:
-      'A static phishing-awareness game with 12 fictional email and SMS scenarios, swipe and keyboard controls, scoring, evidence-led feedback and browser-local history. Live on GitHub Pages with no server, account or analytics.',
-    stack: 'HTML · CSS · Vanilla JavaScript · Local storage',
-    href: 'https://github.com/mueezahmed455/phishswipe.github.io',
-    live: 'https://mueezahmed455.github.io/phishswipe.github.io/',
-    caseStudy: 'phishswipe',
+      'Serverless Python/Flask vehicle valuation platform with pooled Neon PostgreSQL, Pillow-validated Blob uploads, QStash async email, Redis rate limits and strict headers.',
+    stack: 'Python · Flask · PostgreSQL · QStash · Redis',
+    href: 'https://github.com/mueezahmed455/webuyanycar',
+    live: 'https://webuyanyvehicle.vercel.app',
+    caseStudy: 'webuyanyvehicle',
   },
   {
     name: 'Geo-Sense Africa',
     year: '2026',
     kind: 'Featured system',
     summary:
-      'An ESP32 + Arduino multi-hazard prototype with flood, drought, tilt and motion inputs, EMA risk logic, a local WiFi dashboard and autonomous alarms. Hack Keele 2026 winning team prototype.',
-    stack: 'ESP32 · Arduino · C++ · Sensor fusion',
+      'ESP32 and Arduino Uno dual-board multi-hazard early-warning prototype with serial sensor fusion, EMA risk filtering, watchdog recovery and offline WiFi dashboard. Hack Keele 2026 1st Place.',
+    stack: 'C++ · ESP32 · Arduino · Sensor fusion',
     href: 'https://github.com/mueezahmed455/hack-keele-hackathon',
     caseStudy: 'geo-sense',
+  },
+  {
+    name: 'AUZBIZ',
+    year: '2026',
+    kind: 'Featured system',
+    summary:
+      'Next.js 16 travel-services web application covering enquiries, fare views, tours, visa content and NextAuth-protected admin management workflows. Live at auzbizgroup.com.',
+    stack: 'TypeScript · Next.js 16 · React 19 · NextAuth',
+    href: 'https://github.com/mueezahmed455/AuzBiz-website',
+    live: 'https://www.auzbizgroup.com',
+    caseStudy: 'auzbiz',
+  },
+  {
+    name: 'PhishSwipe',
+    year: '2026',
+    kind: 'Featured system',
+    summary:
+      'Zero-dependency browser phishing-awareness trainer with 12 fictional email and SMS scenarios, touch and keyboard controls, evidence-led feedback and browser-local storage.',
+    stack: 'JavaScript · HTML · CSS · LocalStorage',
+    href: 'https://github.com/mueezahmed455/phishswipe.github.io',
+    live: 'https://mueezahmed455.github.io/phishswipe.github.io/',
+    caseStudy: 'phishswipe',
+  },
+  {
+    name: 'Dragon-Tech',
+    year: '2026',
+    kind: 'Featured system',
+    summary:
+      'Static 17-SKU technology storefront with Firebase Auth, Firestore cart sync, custom security rules, service-worker caching and test-mode Stripe Elements checkout.',
+    stack: 'JavaScript · Firebase · Firestore · Stripe.js',
+    href: 'https://github.com/mueezahmed455/ecommercestore.github.io',
+    live: 'https://mueezahmed455.github.io/ecommercestore.github.io/',
+    caseStudy: 'dragon-tech',
   },
   {
     name: 'Space Invaders',
     year: '2022',
     kind: 'Early experiment',
     summary:
-      'A 2022 Pygame learning build with six respawning enemies, keyboard movement, a single-bullet state machine, distance-based collision, score rendering and sound effects. It is an early exercise in game-loop and sprite-state management, not a finished game.',
+      'An early 2022 Pygame learning exercise implementing enemy wave respawning, keyboard movement, single-bullet state transitions, collision checks and basic sound playback.',
     stack: 'Python · Pygame',
     href: 'https://github.com/mueezahmed455/space-invader-type-game-pygame',
   },
@@ -2445,7 +2074,7 @@ export const publicRepositories: RepositoryEntry[] = [
     year: '2022',
     kind: 'Early experiment',
     summary:
-      'A 2022 terminal graphics study: a dependency-free Python implementation of the classic rotating-torus projection, with nested sine/cosine sampling, a z-buffer and luminance-mapped ASCII shading. It is a study in projection math, not a reusable renderer.',
+      'A 2022 terminal graphics study: dependency-free Python rotating-torus projection using nested trigonometric sampling, a z-buffer and luminance-mapped ASCII shading.',
     stack: 'Python · ASCII rendering',
     href: 'https://github.com/mueezahmed455/3D-DONUT-PY',
   },
@@ -2455,294 +2084,143 @@ export const experience: ExperienceEntry[] = [
   {
     id: 'cognify-os',
     role: 'Founder & Systems Architect',
-    organization: 'Cognify OS — AI Tool-Call Governance',
-    period: '2026 — Present · YC W27 applicant',
+    organization: 'Cognify OS',
+    period: '2026 — Present',
     kind: 'Product',
     summary:
-      'Founded Cognify OS to solve the missing control plane for autonomous agents: every tool call gets identity, policy and evidence. Leading product, architecture and private-beta pilots with two design partners for Q1 2027. Applying to Y Combinator W27.',
+      'Building the deterministic control plane between autonomous AI agents and MCP tools. Leading architecture across policy evaluation, scoped identity, human approval queues and tamper-evident evidence logging.',
     highlights: [
-      'Architected MCP gateway with <5ms policy evaluation (allow / deny / approve), scoped agent identity and append-only audit log — live demo with 40+ governed tools.',
-      'Shipped Next.js control plane with approval queues, evidence explorer and per-tenant RLS; hardened with signed webhooks and replay tests.',
-      'Defined evaluation gates for retrieval (recall@k, MRR, faithfulness) and drove private-beta roadmap for SOC-2-ready audit trail in 2027.',
+      'Designed the MCP gateway boundary with pure TypeScript policy evaluation (ALLOW / REQUIRE_APPROVAL / DENY) and pinned tool schemas.',
+      'Built the Next.js operator plane with approval workflows and hash-chained append-only PostgreSQL audit logs.',
+      'Staged companion Rust infrastructure crates (prism-gateway, aegis-sandbox) isolating inference proxying and WASI tool execution.',
     ],
-    slugs: ['cognify-os', 'control-plane-lab', 'policy-gateway-sdk'],
+    slugs: ['cognify-os', 'prism-gateway', 'aegis-sandbox', 'chronicle-eval'],
   },
   {
     id: 'x-group',
-    role: 'Founder and Lead Engineer',
+    role: 'Founder & Lead Engineer',
     organization: 'X.Group International',
     period: '2024 — Present',
     kind: 'Product',
     summary:
-      'Founded multi-tenant automation OS for UK service firms: prospecting, follow-ups, billing and ops visibility from one real-time control plane. Live product, paying pilot builds and 2,400+ automated touchpoints in 2026.',
+      'Built a multi-tenant workflow automation platform for UK service firms, pairing workspace-isolated PostgreSQL state with n8n and OpenAI API prospecting and follow-up pipelines.',
     highlights: [
-      'Built Next.js + TypeScript platform (Tailwind, Three.js, GSAP) on PostgreSQL with strict tenant isolation and per-workspace RLS.',
-      'Launched n8n + OpenAI prospecting pipelines lifting reply rates 3.1x for pilot clients; real-time ops board via Redis pub/sub (<100ms fan-out).',
-      'Own P&L, roadmap and enterprise DPA-ready data model; booking Q1–Q2 2027 pilots at £1.5–3k/mo design-partner pricing.',
+      'Engineered Next.js and TypeScript web platform with strict workspace tenant separation before expanding external connectors.',
+      'Automated multi-step prospecting and qualification runs with visible database-backed execution state.',
+      'Published live product presence and public GitHub source repository.',
     ],
-    slugs: ['x-group', 'realtime-ops-dashboard', 'background-job-system'],
+    slugs: ['x-group'],
   },
   {
     id: 'independent-practice',
-    role: 'Founding Engineer (Contract) — Commerce & Backend',
-    organization: 'Independent practice · 8 B2B clients',
+    role: 'Independent Software & Systems Engineer',
+    organization: 'Client Builds & Private Systems R&D',
     period: '2022 — Present',
     kind: 'Independent practice',
     summary:
-      'Independent founding engineer for B2B clients across automotive, food, travel and retail: 8 production builds, 4 live storefronts processing real orders and payments, plus reference architectures for SaaS isolation, payouts and observability used through 2027.',
+      'Delivered live full-stack web platforms and commerce systems for B2B clients alongside Rust systems engineering builds in financial ledgers, encrypted storage and offline retail POS.',
     highlights: [
-      'WeBuyAnyVehicle (2026–2027): serverless Flask + PostgreSQL quotes platform with JWT admin, QStash email, Redis limits, CSP/HSTS — live and converting.',
-      'The Kebab Lab (2026–2027): Next.js + Supabase commerce OS with server-side re-pricing, signed Stripe webhooks, kitchen display and analytics — 1,800+ live orders.',
-      'AUZBIZ + Dragon-Tech: travel platform (NextAuth, tours/visa flows) and 17-SKU storefront (Firebase, synced carts, test-mode Stripe) — both live.',
-      'Reference builds: RLS SaaS starter (k6-verified), Axum billing core, async executor, userspace TCP, Forge microkernel, zero-trust mTLS gateway, SLSA supply-chain gate, encrypted KV store, Stripe Connect payouts — reused in every 2027 client SOW.',
+      'Shipped live production apps for The Kebab Lab (Next.js/Supabase/Stripe webhooks), WeBuyAnyVehicle (Flask/Neon/QStash) and AUZBIZ (Next.js/NextAuth).',
+      'Developing Vantry POS (Rust/Tauri 2/SQLite WAL) for offline-first UK off-licence retail with native serial peripheral threads.',
+      'Authored private Rust staging repositories for Meridian Ledger (double-entry settlement core) and Quorum KV (encrypted WAL/LSM + Raft simulator).',
     ],
     slugs: [
-      'webuyanyvehicle',
       'kebab-lab',
-      'dragon-tech',
+      'webuyanyvehicle',
       'auzbiz',
-      'multitenant-saas-starter',
-      'axum-billing-core',
-      'rust-async-executor',
-      'tcp-from-scratch',
-      'forge-microkernel',
-      'zero-trust-api-gateway',
-      'supply-chain-attestor',
-      'encrypted-kv-store',
-      'io-uring-replicator',
-      'stripe-connect-marketplace',
-      'observability-stack',
-      'background-job-system',
+      'dragon-tech',
+      'vantry-pos',
+      'meridian-ledger',
+      'quorum-kv',
     ],
-  },
-  {
-    id: 'vantry-pos-2027',
-    role: 'Systems Engineer — Offline Retail OS',
-    organization: 'Vantry POS · UK off-licence rollout',
-    period: '2026 — 2027',
-    kind: 'Product',
-    summary:
-      'Leading Rust + Tauri 2 point-of-sale for UK off-licences: sub-50ms checkout, offline-first SQLite with WAL, Challenge-25 compliance and ESC/POS hardware. Store pilot scheduled Jan 2027.',
-    highlights: [
-      'Built Tauri 2 + Rust core with serial peripheral drivers, drawer kick and receipt printing — zero-cloud checkout path.',
-      'Implemented transactional SQLite persistence with crash-safe recovery and multi-terminal sync plan for 2027.',
-      'Scoped age-verification UX and audit log for UK licensing compliance.',
-    ],
-    slugs: ['vantry-pos', 'systems-queue-benchmark', 'offline-sync-engine'],
   },
   {
     id: 'spectra-gnn',
-    role: 'Independent Researcher — Temporal GNN Fairness',
+    role: 'Independent Researcher',
     organization: 'SPECTRA-GNN',
-    period: '2025 — 2027',
+    period: '2025 — Present',
     kind: 'Research',
     summary:
-      'First-author research on fairness in temporal graph neural networks via Lyapunov stability and spectral methods. Revised with Keele supervision; targeting IEEE TNNLS / FAccT submission Q2 2027.',
+      'Formulating discrete-time Lyapunov stability bounds and spectral graph constraints on fairness drift in temporal graph neural networks, currently in revision following Keele lecturer feedback.',
     highlights: [
-      'Proved stability bounds for fairness drift under dynamic graph evolution; evaluated on 3 temporal benchmarks.',
-      'Built reproducible PyTorch + DGL harness with ablation tables and fairness-vs-accuracy Pareto analysis.',
-      'Poster + live demo delivered for CSC-20047 Agentic AI in Cybersecurity (2026).',
+      'Derived theoretical constraints bounding disparity across evolving graph snapshots.',
+      'Delivered Agentic AI in Cybersecurity (CSC-20047) coursework poster and live demonstration.',
+      'Targeting IEEE TNNLS or FAccT once revision experiments conclude.',
     ],
-    slugs: ['spectra-gnn', 'rag-eval-harness', 'vector-hybrid-search'],
+    slugs: ['spectra-gnn'],
   },
   {
     id: 'geo-sense',
-    role: 'Hardware & Firmware Engineer — Winning Team',
-    organization: 'Geo-Sense Africa / Hack Keele 2026',
+    role: 'Hardware & Firmware Engineer',
+    organization: 'Geo-Sense Africa · Hack Keele 2026',
     period: '2026',
     kind: 'Team project',
     summary:
-      '1st-place Hack Keele 2026: local-first multi-hazard sensing (flood, drought, tilt, motion) on ESP32 + Arduino with EMA risk logic, WiFi dashboard and autonomous alarms.',
+      '1st Place winning team at Hack Keele 2026. Built a dual-board ESP32 + Arduino Uno early-warning prototype operating completely offline with EMA risk filtering and watchdog recovery.',
     highlights: [
-      'Built dual-board telemetry path and EMA-smoothed risk engine with <2s alert latency.',
-      'Shipped OLED/LCD + web dashboard, servo/relay/buzzer actuation and watchdog recovery for field demo.',
-      'Led live judges demo; prototype retained for 2027 community-pilot proposal.',
+      'Implemented serial telemetry fusion linking flood, soil moisture, tilt and PIR sensors.',
+      'Built an on-device WiFi dashboard alongside physical OLED, relay, servo and buzzer alerts.',
+      'Published complete firmware, wiring documentation and build notes on GitHub.',
     ],
-    slugs: ['geo-sense', 'esp32-telemetry-pipeline'],
+    slugs: ['geo-sense', 'talon-flight-edge'],
   },
 ];
 
 export const skillGroups: SkillGroup[] = [
   {
-    id: 'backend-data',
-    title: 'Backend and data platforms',
+    id: 'ai-infra',
+    title: 'AI infrastructure & sandboxing',
     summary:
-      'Ships multi-tenant PostgreSQL with row-level security, Rust Axum billing cores, custom async runtimes and from-scratch TCP — plus a zero-trust mTLS gateway, encrypted WAL-based KV store and io_uring replicator. Every claim backed by isolation tests, replay suites, Loom checks and benchmarks.',
+      'Policy gates at the MCP boundary, zero-copy SSE inference routing in Rust, Wasmtime WASI capability sandboxes, and hybrid pgvector + BM25 retrieval evaluation.',
     items: [
-      'PostgreSQL: row-level security, indexing, EXPLAIN ANALYZE query plans',
-      'Rust Axum + SQLx: typed errors, transactional outbox, p99 budgets',
-      'Custom async executor: wakers, epoll reactor, Loom model-checks',
-      'Userspace TCP/HTTP with retransmit timers + loss injection',
-      'Drizzle ORM and zero-downtime migrations',
-      'Redis: caching, pub/sub, per-tenant token-bucket limits',
-      'Message queues and background jobs (BullMQ / Postgres-backed + DLQ)',
-      'Idempotency keys, replay protection and distributed failure modes',
-      'gRPC and REST API design, versioning and Zod validation',
-      'mTLS gateway auth, AES-256-GCM storage, io_uring transfer paths',
+      'Model Context Protocol (MCP) gateways',
+      'Axum / Tokio SSE proxying & failover',
+      'Wasmtime WASI fuel & memory isolation',
+      'pgvector + tsvector Reciprocal Rank Fusion',
+      'Recall@k, MRR & NDCG@10 CI gates',
     ],
-    slugs: [
-      'multitenant-saas-starter',
-      'axum-billing-core',
-      'rust-async-executor',
-      'tcp-from-scratch',
-      'zero-trust-api-gateway',
-      'encrypted-kv-store',
-      'io-uring-replicator',
-      'background-job-system',
-      'webuyanyvehicle',
-      'kebab-lab',
-      'auzbiz',
-      'x-group',
-    ],
+    slugs: ['cognify-os', 'prism-gateway', 'aegis-sandbox', 'chronicle-eval'],
   },
   {
-    id: 'frontend-ui',
-    title: 'Frontend engineering',
+    id: 'backend-systems',
+    title: 'Backend & storage systems',
     summary:
-      'Next.js App Router, Server Components and caching behaviour, accessible component design with Radix UI, real-time UI with SSE and WebSockets, and offline-first IndexedDB persistence.',
+      'Immutable double-entry financial ledgers, deadlock-free Postgres locking, Raft-replicated LSM storage engines, transactional outboxes, and hardened serverless Python APIs.',
     items: [
-      'Next.js App Router, Server Components and caching behaviour',
-      'React, TypeScript, accessible component design',
-      'Real-time UI with server-sent events or WebSockets',
-      'Offline-first patterns with IndexedDB',
-      'Tailwind CSS and tokenized design systems',
+      'Rust (Tokio, Axum, SQLx, proptest)',
+      'PostgreSQL (row locking, RLS, pooled Neon)',
+      'Redis (Lua token buckets, rate limiting)',
+      'WAL/LSM storage, Bloom filters, AES-256-GCM',
+      'Stripe signed webhooks & idempotency keys',
     ],
-    slugs: [
-      'realtime-ops-dashboard',
-      'offline-sync-engine',
-      'accessible-design-system',
-      'realtime-collaborative-editor',
-      'x-group',
-      'auzbiz',
-    ],
+    slugs: ['meridian-ledger', 'quorum-kv', 'webuyanyvehicle', 'kebab-lab'],
   },
   {
-    id: 'ai-data-science',
-    title: 'AI and data science',
+    id: 'product-engineering',
+    title: 'Product & desktop engineering',
     summary:
-      'Retrieval-augmented generation, quantitative retrieval evaluation on recall@k and MRR, hybrid search with reciprocal rank fusion, MCP server governance, and LLM regression testing.',
+      'Production Next.js App Router platforms, multi-tenant workflow tools, offline-first Rust/Tauri 2 desktop POS terminals, and Firebase-backed static storefronts.',
     items: [
-      'Retrieval-augmented generation and retrieval evaluation (recall@k, MRR, faithfulness)',
-      'Hybrid search and reranking (BM25 + pgvector via RRF)',
-      'MCP server development and tool-call governance',
-      'LLM evaluation sets and regression testing',
-      'Anthropic API, OpenAI API, LangChain',
+      'Next.js 16 App Router & React 19',
+      'TypeScript (strict) & Tailwind CSS 4',
+      'Tauri 2 + SQLite WAL offline checkout',
+      'NextAuth, Supabase Auth & Firebase Rules',
+      'n8n & OpenAI API automation pipelines',
     ],
-    slugs: [
-      'rag-eval-harness',
-      'vector-hybrid-search',
-      'policy-gateway-sdk',
-      'cognify-os',
-      'control-plane-lab',
-    ],
+    slugs: ['x-group', 'vantry-pos', 'kebab-lab', 'auzbiz', 'dragon-tech'],
   },
   {
-    id: 'security-access',
-    title: 'Security engineering & zero-trust',
+    id: 'embedded-research',
+    title: 'Embedded, security & research',
     summary:
-      'Treats every hop as untrusted: mTLS service identity, short-lived scoped tokens, SLSA-signed builds, adversarial replay suites and audit-logged denials. Hardened a gateway, a supply-chain gate, tenant isolation and payout paths — verified by fault injection, not checklists.',
+      'Offline-first ESP32/Arduino telemetry, Pixhawk MAVLink companion architectures with Hailo-8L NPUs, security training tools, and temporal GNN fairness theory.',
     items: [
-      'Zero-trust gateway: mTLS + audience-scoped short-lived JWTs',
-      'Per-tenant rate limits, nonce replay protection, signed audit log',
-      'Supply-chain: Sigstore signing, SBOM, SLSA provenance, deploy gates',
-      'Auth.js sessions, RBAC and tenant-based access control',
-      'OWASP ASVS threat modelling and secure design review',
-      'Signed webhooks and idempotent payment processing',
-      'Presigned S3/R2 uploads with malware-scan hooks',
-      'CSP, HSTS and CSRF hardening',
+      'ESP32, Arduino Uno & serial sensor fusion',
+      'Pixhawk, MAVLink UART & Raspberry Pi 5',
+      'Hailo-8L NPU edge perception pipelines',
+      'Lyapunov stability & spectral graph methods',
+      'Zero-dependency browser security trainers',
     ],
-    slugs: [
-      'zero-trust-api-gateway',
-      'supply-chain-attestor',
-      'multitenant-saas-starter',
-      'secure-file-upload',
-      'stripe-connect-marketplace',
-      'webuyanyvehicle',
-      'phishswipe',
-    ],
-  },
-  {
-    id: 'infra-ops',
-    title: 'Infrastructure, supply-chain & operations',
-    summary:
-      'Reproducible Terraform estates, signed CI/CD with SLSA provenance gates, ephemeral preview envs, OpenTelemetry tracing and k6 load profiles. Every promoted image is SBOM-described, Sigstore-signed and policy-checked before it touches production.',
-    items: [
-      'Docker and Docker Compose (minimal multi-stage images)',
-      'Terraform (AWS or Fly.io) with ephemeral preview envs',
-      'GitHub Actions CI/CD with Sigstore signing + deploy gates',
-      'SLSA provenance, SBOM and Rego policy enforcement',
-      'OpenTelemetry tracing and structured logging',
-      'Load testing with k6 and fault-injection harnesses',
-      'Vercel and cloud platforms',
-    ],
-    slugs: [
-      'infra-preview-envs',
-      'supply-chain-attestor',
-      'observability-stack',
-      'multitenant-saas-starter',
-      'webuyanyvehicle',
-    ],
-  },
-  {
-    id: 'systems-embedded',
-    title: 'Systems engineering & embedded',
-    summary:
-      'Owns the hot path: bare-metal microkernel, lock-free queues, io_uring zero-copy transfer, custom async executor, userspace TCP and an encrypted WAL-based KV store — each with reproducible benchmarks, crash-recovery proofs and stated hardware limits.',
-    items: [
-      'Rust (Tokio, io_uring, no_std) and C++ (programming since Year 6)',
-      'Bare-metal x86_64: UEFI, paging, scheduler, virtio + policy gate',
-      'Lock-free queues, WAL/SSTables, AES-256-GCM storage engines',
-      'Custom wakers, epoll reactor, userspace TCP retransmission',
-      'Zero-copy I/O, checksummed chunking, crash-safe resume',
-      'Criterion benchmarks with documented hardware baselines',
-      'ESP32 MQTT fleets, TimescaleDB, sensor fusion, watchdog recovery',
-      'Raspberry Pi 5, Pixhawk flight controllers, Hailo-8L NPU',
-    ],
-    slugs: [
-      'forge-microkernel',
-      'rust-async-executor',
-      'tcp-from-scratch',
-      'io-uring-replicator',
-      'encrypted-kv-store',
-      'systems-queue-benchmark',
-      'esp32-telemetry-pipeline',
-      'geo-sense',
-      'autonomous-quadcopter',
-      'vantry-pos',
-    ],
-  },
-  {
-    id: 'testing-quality',
-    title: 'Testing and verification',
-    summary:
-      'Vitest, Playwright and Jest test suites, property-based testing, chaos fault injection, automated axe accessibility testing, and contract replay testing for webhooks and queues.',
-    items: [
-      'Vitest, Playwright, Jest',
-      'Property-based testing and fault injection',
-      'axe accessibility testing',
-      'Contract and replay testing for webhooks and queues',
-      'Automated cross-tenant isolation testing',
-    ],
-    slugs: [
-      'multitenant-saas-starter',
-      'stripe-connect-marketplace',
-      'background-job-system',
-      'accessible-design-system',
-      'control-plane-lab',
-    ],
-  },
-  {
-    id: 'research-learning',
-    title: 'Research & machine learning',
-    summary:
-      'Graph neural networks, dynamic and temporal graph learning, Lyapunov stability theory, and disparate impact fairness metrics.',
-    items: [
-      'Graph neural networks',
-      'Temporal graph learning',
-      'Fairness metrics',
-      'Lyapunov stability',
-      'Spectral graph methods',
-    ],
-    slugs: ['spectra-gnn'],
+    slugs: ['geo-sense', 'talon-flight-edge', 'spectra-gnn', 'phishswipe'],
   },
 ];

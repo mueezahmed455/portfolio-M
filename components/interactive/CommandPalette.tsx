@@ -25,12 +25,24 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
 
   const actions = useMemo<PaletteAction[]>(
     () => [
-      { id: 'home', label: 'Home // Systems lab', hint: '/', href: '/' },
+      { id: 'home', label: 'Home // Systems overview', hint: '/', href: '/' },
       {
         id: 'work',
         label: 'Selected systems',
         hint: '/#systems',
         href: '/#systems',
+      },
+      {
+        id: 'github',
+        label: 'GitHub // Live repository ledger',
+        hint: '/#github',
+        href: '/#github',
+      },
+      {
+        id: 'workbench',
+        label: 'Workbench // Deterministic engines',
+        hint: '/#lab',
+        href: '/#lab',
       },
       {
         id: 'experience',
@@ -39,18 +51,17 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
         href: '/experience',
       },
       {
-        id: 'practice',
-        label: 'Practice areas // Stack depth',
-        hint: '/#practice',
-        href: '/#practice',
-      },
-      {
         id: 'case-studies',
-        label: 'Case study index',
+        label: 'Archive // All case studies',
         hint: '/projects',
         href: '/projects',
       },
-      { id: 'shell', label: 'Shell // Terminal over the archive', hint: '/shell', href: '/shell' },
+      {
+        id: 'shell',
+        label: 'Shell // Browser CLI over the archive',
+        hint: '/shell',
+        href: '/shell',
+      },
       { id: 'cv', label: 'CV // Printable resume', hint: '/cv', href: '/cv' },
       {
         id: 'research',
@@ -67,7 +78,10 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
       ...profile.projects.map((project) => ({
         id: `project-${project.slug}`,
         label: `${project.code} // ${project.name}`,
-        hint: `/projects/${project.slug}`,
+        hint:
+          project.repo.visibility === 'private'
+            ? 'PRIVATE · STAGED'
+            : 'PUBLIC',
         href: `/projects/${project.slug}`,
       })),
       {
@@ -159,7 +173,7 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="command-palette-title"
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-white/[0.14] bg-elevated shadow-2xl"
+        className="w-full max-w-lg overflow-hidden rounded-lg border border-white/[0.14] bg-[#0c0e12] shadow-2xl"
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => {
           if (event.key === 'Escape') onClose();
@@ -178,16 +192,16 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
               setActiveIndex(0);
             }}
             onKeyDown={onInputKeyDown}
-            placeholder="Jump to a project, page, or copy the email…"
+            placeholder="Jump to a system, GitHub ledger, or copy email…"
             aria-label="Search commands"
-            className="w-full bg-transparent py-4 font-mono text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none"
+            className="w-full bg-transparent py-3.5 font-mono text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none"
           />
           <kbd className="shrink-0 rounded border border-white/[0.1] px-1.5 py-0.5 font-mono text-[9px] text-zinc-500">
             ESC
           </kbd>
         </div>
 
-        <div className="max-h-[52vh] overflow-y-auto p-2">
+        <div className="max-h-[52vh] overflow-y-auto p-1.5">
           {filtered.length === 0 ? (
             <p className="px-3 py-8 text-center font-mono text-[11px] text-zinc-500">
               No matching command.
@@ -199,13 +213,15 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
                 type="button"
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => void selectAction(action)}
-                className={`flex w-full items-center justify-between gap-4 rounded-md px-3 py-2.5 text-left transition-colors ${
+                className={`flex w-full items-center justify-between gap-4 rounded px-3 py-2 text-left transition-colors ${
                   index === activeIndex
-                    ? 'bg-white/[0.07] text-white'
+                    ? 'bg-white/[0.08] text-white'
                     : 'text-zinc-300 hover:bg-white/[0.04]'
                 }`}
               >
-                <span className="font-mono text-[11px]">{action.label}</span>
+                <span className="truncate font-mono text-[11px]">
+                  {action.label}
+                </span>
                 <span className="flex shrink-0 items-center gap-2 font-mono text-[9px] uppercase tracking-[0.08em] text-zinc-500">
                   {action.copyEmail && copiedEmail ? (
                     <span className="text-signal">Copied</span>
@@ -221,7 +237,7 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-white/[0.08] px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.08em] text-zinc-600">
+        <div className="flex items-center justify-between border-t border-white/[0.08] px-4 py-2 font-mono text-[9px] uppercase tracking-[0.08em] text-zinc-600">
           <span>↑ ↓ navigate · ↵ open · esc close</span>
           <span>{profile.alias} / command</span>
         </div>

@@ -114,15 +114,27 @@ const coreFrag = /* glsl */ `
   }
 `;
 
+function seededRandom(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state |= 0;
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 function ParticleShell({ count = 1400, radius = 2.6 }: { count?: number; radius?: number }) {
   const ref = useRef<THREE.Points>(null);
   const positions = useMemo(() => {
+    const rand = seededRandom(42);
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       // biased shell distribution
-      const r = radius * (0.55 + Math.pow(Math.random(), 0.7) * 0.9);
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
+      const r = radius * (0.55 + Math.pow(rand(), 0.7) * 0.9);
+      const theta = rand() * Math.PI * 2;
+      const phi = Math.acos(2 * rand() - 1);
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.cos(phi) * 0.85;
       positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
@@ -159,11 +171,12 @@ function ParticleShell({ count = 1400, radius = 2.6 }: { count?: number; radius?
 function AccentDust({ color, count = 220 }: { color: string; count?: number }) {
   const ref = useRef<THREE.Points>(null);
   const positions = useMemo(() => {
+    const rand = seededRandom(1337);
     const arr = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      const r = 1.2 + Math.random() * 2.2;
-      const a = Math.random() * Math.PI * 2;
-      const y = (Math.random() - 0.5) * 3.4;
+      const r = 1.2 + rand() * 2.2;
+      const a = rand() * Math.PI * 2;
+      const y = (rand() - 0.5) * 3.4;
       arr[i * 3] = Math.cos(a) * r;
       arr[i * 3 + 1] = y;
       arr[i * 3 + 2] = Math.sin(a) * r;
@@ -428,21 +441,26 @@ function HeroCore({
   const ringB = useRef<THREE.Mesh>(null);
   const ringC = useRef<THREE.Mesh>(null);
 
+  const coreMatRef = useRef<THREE.ShaderMaterial>(null);
+
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uColor: { value: new THREE.Color(accentHex) },
+      uColor: { value: new THREE.Color('#d4f268') },
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
 
-  useMemo(() => {
-    uniforms.uColor.value = new THREE.Color(accentHex);
-  }, [accentHex, uniforms]);
+  useEffect(() => {
+    if (coreMatRef.current) {
+      coreMatRef.current.uniforms.uColor.value = new THREE.Color(accentHex);
+    }
+  }, [accentHex]);
 
   useFrame((state, delta) => {
-    uniforms.uTime.value = state.clock.elapsedTime;
+    if (coreMatRef.current) {
+      coreMatRef.current.uniforms.uTime.value = state.clock.elapsedTime;
+    }
     if (reducedMotion || !group.current) return;
     const t = state.clock.elapsedTime;
     group.current.rotation.y += delta * 0.14;
@@ -485,6 +503,7 @@ function HeroCore({
       <mesh>
         <icosahedronGeometry args={[1.35, 48]} />
         <shaderMaterial
+          ref={coreMatRef}
           vertexShader={coreVert}
           fragmentShader={coreFrag}
           uniforms={uniforms}

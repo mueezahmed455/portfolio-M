@@ -1,7 +1,7 @@
 import type { ProjectDiscipline } from '@/content/profile';
 
 export interface DisciplineTone {
-  /** Raw hex used for CSS custom properties and SVG strokes. */
+  /** Raw hex used for CSS custom properties and diagram accents. */
   hex: string;
   /** Tailwind classes for the discipline pill. */
   chip: string;
@@ -10,43 +10,43 @@ export interface DisciplineTone {
 }
 
 /**
- * One accent per discipline so the work index reads as a system of colours
- * rather than a wall of identical cards.
+ * Restrained per-discipline accents mapped against the carbon #07080a ground.
+ * Single phosphor signal (#d4f268) reserved for AI infrastructure and active controls.
  */
 export const DISCIPLINE_TONE: Record<ProjectDiscipline, DisciplineTone> = {
   'AI infrastructure': {
-    hex: '#d8ef79',
-    chip: 'border-signal/30 bg-signal/[0.08] text-signal',
+    hex: '#d4f268',
+    chip: 'border-signal/30 bg-signal/[0.06] text-signal',
     text: 'text-signal',
   },
   'Backend engineering': {
-    hex: '#7dd3fc',
-    chip: 'border-sky-400/25 bg-sky-400/[0.07] text-sky-300',
-    text: 'text-sky-300',
+    hex: '#93c5fd',
+    chip: 'border-blue-300/25 bg-blue-300/[0.06] text-blue-200',
+    text: 'text-blue-200',
   },
   'Automation & commerce': {
-    hex: '#c4b5fd',
-    chip: 'border-violet-400/25 bg-violet-400/[0.07] text-violet-300',
-    text: 'text-violet-300',
+    hex: '#d4d4d8',
+    chip: 'border-white/[0.14] bg-white/[0.04] text-zinc-200',
+    text: 'text-zinc-200',
   },
   'Product engineering': {
     hex: '#e4e4e7',
-    chip: 'border-white/[0.12] bg-white/[0.05] text-zinc-200',
+    chip: 'border-white/[0.14] bg-white/[0.04] text-zinc-200',
     text: 'text-zinc-200',
   },
-  'Security education': {
+  'Security engineering': {
     hex: '#fda4af',
-    chip: 'border-rose-400/25 bg-rose-400/[0.07] text-rose-300',
-    text: 'text-rose-300',
+    chip: 'border-rose-300/25 bg-rose-300/[0.06] text-rose-200',
+    text: 'text-rose-200',
   },
   'Applied research': {
-    hex: '#fde68a',
-    chip: 'border-amber-300/25 bg-amber-300/[0.07] text-amber-200',
+    hex: '#fcd34d',
+    chip: 'border-amber-300/25 bg-amber-300/[0.06] text-amber-200',
     text: 'text-amber-200',
   },
   'Embedded systems': {
     hex: '#6ee7b7',
-    chip: 'border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-300',
-    text: 'text-emerald-300',
+    chip: 'border-emerald-300/25 bg-emerald-300/[0.06] text-emerald-200',
+    text: 'text-emerald-200',
   },
 };
