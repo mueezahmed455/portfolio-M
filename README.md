@@ -1,47 +1,36 @@
-# Mueez Ahmed — Engineering Portfolio
+# Mueez Ahmed — Systems & AI Infrastructure Portfolio
 
-A custom, static portfolio published with GitHub Pages and Jekyll.
+An engineering monograph portfolio built with Next.js 16, React 19, TypeScript, and Tailwind CSS 4. It documents 16 curated systems across AI infrastructure, Rust backend engineering, security sandboxing, product platforms, embedded hardware, and applied research — paired with typed architecture topologies and a live GitHub API ledger.
 
-## Direction
+Live: [portfolio-m-black.vercel.app](https://portfolio-m-black.vercel.app)
 
-The site is an engineering portfolio rather than a generic résumé template. It documents a small set of projects with explicit scope, architecture, current status and evidence links. It avoids unsupported metrics, fabricated testimonials, placeholder project descriptions and contact forms that simulate delivery without a backend.
+## Highlights
 
-## Featured work
+- **16 curated systems** (7 featured flagships on the homepage, full filterable archive on `/projects`) with problem statements, typed `ArchitectureDiagram` schematics, trade-offs, ADRs, and scope boundaries.
+- **Explicit repository provenance** — public repositories link straight to GitHub; upcoming code uploads are marked transparently as **private staged repositories** (`mueezahmed455/<repo>`) and auto-promote to public links once pushed.
+- **Live GitHub connection** (`/api/github` + `GitHubLedger`) pulling public profile data, repository metadata, language distribution, and recent push activity from `github.com/mueezahmed455` with 5-minute caching and offline fallback.
+- **Interactive verification workbench** (`lib/lab-engines.ts`) covering deterministic MCP policy evaluation, cosine retrieval thresholding, OWASP-style payload checks, and double-entry order-book settlement invariants.
+- **Browser CLI** (`/shell`) over the same typed catalog with `github`, `repos`, `projects`, `project <slug>`, `experience`, `stack`, and live `/api/status` reachability checks.
+- **Single-source CV** (`/cv`), `/experience` dossier, `/llms.txt`, `sitemap.xml`, `robots.txt`, Open Graph imagery, and Person JSON-LD.
 
-- **Cognify OS** — AI agent and MCP tool governance control plane. The web application is deployed; the source repository is private and is intentionally not linked.
-- **X.Group** — automation infrastructure and operating-layer product. Public source and live web presence are linked from the case study.
-- **PhishSwipe** — browser-based phishing-awareness game using fictional scenarios and browser-local data.
-- **AUZBIZ** — Next.js travel-services application codebase covering enquiries, sample fare analysis, tours and content management.
-- **SPECTRA-GNN** — academic research manuscript in progress; not presented as a publication.
+## Environment variables
 
-## Structure
+See `.env.example`:
 
-- `index.html` — homepage and portfolio overview
-- `projects/index.html` — filterable project case studies
-- `contact.html` — direct contact links (mailto; no simulated form)
-- `blog/index.html` — published notes index
-- `_layouts/` and `_includes/` — shared Jekyll shell
-- `assets/css/portfolio.css` — responsive design system
-- `assets/js/portfolio.js` — navigation, reveal and project filtering interactions
-- `assets/favicon.svg` — site mark
+- `NEXT_PUBLIC_SITE_URL` — Canonical deployment URL.
+- `NEXT_PUBLIC_GITHUB_USERNAME` — Defaults to `mueezahmed455`.
+- `GITHUB_TOKEN` *(optional)* — Read-only PAT for higher GitHub API rate limits (5,000 req/hr) and private-repo push timestamp verification without exposing private source links.
 
-## Local preview
-
-The site has no JavaScript build step or package manager requirement. With Ruby and Bundler installed:
+## Local development & checks
 
 ```bash
-bundle install
-bundle exec jekyll serve
+npm install
+npm run dev
 ```
 
-Then open http://127.0.0.1:4000.
-
-## Deployment
-
-The repository name is `mueezahmed455.github.io`, so GitHub Pages can publish the root of the default branch as the personal site. The current source is Jekyll-compatible and does not require a Vercel project or a separate build pipeline.
-
-After reviewing the redesign branch, merge it into `main` and confirm the Pages deployment in the repository's Actions / Pages settings.
-
-## Content policy
-
-Project stage, deployment status, source availability and research maturity are described separately. Add measured performance figures only when they have a reproducible source, and publish research claims only after the relevant analysis and review are complete.
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+```
