@@ -22,7 +22,7 @@ export function ExperiencePreview() {
           </div>
           <Link
             href="/experience"
-            className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.09em] text-signal transition-colors hover:text-[#e1fa80]"
+            className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.09em] text-signal transition-colors hover:text-[#ff664a]"
           >
             Open full dossier
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

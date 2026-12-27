@@ -10,43 +10,43 @@ export interface DisciplineTone {
 }
 
 /**
- * Restrained per-discipline accents mapped against the carbon #07080a ground.
- * Single phosphor signal (#d4f268) reserved for AI infrastructure and active controls.
+ * Swiss Obsidian & Vermilion discipline palette against matte charcoal (#0a0a0c).
+ * Precision industrial vermilion (#ff4d2e) reserved for AI infrastructure and active controls.
  */
 export const DISCIPLINE_TONE: Record<ProjectDiscipline, DisciplineTone> = {
   'AI infrastructure': {
-    hex: '#d4f268',
-    chip: 'border-signal/30 bg-signal/[0.06] text-signal',
+    hex: '#ff4d2e',
+    chip: 'border-signal/35 bg-signal/[0.08] text-signal',
     text: 'text-signal',
   },
   'Backend engineering': {
-    hex: '#93c5fd',
-    chip: 'border-blue-300/25 bg-blue-300/[0.06] text-blue-200',
-    text: 'text-blue-200',
+    hex: '#f2efe9',
+    chip: 'border-[#f2efe9]/20 bg-[#f2efe9]/[0.05] text-[#f2efe9]',
+    text: 'text-[#f2efe9]',
   },
   'Automation & commerce': {
-    hex: '#d4d4d8',
+    hex: '#c7c2b9',
     chip: 'border-white/[0.14] bg-white/[0.04] text-zinc-200',
     text: 'text-zinc-200',
   },
   'Product engineering': {
-    hex: '#e4e4e7',
+    hex: '#e7e3da',
     chip: 'border-white/[0.14] bg-white/[0.04] text-zinc-200',
     text: 'text-zinc-200',
   },
   'Security engineering': {
-    hex: '#fda4af',
-    chip: 'border-rose-300/25 bg-rose-300/[0.06] text-rose-200',
-    text: 'text-rose-200',
+    hex: '#fb7185',
+    chip: 'border-rose-400/30 bg-rose-400/[0.07] text-rose-300',
+    text: 'text-rose-300',
   },
   'Applied research': {
-    hex: '#fcd34d',
-    chip: 'border-amber-300/25 bg-amber-300/[0.06] text-amber-200',
+    hex: '#f59e0b',
+    chip: 'border-amber-400/30 bg-amber-400/[0.07] text-amber-200',
     text: 'text-amber-200',
   },
   'Embedded systems': {
-    hex: '#6ee7b7',
-    chip: 'border-emerald-300/25 bg-emerald-300/[0.06] text-emerald-200',
-    text: 'text-emerald-200',
+    hex: '#34d399',
+    chip: 'border-emerald-400/25 bg-emerald-400/[0.06] text-emerald-300',
+    text: 'text-emerald-300',
   },
 };

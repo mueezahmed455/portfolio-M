@@ -183,7 +183,7 @@ export const DOMAIN_META: Record<
   governance: {
     label: '01 // AI Systems & Governance',
     short: 'AI Systems',
-    accentHex: '#d4f268',
+    accentHex: '#ff4d2e',
     description:
       'Policy engines, scoped identity and deterministic enforcement at the tool-call boundary.',
   },

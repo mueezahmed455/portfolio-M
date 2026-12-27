@@ -25,7 +25,7 @@ export function ArchitectureDiagram({
 
   return (
     <figure
-      className={`overflow-hidden rounded-lg border border-white/[0.08] bg-[#080a0e] ${
+      className={`overflow-hidden rounded-[4px] border border-white/[0.09] bg-[#0a0a0c] ${
         compact ? 'p-3.5' : 'p-5'
       }`}
     >
@@ -62,10 +62,10 @@ export function ArchitectureDiagram({
               {tierNodes.map((node) => (
                 <div
                   key={node.id}
-                  className={`min-w-0 rounded-md border px-2.5 py-2 ${
+                  className={`min-w-0 rounded-[3px] border px-2.5 py-2 ${
                     isControl
-                      ? 'border-signal/35 bg-signal/[0.05]'
-                      : 'border-white/[0.08] bg-[#0d1016]'
+                      ? 'border-signal/40 bg-signal/[0.07]'
+                      : 'border-white/[0.08] bg-[#111216]'
                   }`}
                 >
                   <div className="truncate font-mono text-[10.5px] font-medium text-zinc-100">

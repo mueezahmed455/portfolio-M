@@ -60,7 +60,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#07080a',
+  themeColor: '#0a0a0c',
   colorScheme: 'dark',
 };
 
@@ -102,7 +102,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${sans.variable} ${mono.variable} ${display.variable}`}
     >
-      <body className="min-h-screen bg-[#07080a] font-sans text-[#f2f2f0] antialiased">
+      <body className="min-h-screen bg-[#0a0a0c] font-sans text-[#f2efe9] antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <a
           href="#main-content"

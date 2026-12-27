@@ -79,7 +79,7 @@ export function RaftSimulator() {
           <button
             type="button"
             onClick={() => setCluster((prev) => appendClientWrite(prev))}
-            className="inline-flex items-center gap-1.5 rounded-md bg-signal px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-[#07080a] transition-colors hover:bg-[#e1fa80]"
+            className="inline-flex items-center gap-1.5 rounded-[3px] bg-signal px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0c] transition-colors hover:bg-[#ff664a]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Append write
@@ -225,7 +225,7 @@ export function RaftSimulator() {
                   y2={pb.y}
                   stroke={
                     reachable
-                      ? 'rgba(212, 242, 104, 0.28)'
+                      ? 'rgba(255, 77, 46, 0.28)'
                       : 'rgba(255, 255, 255, 0.06)'
                   }
                   strokeWidth={reachable ? 1.4 : 1}
@@ -242,7 +242,7 @@ export function RaftSimulator() {
               const stroke = !node.alive
                 ? '#f43f5e'
                 : isLeader
-                  ? '#d4f268'
+                  ? '#ff4d2e'
                   : isCandidate
                     ? '#fbbf24'
                     : '#71717a';
@@ -283,7 +283,7 @@ export function RaftSimulator() {
                       !node.alive
                         ? '#f43f5e'
                         : isLeader
-                          ? '#d4f268'
+                          ? '#ff4d2e'
                           : '#a1a1aa'
                     }
                     fontSize="8.5"

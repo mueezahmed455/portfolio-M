@@ -88,8 +88,8 @@ export function EngineeringProofsSection() {
                   onClick={() => setTab(item.id)}
                   className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
                     isSelected
-                      ? 'border-signal bg-signal font-medium text-[#07080a]'
-                      : 'border-white/[0.1] bg-[#0c0e12] text-zinc-400 hover:border-white/25 hover:text-zinc-100'
+                      ? 'border-signal bg-signal font-semibold text-[#0a0a0c]'
+                      : 'border-white/[0.1] bg-[#101114] text-zinc-400 hover:border-white/25 hover:text-[#f2efe9]'
                   }`}
                 >
                   <span
@@ -108,22 +108,22 @@ export function EngineeringProofsSection() {
 
         <div className="mt-6">
           {tab === 'raft' && (
-            <div className="instrument-panel rounded-lg p-5 sm:p-6">
+            <div className="instrument-panel swiss-frame rounded-[4px] p-5 sm:p-6">
               <RaftSimulator />
             </div>
           )}
           {tab === 'attention' && (
-            <div className="instrument-panel rounded-lg p-5 sm:p-6">
+            <div className="instrument-panel swiss-frame rounded-[4px] p-5 sm:p-6">
               <AttentionLab />
             </div>
           )}
           {tab === 'trading' && (
-            <div className="instrument-panel rounded-lg p-5 sm:p-6">
+            <div className="instrument-panel swiss-frame rounded-[4px] p-5 sm:p-6">
               <PaperTradingLab />
             </div>
           )}
           {tab === 'bench' && (
-            <div className="instrument-panel rounded-lg p-5 sm:p-6">
+            <div className="instrument-panel swiss-frame rounded-[4px] p-5 sm:p-6">
               <ComputeBenchLab />
             </div>
           )}

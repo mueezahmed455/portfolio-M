@@ -446,7 +446,7 @@ function HeroCore({
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uColor: { value: new THREE.Color('#d4f268') },
+      uColor: { value: new THREE.Color('#ff4d2e') },
     }),
     []
   );

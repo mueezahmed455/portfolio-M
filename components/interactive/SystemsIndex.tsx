@@ -51,17 +51,18 @@ export function SystemsIndex() {
               Architecture, trade-offs, and source state.
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
-              Seven flagship architectures spanning AI governance, from-scratch
-              Transformer pretraining &amp; GRPO post-training, Rust inference
-              gateways, capability sandboxing, and distributed storage — paired
-              with verifiable public deployments and the complete{' '}
-              {profile.projects.length}-system archive.
+              Eight flagship architectures spanning AI governance, from-scratch
+              Transformer pretraining &amp; GRPO post-training, OctoPulse
+              modular paper trading, Rust inference gateways, capability
+              sandboxing, and distributed storage — paired with verifiable
+              public deployments and the complete {profile.projects.length}-system
+              archive.
             </p>
           </div>
 
           <Link
             href="/projects"
-            className="inline-flex shrink-0 items-center gap-2 rounded-md border border-white/[0.14] bg-[#0c0e12] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-zinc-200 transition-colors hover:border-signal/45 hover:text-signal"
+            className="inline-flex shrink-0 items-center gap-2 rounded-[3px] border border-white/[0.14] bg-[#101114] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#f2efe9] transition-colors hover:border-signal/60 hover:text-signal"
           >
             Browse full {profile.projects.length}-system archive
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -81,10 +82,10 @@ export function SystemsIndex() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(item)}
-                className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.07em] transition-colors ${
+                className={`inline-flex items-center gap-2 rounded-[3px] border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.07em] transition-colors ${
                   active
-                    ? 'border-signal bg-signal font-medium text-[#07080a]'
-                    : 'border-white/[0.09] bg-[#0c0e12] text-zinc-400 hover:border-white/25 hover:text-zinc-100'
+                    ? 'border-signal bg-signal font-semibold text-[#0a0a0c]'
+                    : 'border-white/[0.09] bg-[#101114] text-zinc-400 hover:border-white/25 hover:text-[#f2efe9]'
                 }`}
               >
                 {item}
@@ -108,7 +109,7 @@ export function SystemsIndex() {
 
         {rest.length > 0 && (
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {rest.slice(0, filter === 'Featured' ? 6 : 8).map((project) => (
+            {rest.slice(0, filter === 'Featured' ? 7 : 8).map((project) => (
               <ProjectCard key={project.slug} project={project} />
             ))}
           </div>
@@ -116,7 +117,7 @@ export function SystemsIndex() {
 
         {/* Public live deployments strip */}
         {filter === 'Featured' && livePublicBuilds.length > 0 && (
-          <div className="mt-6 rounded-xl border border-white/[0.08] bg-[#0b0d12] p-5">
+          <div className="mt-6 rounded-[4px] border border-white/[0.09] bg-[#101114] p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3 font-mono text-[10px] uppercase tracking-[0.1em]">
               <span className="inline-flex items-center gap-2 text-emerald-300">
                 <Globe className="h-3.5 w-3.5" aria-hidden="true" />

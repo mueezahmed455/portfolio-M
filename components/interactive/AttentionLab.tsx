@@ -130,7 +130,7 @@ export function AttentionLab() {
                           style={{
                             backgroundColor: masked
                               ? 'rgba(255,255,255,0.015)'
-                              : `rgba(212, 242, 104, ${alpha.toFixed(2)})`,
+                              : `rgba(255, 77, 46, ${alpha.toFixed(2)})`,
                             color:
                               !masked && prob > 0.45
                                 ? '#07080a'

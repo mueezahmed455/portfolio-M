@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { profile } from '@/content/profile';
 
-export const alt = `${profile.name} — AI systems, backend platforms and automation`;
+export const alt = `${profile.name} — Independent Systems Lab & Engineering Monograph`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -17,10 +17,10 @@ export default function OpenGraphImage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#060709',
-          color: '#ededef',
+          backgroundColor: '#0a0a0c',
+          color: '#f2efe9',
           padding: '64px',
-          border: '1px solid rgba(255,255,255,0.12)',
+          border: '1px solid rgba(242,239,233,0.14)',
           fontFamily: 'monospace',
         }}
       >
@@ -28,51 +28,57 @@ export default function OpenGraphImage() {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 14,
-            fontSize: 18,
-            letterSpacing: '0.12em',
-            color: '#d8ef79',
+            justifyContent: 'space-between',
+            fontSize: 17,
+            letterSpacing: '0.14em',
+            color: '#938e87',
           }}
         >
-          <span
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 34,
-              height: 34,
-              borderRadius: 7,
-              backgroundColor: '#d8ef79',
-              color: '#060709',
-              fontSize: 20,
-              fontWeight: 700,
-            }}
-          >
-            M
-          </span>
-          MUEEZ AHMED / SYSTEMS &amp; RESEARCH
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <span
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 34,
+                height: 34,
+                borderRadius: 3,
+                backgroundColor: '#ff4d2e',
+                color: '#0a0a0c',
+                fontSize: 20,
+                fontWeight: 700,
+              }}
+            >
+              M
+            </span>
+            <span style={{ color: '#f2efe9' }}>
+              MUEEZ AHMED // INDEPENDENT SYSTEMS LAB
+            </span>
+          </div>
+          <span style={{ color: '#ff4d2e' }}>[ 53.48°N · MANCHESTER ]</span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div
             style={{
               display: 'flex',
-              fontSize: 62,
+              fontSize: 60,
               fontWeight: 600,
-              lineHeight: 1.05,
+              lineHeight: 1.02,
               letterSpacing: '-2.5px',
+              color: '#f2efe9',
             }}
           >
-            I build the systems
+            Deterministic systems
           </div>
           <div
             style={{
               display: 'flex',
-              fontSize: 62,
+              fontSize: 60,
               fontWeight: 600,
-              lineHeight: 1.05,
+              lineHeight: 1.02,
               letterSpacing: '-2.5px',
-              color: '#d8ef79',
+              color: '#ff4d2e',
             }}
           >
             between intent and action.
@@ -81,11 +87,11 @@ export default function OpenGraphImage() {
             style={{
               display: 'flex',
               marginTop: 26,
-              fontSize: 22,
-              color: '#8b909a',
+              fontSize: 21,
+              color: '#a8a29e',
             }}
           >
-            AI systems · backend platforms · automation · embedded engineering
+            Cognify OS (pre-revenue) · PyTorch / GRPO / Triton · Paper Trading · Rust Infra
           </div>
         </div>
 
@@ -93,14 +99,14 @@ export default function OpenGraphImage() {
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            borderTop: '1px solid rgba(255,255,255,0.16)',
+            borderTop: '1px solid rgba(242,239,233,0.16)',
             paddingTop: 18,
             fontSize: 16,
-            color: '#8b909a',
+            color: '#938e87',
           }}
         >
-          <span>{site}</span>
-          <span>INTEL ISEF · TEKNOFEST · HACK KEELE</span>
+          <span style={{ color: '#f2efe9' }}>{site}</span>
+          <span>5 LIVE PROOFS · 49 SYSTEMS · INTEL ISEF · TEKNOFEST</span>
         </div>
       </div>
     ),

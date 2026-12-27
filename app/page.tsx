@@ -24,7 +24,7 @@ function ResearchSection() {
       className="scroll-mt-20 border-t border-white/[0.08] py-20 md:py-24"
     >
       <div className="shell">
-        <div className="grid gap-8 rounded-xl border border-white/[0.08] bg-[#0b0d12] p-6 sm:p-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center">
+        <div className="swiss-frame grid gap-8 rounded-[4px] border border-white/[0.09] bg-[#101114] p-6 sm:p-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <p className="mono-label">Research note / {research.code}</p>
@@ -48,7 +48,7 @@ function ResearchSection() {
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <Link
                 href={`/projects/${research.slug}`}
-                className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.09em] text-signal transition-colors hover:text-[#e1fa80]"
+                className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.09em] text-signal transition-colors hover:text-[#ff664a]"
               >
                 Read research note
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

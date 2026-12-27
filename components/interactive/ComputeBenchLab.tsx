@@ -218,7 +218,7 @@ export function ComputeBenchLab() {
           type="button"
           disabled={running}
           onClick={() => void runBenchmarks()}
-          className="inline-flex shrink-0 items-center gap-2 rounded-md bg-signal px-4 py-2 text-[10.5px] font-medium uppercase tracking-[0.09em] text-[#07080a] transition-colors hover:bg-[#e1fa80] disabled:opacity-60"
+          className="inline-flex shrink-0 items-center gap-2 rounded-[3px] bg-signal px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#0a0a0c] transition-colors hover:bg-[#ff664a] disabled:opacity-60"
         >
           <Play className="h-3.5 w-3.5" aria-hidden="true" />
           {running ? 'Measuring hardware…' : result ? 'Re-run benchmark' : 'Run live benchmark'}

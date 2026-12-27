@@ -125,7 +125,7 @@ export function PaperTradingLab() {
             step={2}
             value={feeBps}
             onChange={(e) => setFeeBps(Number(e.target.value))}
-            className="mt-2.5 w-full accent-[#d4f268]"
+            className="mt-2.5 w-full accent-[#ff4d2e]"
           />
         </div>
 
@@ -141,7 +141,7 @@ export function PaperTradingLab() {
             step={1}
             value={slippageBps}
             onChange={(e) => setSlippageBps(Number(e.target.value))}
-            className="mt-2.5 w-full accent-[#d4f268]"
+            className="mt-2.5 w-full accent-[#ff4d2e]"
           />
         </div>
 
@@ -267,7 +267,7 @@ export function PaperTradingLab() {
           />
           <polyline
             fill="none"
-            stroke="#d4f268"
+            stroke="#ff4d2e"
             strokeWidth="2"
             points={eqPoints}
           />

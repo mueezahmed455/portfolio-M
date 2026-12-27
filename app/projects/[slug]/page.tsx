@@ -221,7 +221,7 @@ export default async function ProjectPage({
                       href={project.repo.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2.5 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.08em] text-signal hover:text-[#e1fa80]"
+                      className="mt-2.5 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.08em] text-signal hover:text-[#ff664a]"
                     >
                       Open on GitHub
                       <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

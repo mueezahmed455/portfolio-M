@@ -20,8 +20,8 @@ export function ProjectCard({
     <Link
       href={`/projects/${project.slug}`}
       style={{ '--accent': tone.hex } as CSSProperties}
-      className={`project-card group flex h-full flex-col rounded-xl border border-white/[0.08] bg-[#0b0d12] ${
-        featured ? 'p-6 md:p-7' : 'p-5'
+      className={`project-card group flex h-full flex-col rounded-[4px] border border-white/[0.09] bg-[#101114] ${
+        featured ? 'swiss-frame p-6 md:p-7' : 'p-5'
       }`}
     >
       <div
@@ -35,8 +35,8 @@ export function ProjectCard({
           {/* Top metadata row */}
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[9.5px] uppercase tracking-[0.09em]">
             <span className="flex flex-wrap items-center gap-2">
-              <span className="text-zinc-500">{project.code}</span>
-              <span className={`rounded border px-2 py-0.5 text-[8.5px] ${tone.chip}`}>
+              <span className="text-zinc-500">[{project.code}]</span>
+              <span className={`rounded-[2px] border px-2 py-0.5 text-[8.5px] ${tone.chip}`}>
                 {project.discipline}
               </span>
             </span>
@@ -53,13 +53,13 @@ export function ProjectCard({
           {/* Title + Arrow */}
           <div className="mt-4 flex items-start justify-between gap-4">
             <h3
-              className={`font-display font-medium tracking-[-0.03em] text-zinc-50 transition-colors group-hover:text-white ${
+              className={`font-display font-medium tracking-[-0.03em] text-[#f2efe9] transition-colors group-hover:text-white ${
                 featured ? 'text-2xl md:text-3xl' : 'text-xl'
               }`}
             >
               {project.name}
             </h3>
-            <span className="card-arrow grid h-8 w-8 shrink-0 place-items-center rounded-md border border-white/[0.1] bg-[#10131a] text-zinc-300">
+            <span className="card-arrow grid h-8 w-8 shrink-0 place-items-center rounded-[3px] border border-white/[0.11] bg-[#0a0a0c] text-zinc-300">
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
