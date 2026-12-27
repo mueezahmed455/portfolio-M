@@ -16,6 +16,7 @@ const CV_FLAGSHIP_SLUGS = [
   'cognify-os',
   'forge-lm',
   'grpo-zero',
+  'octo-pulse',
   'prism-gateway',
   'meridian-ledger',
   'x-group',

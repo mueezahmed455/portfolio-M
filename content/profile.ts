@@ -278,7 +278,7 @@ export const profile: Profile = {
         "PostgreSQL (RLS, SQLx, row locking)",
         "Redis (Lua token buckets, rate limits)",
         "Raft replication & WAL/LSM storage",
-        "Double-entry settlement & outbox pattern"
+        "Double-entry settlement & event-driven trading engines"
       ]
     },
     {
@@ -818,6 +818,295 @@ export const profile: Profile = {
         }
       ],
       "scopeNote": "Private repository staged for upload. Targets small decoder-only checkpoints trained with ForgeLM or standard Llama-family layouts."
+    },
+    {
+      "slug": "octo-pulse",
+      "code": "QNT-01",
+      "name": "OctoPulse — Modular Paper Trading Bot Engine",
+      "discipline": "Backend engineering",
+      "status": "Private repo · Code staging",
+      "featured": true,
+      "role": "Quant systems engineer",
+      "tagline": "OctoBot-inspired event-driven algorithmic trading and paper-trading engine: pluggable technical/regime evaluators, multi-strategy consensus routing, simulated order-book fills with slippage/fees, and strict backtest-to-paper parity.",
+      "stack": [
+        "Python",
+        "Rust",
+        "AsyncIO / WebSockets",
+        "Paper Matching Engine",
+        "PostgreSQL",
+        "Timescale / Parquet"
+      ],
+      "links": [],
+      "repo": {
+        "slug": "mueezahmed455/octo-pulse",
+        "visibility": "private",
+        "primaryLanguage": "Python",
+        "note": "Private repository — uploading modular trading engine, evaluators & paper broker"
+      },
+      "diagram": {
+        "caption": "Market feeds fan out to modular evaluators and consensus tentacles; orders pass through an out-of-band risk daemon before hitting the paper or live exchange adapter.",
+        "boundaryLabel": "Parity invariant: identical event bus for backtest & paper",
+        "nodes": [
+          {
+            "id": "feed",
+            "label": "Market Feed",
+            "detail": "OHLCV / L2 WebSocket",
+            "tier": "ingress"
+          },
+          {
+            "id": "evals",
+            "label": "Evaluator Matrix",
+            "detail": "EMA / RSI / Volatility / OB",
+            "tier": "compute"
+          },
+          {
+            "id": "risk",
+            "label": "Risk Gate",
+            "detail": "Position caps & DD halt",
+            "tier": "control"
+          },
+          {
+            "id": "broker",
+            "label": "Paper / Exchange Sim",
+            "detail": "Fees, slippage & fill ledger",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "feed",
+            "to": "evals",
+            "label": "causal bar events"
+          },
+          {
+            "from": "evals",
+            "to": "risk",
+            "label": "consensus signal"
+          },
+          {
+            "from": "risk",
+            "to": "broker",
+            "label": "idempotent order"
+          }
+        ]
+      },
+      "problem": "Most retail trading scripts mix market-data polling, indicator math, position sizing, and exchange REST calls in one monolithic loop — causing silent lookahead bias in backtests and mismatched fills when moved to paper trading.",
+      "architecture": "Separates market ingestion, modular evaluator tentacles (EMA crossover, RSI mean reversion, Bollinger volatility breakout, and order-book imbalance), a consensus strategy aggregator, and a simulated paper broker behind a single typed async event bus. Strategies emit normalized intent events without knowing whether fills originate from historical Parquet replay, live paper-trading WebSockets, or exchange sandboxes.",
+      "tradeoff": "Strict event-driven message passing and explicit bar-close-to-next-open execution add architectural scaffolding compared to quick notebook scripts, in exchange for eliminating lookahead bias and allowing identical code to run in replay and paper modes.",
+      "adr": {
+        "code": "ADR-QNT-01",
+        "title": "Single typed event bus across historical replay and paper-trading execution",
+        "decision": "Force every evaluator and strategy tentacle to consume strictly causal bar/tick events and emit order intents through a unified broker interface.",
+        "consequence": "Zero strategy code changes between backtest analysis and live paper trading; every simulated fill records fee and slippage decomposition."
+      },
+      "facts": [
+        {
+          "label": "Trading engine modules",
+          "items": [
+            "Pluggable technical & volatility evaluators (OctoBot-style tentacles)",
+            "Weighted multi-evaluator consensus matrix",
+            "Deterministic paper broker with maker/taker fee + slippage model",
+            "Interactive browser simulator live in Portfolio Proofs Tab 03"
+          ]
+        },
+        {
+          "label": "Repository stage",
+          "text": "Private staging repository. Modular evaluator packages, paper-broker adapters, and replay configs are staged for upload."
+        }
+      ],
+      "scopeNote": "Private repository staged for upload. Built strictly for quantitative systems engineering, market analysis, and paper-trading simulation — no live financial return claims are asserted."
+    },
+    {
+      "slug": "alpha-backtest-rs",
+      "code": "QNT-02",
+      "name": "AlphaBacktest — Event-Driven Market Replay & Analysis",
+      "discipline": "Applied research",
+      "status": "Private repo · Code staging",
+      "role": "Quantitative developer",
+      "tagline": "Deterministic Rust and Python market-analysis & walk-forward backtesting harness: causal tick/OHLCV replay, spread-slippage attribution, Monte Carlo trade-order permutation, and Sharpe/Sortino/drawdown regime diagnostics.",
+      "stack": [
+        "Rust",
+        "Python",
+        "Parquet / Arrow",
+        "Walk-Forward Analysis",
+        "Monte Carlo",
+        "Quant Diagnostics"
+      ],
+      "links": [],
+      "repo": {
+        "slug": "mueezahmed455/alpha-backtest-rs",
+        "visibility": "private",
+        "primaryLanguage": "Rust",
+        "note": "Private repository — uploading Rust replay core & walk-forward report notebook"
+      },
+      "diagram": {
+        "caption": "Historical Parquet streams replay strictly bar-by-bar through a zero-lookahead matching core into walk-forward and Monte Carlo stability diagnostics.",
+        "boundaryLabel": "Zero lookahead: causal bar-by-bar replay",
+        "nodes": [
+          {
+            "id": "data",
+            "label": "Parquet / Arrow",
+            "detail": "OHLCV + spread history",
+            "tier": "ingress"
+          },
+          {
+            "id": "replay",
+            "label": "Rust Replay Core",
+            "detail": "Causal t -> t+1 open fills",
+            "tier": "compute"
+          },
+          {
+            "id": "wfa",
+            "label": "Walk-Forward Engine",
+            "detail": "Out-of-sample splits",
+            "tier": "control"
+          },
+          {
+            "id": "diag",
+            "label": "Attribution Report",
+            "detail": "Sharpe, DD, fee drag, MC",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "data",
+            "to": "replay",
+            "label": "chronological ticks"
+          },
+          {
+            "from": "replay",
+            "to": "wfa",
+            "label": "trade ledger"
+          },
+          {
+            "from": "wfa",
+            "to": "diag",
+            "label": "1,000x permutation"
+          }
+        ]
+      },
+      "problem": "Vectorized pandas backtests routinely overfit parameter grids, ignore spread/fee drag, and leak future bar closes into current-bar signals, producing paper strategies that collapse immediately out-of-sample.",
+      "architecture": "A compiled Rust replay kernel steps through Arrow/Parquet OHLCV bars chronologically, enforcing causal execution (signals at bar t close fill at bar t+1 open with half-spread + impact slippage). Python analysis notebooks consume the emitted trade ledger to run rolling walk-forward validation, regime segmentation (trending vs mean-reverting vs shock), and 1,000-trial Monte Carlo drawdown confidence bands.",
+      "tradeoff": "Event-driven Rust replay requires explicit binary serialization boundaries with Python research notebooks, in exchange for fast multi-year parameter sweeps without vectorized lookahead bugs.",
+      "adr": {
+        "code": "ADR-QNT-02",
+        "title": "Causal event-driven replay with mandatory transaction-cost attribution",
+        "decision": "Reject zero-cost vectorized backtests; require every simulation run to decompose gross PnL, maker/taker fees, slippage drag, and out-of-sample drawdown.",
+        "consequence": "Fragile overfit strategies fail early in research rather than masking negative expectancy behind idealized fills."
+      },
+      "facts": [
+        {
+          "label": "Analysis suite",
+          "items": [
+            "Causal bar-by-bar & tick replay kernel in Rust",
+            "Walk-forward train/test window validation",
+            "Sharpe, Sortino, Profit Factor & Max Drawdown attribution",
+            "Monte Carlo trade-sequence drawdown stress tests"
+          ]
+        },
+        {
+          "label": "Repository stage",
+          "text": "Private staging repository. Replay crate, Arrow loaders, and regime diagnostic scripts are staged for upload."
+        }
+      ],
+      "scopeNote": "Private repository staged for upload. Research and strategy validation harness only; does not advertise or guarantee live trading performance."
+    },
+    {
+      "slug": "sentinel-risk-exec",
+      "code": "QNT-03",
+      "name": "Sentinel Risk — Pre-Trade Risk & Kill-Switch Daemon",
+      "discipline": "Security engineering",
+      "status": "Private repo · Code staging",
+      "role": "Systems architect",
+      "tagline": "Out-of-band pre-trade risk firewall and circuit-breaker router for automated paper and live trading bots: notional order caps, daily drawdown kill-switches, volatility halts, idempotent client order IDs, and exact-integer balance reconciliation.",
+      "stack": [
+        "Rust",
+        "Tokio",
+        "PostgreSQL",
+        "Redis",
+        "Exact-Integer Math",
+        "Circuit Breakers"
+      ],
+      "links": [],
+      "repo": {
+        "slug": "mueezahmed455/sentinel-risk-exec",
+        "visibility": "private",
+        "primaryLanguage": "Rust",
+        "note": "Private repository — uploading out-of-band risk daemon & circuit-breaker suite"
+      },
+      "diagram": {
+        "caption": "Every bot order intent passes through an independent Rust risk daemon enforcing notional caps, drawdown kill-switches, and idempotency before broker dispatch.",
+        "boundaryLabel": "Trust boundary: out-of-band risk daemon",
+        "nodes": [
+          {
+            "id": "bot",
+            "label": "Strategy Bot",
+            "detail": "Signed order intent",
+            "tier": "ingress"
+          },
+          {
+            "id": "checks",
+            "label": "Pre-Trade Firewall",
+            "detail": "Notional / Exposure / Rate",
+            "tier": "control"
+          },
+          {
+            "id": "kill",
+            "label": "Drawdown Kill-Switch",
+            "detail": "Auto-flatten & halt state",
+            "tier": "compute"
+          },
+          {
+            "id": "audit",
+            "label": "Exact-Int Ledger",
+            "detail": "Idempotent fills & audit",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "bot",
+            "to": "checks",
+            "label": "client_order_id"
+          },
+          {
+            "from": "checks",
+            "to": "kill",
+            "label": "equity watermark"
+          },
+          {
+            "from": "kill",
+            "to": "audit",
+            "label": "APPROVED / HALTED"
+          }
+        ]
+      },
+      "problem": "Embedding stop-loss and position-sizing checks inside the same strategy loop that generates signals means a single reconnect storm, stale quote, or logic bug can spam duplicate orders or blow past daily loss limits.",
+      "architecture": "Runs as an independent Rust service sitting between trading bots and paper/exchange adapters. Validates every order against atomic Redis rate buckets, per-symbol notional limits, portfolio concentration caps, and a high-watermark daily drawdown kill-switch that flattens open paper positions and locks further execution until explicit operator reset. Persists all decisions and balances in exact integer minor units.",
+      "tradeoff": "Adding an out-of-band risk hop introduces sub-millisecond serialization overhead per order intent, in exchange for hard isolation guarantees that runaway strategy code cannot override.",
+      "adr": {
+        "code": "ADR-QNT-03",
+        "title": "Enforce risk limits and kill-switches outside strategy processes",
+        "decision": "Isolate notional caps, duplicate-order idempotency, and daily drawdown halts in a separate Rust daemon with explicit operator unlock.",
+        "consequence": "Strategy bugs fail closed into a halted paper state instead of cascading into unhedged exposure."
+      },
+      "facts": [
+        {
+          "label": "Guardrail invariants",
+          "items": [
+            "Per-order notional, leverage & symbol exposure caps",
+            "High-watermark max-drawdown auto-halt kill-switch",
+            "Idempotent client_order_id deduplication across retries",
+            "Exact-integer accounting shared with Meridian Ledger patterns"
+          ]
+        },
+        {
+          "label": "Repository stage",
+          "text": "Private staging repository. Risk firewall crate, fault-injection tests, and halt-state verifier are staged for upload."
+        }
+      ],
+      "scopeNote": "Private repository staged for upload. Demonstrates pre-trade risk engineering and deterministic execution safety for paper-trading and automated strategy runtimes."
     },
     {
       "slug": "prism-gateway",
@@ -5211,9 +5500,12 @@ export const skillGroups: SkillGroup[] = [
       "PostgreSQL (row locking, RLS, pooled Neon)",
       "Redis (Lua token buckets, rate limiting)",
       "WAL/LSM storage, Bloom filters, AES-256-GCM",
-      "Stripe signed webhooks & idempotency keys"
+      "Event-driven paper-trading, backtesting & pre-trade risk"
     ],
     "slugs": [
+      "octo-pulse",
+      "alpha-backtest-rs",
+      "sentinel-risk-exec",
       "meridian-ledger",
       "quorum-kv",
       "webuyanyvehicle",

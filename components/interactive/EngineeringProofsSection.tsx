@@ -5,9 +5,10 @@ import { RaftSimulator } from '@/components/interactive/RaftSimulator';
 import { ComputeBenchLab } from '@/components/interactive/ComputeBenchLab';
 import { ResearchWorkbench } from '@/components/interactive/ResearchWorkbench';
 import { AttentionLab } from '@/components/interactive/AttentionLab';
+import { PaperTradingLab } from '@/components/interactive/PaperTradingLab';
 import type { WorkbenchDomain } from '@/content/profile';
 
-type ProofTab = 'raft' | 'attention' | 'bench' | 'workbench';
+type ProofTab = 'raft' | 'attention' | 'trading' | 'bench' | 'workbench';
 
 const PROOF_TABS: Array<{ id: ProofTab; index: string; label: string; subtitle: string }> = [
   {
@@ -23,14 +24,20 @@ const PROOF_TABS: Array<{ id: ProofTab; index: string; label: string; subtitle: 
     subtitle: 'Causal self-attention softmax matrix & critic-free GRPO group advantages',
   },
   {
-    id: 'bench',
+    id: 'trading',
     index: '03',
+    label: 'Paper Trading Lab',
+    subtitle: 'OctoPulse modular evaluators, causal fills, fee/slippage drag & risk kill-switch',
+  },
+  {
+    id: 'bench',
+    index: '04',
     label: 'Compute Benchmarks',
     subtitle: 'Live Float32 GEMM cache locality & vector scan latency on your hardware',
   },
   {
     id: 'workbench',
-    index: '04',
+    index: '05',
     label: 'Policy & Ledger Lab',
     subtitle: 'Deterministic MCP policy gate, retrieval threshold, OWASP scan & ledger',
   },
@@ -108,6 +115,11 @@ export function EngineeringProofsSection() {
           {tab === 'attention' && (
             <div className="instrument-panel rounded-lg p-5 sm:p-6">
               <AttentionLab />
+            </div>
+          )}
+          {tab === 'trading' && (
+            <div className="instrument-panel rounded-lg p-5 sm:p-6">
+              <PaperTradingLab />
             </div>
           )}
           {tab === 'bench' && (
