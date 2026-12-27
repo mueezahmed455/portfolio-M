@@ -496,7 +496,7 @@ export function TerminalShell() {
           [
             'linkedin',
             <Ext href={profile.links.linkedin} key="linkedin">
-              linkedin.com/in/mueezahmed
+              linkedin.com/in/mueezahmed1
             </Ext>,
           ],
           [

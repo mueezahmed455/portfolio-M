@@ -51,9 +51,10 @@ export function SystemsIndex() {
               Architecture, trade-offs, and source state.
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
-              Five flagship architectures across AI governance, inference
-              routing, capability sandboxing, financial ledgers, and Raft
-              storage — paired with live public deployments and the complete{' '}
+              Seven flagship architectures spanning AI governance, from-scratch
+              Transformer pretraining &amp; GRPO post-training, Rust inference
+              gateways, capability sandboxing, and distributed storage — paired
+              with verifiable public deployments and the complete{' '}
               {profile.projects.length}-system archive.
             </p>
           </div>
@@ -107,7 +108,7 @@ export function SystemsIndex() {
 
         {rest.length > 0 && (
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {rest.slice(0, filter === 'Featured' ? 4 : 8).map((project) => (
+            {rest.slice(0, filter === 'Featured' ? 6 : 8).map((project) => (
               <ProjectCard key={project.slug} project={project} />
             ))}
           </div>

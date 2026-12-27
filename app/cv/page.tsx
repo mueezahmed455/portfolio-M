@@ -14,11 +14,11 @@ export const metadata: Metadata = {
 
 const CV_FLAGSHIP_SLUGS = [
   'cognify-os',
+  'forge-lm',
+  'grpo-zero',
   'prism-gateway',
-  'aegis-sandbox',
   'meridian-ledger',
   'x-group',
-  'kebab-lab',
 ];
 
 export default function CvPage() {
@@ -95,7 +95,7 @@ export default function CvPage() {
             rel="noopener noreferrer"
             className="transition-colors hover:text-signal"
           >
-            linkedin.com/in/mueezahmed
+            linkedin.com/in/mueezahmed1
           </a>
         </div>
       </header>

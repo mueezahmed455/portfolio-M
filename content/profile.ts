@@ -226,7 +226,7 @@ export const profile: Profile = {
   "email": "mueezahmad69@gmail.com",
   "links": {
     "github": "https://github.com/mueezahmed455",
-    "linkedin": "https://www.linkedin.com/in/mueezahmed"
+    "linkedin": "https://www.linkedin.com/in/mueezahmed1"
   },
   "education": {
     "degree": "BSc (Hons) Computer Science",
@@ -264,11 +264,11 @@ export const profile: Profile = {
     {
       "group": "AI & Agent Infrastructure",
       "items": [
-        "Model Context Protocol (MCP)",
-        "Wasmtime / WASI capability sandboxing",
-        "pgvector + BM25 hybrid retrieval (RRF)",
-        "SSE inference proxying & circuit breakers",
-        "Deterministic policy & evaluation gates"
+        "PyTorch from scratch (RoPE, GQA, SwiGLU, DDP)",
+        "Post-training alignment (SFT, DPO, GRPO / RLVR)",
+        "OpenAI Triton fused kernels & GGUF INT4 quantization",
+        "Model Context Protocol (MCP) & policy gates",
+        "Wasmtime WASI sandboxing & pgvector RRF eval"
       ]
     },
     {
@@ -433,6 +433,391 @@ export const profile: Profile = {
         }
       ],
       "scopeNote": "Web control plane is deployed at cognify-os-seven.vercel.app. The monorepo is currently private; it governs calls routed through its MCP server rather than intercepting arbitrary external traffic."
+    },
+    {
+      "slug": "forge-lm",
+      "code": "ML-01",
+      "name": "ForgeLM — Transformer From Scratch",
+      "discipline": "Applied research",
+      "status": "Private repo · Code staging",
+      "featured": true,
+      "role": "ML systems engineer",
+      "tagline": "Decoder-only language model and byte-level BPE tokenizer trained from scratch in pure PyTorch: Pre-RMSNorm, RoPE, Grouped-Query Attention (GQA), SwiGLU and multi-GPU DDP (torchrun) with zero Hugging Face Trainer wrappers.",
+      "stack": [
+        "Python",
+        "PyTorch (raw nn)",
+        "Custom BPE",
+        "RoPE + GQA + SwiGLU",
+        "bf16 AMP",
+        "PyTorch DDP"
+      ],
+      "links": [],
+      "repo": {
+        "slug": "mueezahmed455/forge-lm",
+        "visibility": "private",
+        "primaryLanguage": "Python",
+        "note": "Private repository — uploading raw PyTorch pretraining & BPE codebase"
+      },
+      "diagram": {
+        "caption": "Raw token shards stream through a custom byte-level BPE tokenizer into RoPE+GQA transformer blocks trained with bf16 DDP.",
+        "boundaryLabel": "Zero wrappers: pure PyTorch autograd",
+        "nodes": [
+          {
+            "id": "bpe",
+            "label": "Custom BPE",
+            "detail": "Byte-level vocab & shards",
+            "tier": "ingress"
+          },
+          {
+            "id": "attn",
+            "label": "GQA + RoPE",
+            "detail": "Causal Flash SDPA",
+            "tier": "compute"
+          },
+          {
+            "id": "ffn",
+            "label": "Pre-RMSNorm + SwiGLU",
+            "detail": "Residual stream",
+            "tier": "control"
+          },
+          {
+            "id": "ddp",
+            "label": "DDP + Checkpoints",
+            "detail": "bf16 AdamW cosine",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "bpe",
+            "to": "attn",
+            "label": "token IDs [B, T]"
+          },
+          {
+            "from": "attn",
+            "to": "ffn",
+            "label": "QKV projection"
+          },
+          {
+            "from": "ffn",
+            "to": "ddp",
+            "label": "all-reduce grads"
+          }
+        ]
+      },
+      "problem": "Calling high-level training frameworks hides tensor layouts, gradient accumulation scaling, KV-head broadcasting, and memory bottlenecks, leaving engineers unable to debug loss spikes or optimize Model FLOPs Utilization (MFU).",
+      "architecture": "Implements a byte-level BPE tokenizer and modern decoder-only transformer directly in PyTorch primitives (~600 lines): Pre-RMSNorm, Rotary Position Embeddings (RoPE), Grouped-Query Attention (GQA), SwiGLU feed-forward layers, tied weight embeddings, cosine warmup/decay AdamW, gradient clipping, activation checkpointing, and torchrun DistributedDataParallel (DDP) in bf16.",
+      "tradeoff": "Writing raw training loops, shard prefetchers, and checkpoint serialization from scratch omits out-of-the-box framework integrations like DeepSpeed ZeRO-3, in exchange for full transparency over every tensor shape, VRAM peak, and step time.",
+      "adr": {
+        "code": "ADR-ML-01",
+        "title": "Pure PyTorch tensor primitives over Trainer abstractions",
+        "decision": "Implement tokenization, attention blocks, loss masking, and DDP gradient sync directly in raw PyTorch without transformers.Trainer or PEFT.",
+        "consequence": "Every equation maps 1:1 to inspectable code and profiler traces; multi-node 3D parallelism remains an explicit future extension."
+      },
+      "facts": [
+        {
+          "label": "Model primitives",
+          "items": [
+            "From-scratch byte-level BPE tokenizer",
+            "Pre-RMSNorm, RoPE, GQA & SwiGLU blocks",
+            "bf16 mixed precision + activation checkpointing",
+            "Multi-GPU PyTorch DDP (torchrun) loop"
+          ]
+        },
+        {
+          "label": "Repository stage",
+          "text": "Private staging repository. Training scripts, loss curves, and tokens/sec profiling logs are staged for upload."
+        }
+      ],
+      "scopeNote": "Private repository staged for upload. Designed as a clean sub-1B parameter pretraining harness; no frontier-scale training compute claim is asserted."
+    },
+    {
+      "slug": "grpo-zero",
+      "code": "ML-02",
+      "name": "GRPO-Zero — RLVR Post-Training",
+      "discipline": "Applied research",
+      "status": "Private repo · Code staging",
+      "featured": true,
+      "role": "ML research engineer",
+      "tagline": "End-to-end post-training pipeline (SFT → DPO → GRPO) written in pure PyTorch without TRL: prompt-masked token log-probs, verifiable math/code rewards, group-relative advantage normalization and critic-free policy updates.",
+      "stack": [
+        "Python",
+        "PyTorch",
+        "GRPO (RLVR)",
+        "DPO",
+        "KL Regularization",
+        "Verifiable Rewards"
+      ],
+      "links": [],
+      "repo": {
+        "slug": "mueezahmed455/grpo-zero",
+        "visibility": "private",
+        "primaryLanguage": "Python",
+        "note": "Private repository — uploading raw PyTorch DPO & GRPO alignment loops"
+      },
+      "diagram": {
+        "caption": "Group rollouts score against deterministic verifiers; normalized group advantages update policy weights with KL regularization and no critic model.",
+        "boundaryLabel": "Critic-free RLVR: A_i = (r_i - μ) / σ",
+        "nodes": [
+          {
+            "id": "prompt",
+            "label": "Task Rollouts",
+            "detail": "G sampled completions",
+            "tier": "ingress"
+          },
+          {
+            "id": "verify",
+            "label": "Reward Verifier",
+            "detail": "Exact math / unit tests",
+            "tier": "control"
+          },
+          {
+            "id": "adv",
+            "label": "GRPO Advantage",
+            "detail": "Group mean/std norm",
+            "tier": "compute"
+          },
+          {
+            "id": "policy",
+            "label": "Policy + Ref KL",
+            "detail": "Clipped surrogate step",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "prompt",
+            "to": "verify",
+            "label": "G completions"
+          },
+          {
+            "from": "verify",
+            "to": "adv",
+            "label": "verifiable r_i"
+          },
+          {
+            "from": "adv",
+            "to": "policy",
+            "label": "clipped grad + β·KL"
+          }
+        ]
+      },
+      "problem": "Black-box RLHF libraries obscure subtle bugs like unmasked prompt tokens contaminating DPO gradients, KL-divergence explosion, and excessive VRAM overhead from maintaining a separate value/critic network alongside the actor and reference model.",
+      "architecture": "Implements three clean alignment stages in plain PyTorch tensors: prompt-masked SFT, numerically stable log-sigmoid DPO with cached frozen-reference log-probabilities, and DeepSeek-style Group Relative Policy Optimization (GRPO). For each prompt, G completions are scored by programmatic verifiers, normalized within the group, and optimized via PPO-style clipped surrogate ratios plus token-level KL penalty.",
+      "tradeoff": "Dropping the learned critic network cuts post-training memory roughly in half on single-node hardware, at the cost of higher gradient variance when group rollout size G is small or all rollouts tie on reward.",
+      "adr": {
+        "code": "ADR-ML-02",
+        "title": "Group-relative verifiable rewards over learned reward/critic models",
+        "decision": "Use programmatic task verifiers and in-group advantage normalization instead of training a separate reward model and PPO critic.",
+        "consequence": "Eliminates reward-hacking on verifiable tasks and halves VRAM footprint; open-ended subjective tasks still require preference pairs (DPO)."
+      },
+      "facts": [
+        {
+          "label": "Alignment mechanics",
+          "items": [
+            "Prompt-masked autoregressive log-prob accumulation",
+            "Numerically stable DPO loss with β control",
+            "Critic-free GRPO group advantage normalization",
+            "Programmatic math & unit-test reward verifiers"
+          ]
+        },
+        {
+          "label": "Repository stage",
+          "text": "Private staging repository. Alignment scripts and ablation traces are queued for upload."
+        }
+      ],
+      "scopeNote": "Private repository staged for upload. Interactive GRPO advantage mechanics can be inspected live in the Attention & GRPO tab on the homepage."
+    },
+    {
+      "slug": "triton-attn-kernels",
+      "code": "ML-03",
+      "name": "Triton Fused Transformer Kernels",
+      "discipline": "AI infrastructure",
+      "status": "Private repo · Code staging",
+      "role": "ML systems engineer",
+      "tagline": "Custom OpenAI Triton GPU kernels fusing Residual + RMSNorm, in-place RoPE, and tiled Flash-style scaled dot-product attention with custom PyTorch autograd backward passes and profiler traces.",
+      "stack": [
+        "OpenAI Triton",
+        "Python",
+        "PyTorch Autograd",
+        "CUDA",
+        "SRAM Tiling",
+        "PyTorch Profiler"
+      ],
+      "links": [],
+      "repo": {
+        "slug": "mueezahmed455/triton-attn-kernels",
+        "visibility": "private",
+        "primaryLanguage": "Python",
+        "note": "Private repository — uploading Triton kernel suite & profiler benchmarks"
+      },
+      "diagram": {
+        "caption": "Fused Triton kernels keep intermediate tiles inside GPU SRAM to eliminate redundant HBM memory round-trips.",
+        "boundaryLabel": "Hardware focus: HBM bandwidth fusion",
+        "nodes": [
+          {
+            "id": "hbm",
+            "label": "HBM Tensors",
+            "detail": "Q, K, V, Residual [bf16]",
+            "tier": "ingress"
+          },
+          {
+            "id": "sram",
+            "label": "Triton SRAM Tiles",
+            "detail": "Fused RMSNorm + SDPA",
+            "tier": "compute"
+          },
+          {
+            "id": "auto",
+            "label": "Autograd Bridge",
+            "detail": "Custom backward pass",
+            "tier": "control"
+          },
+          {
+            "id": "prof",
+            "label": "Torch Profiler",
+            "detail": "allclose + tokens/s",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "hbm",
+            "to": "sram",
+            "label": "coalesced load"
+          },
+          {
+            "from": "sram",
+            "to": "auto",
+            "label": "online softmax"
+          },
+          {
+            "from": "auto",
+            "to": "prof",
+            "label": "grad parity check"
+          }
+        ]
+      },
+      "problem": "Unfused PyTorch transformer blocks spend most wall-clock time moving intermediate tensors back and forth across GPU High-Bandwidth Memory (HBM) for element-wise ops like RMSNorm, residual adds, and attention softmax.",
+      "architecture": "Authoring custom GPU kernels in OpenAI Triton that fuse residual addition + RMSNorm into a single HBM pass, apply Rotary Position Embeddings in place, and compute tiled scaled dot-product attention with online softmax rescaling inside on-chip SRAM. Each kernel integrates cleanly via torch.autograd.Function and verifies gradient parity against eager PyTorch using torch.allclose.",
+      "tradeoff": "Custom Triton kernels require explicit block-size autotuning across GPU architectures (Ampere vs. Hopper) and careful numerical verification for backward passes, trading portability for lower memory-bandwidth saturation.",
+      "adr": {
+        "code": "ADR-ML-03",
+        "title": "Target memory-bound ops in Triton before writing raw PTX/CUDA",
+        "decision": "Implement fused RMSNorm, RoPE, and tiled attention in Triton with PyTorch autograd wrappers rather than hand-scheduled CUDA C++.",
+        "consequence": "Achieves near-handwritten memory coalescing in readable kernel code while remaining testable directly inside PyTorch training loops."
+      },
+      "facts": [
+        {
+          "label": "Kernel coverage",
+          "items": [
+            "Fused Residual + RMSNorm forward/backward",
+            "In-place Rotary Position Embedding (RoPE) kernel",
+            "Tiled Flash-style online-softmax SDPA",
+            "Autograd numerical parity & profiler harness"
+          ]
+        },
+        {
+          "label": "Repository stage",
+          "text": "Private staging repository. Kernels, parity tests, and GPU throughput tables are staged for upload."
+        }
+      ],
+      "scopeNote": "Private repository staged for upload. Speedup figures depend on target GPU architecture and sequence length and are published alongside reproducible profiler scripts upon release."
+    },
+    {
+      "slug": "tensor-quant-rs",
+      "code": "ML-04",
+      "name": "TensorQuant — GGUF & Rust Inference",
+      "discipline": "AI infrastructure",
+      "status": "Private repo · Code staging",
+      "role": "Systems & ML engineer",
+      "tagline": "From-scratch Rust safetensors-to-GGUF converter and CPU inference runtime: group-wise INT8/INT4 block quantization with f16 scales, static KV-cache ring buffers and zero-Python autoregressive decoding.",
+      "stack": [
+        "Rust",
+        "GGUF / Safetensors",
+        "INT4/INT8 Quantization",
+        "KV Cache",
+        "SIMD / Rayon"
+      ],
+      "links": [],
+      "repo": {
+        "slug": "mueezahmed455/tensor-quant-rs",
+        "visibility": "private",
+        "primaryLanguage": "Rust",
+        "note": "Private repository — uploading Rust GGUF quantizer & CPU decoder"
+      },
+      "diagram": {
+        "caption": "Maps PyTorch safetensors into block-quantized GGUF weights and decodes tokens natively in Rust with static KV buffers.",
+        "boundaryLabel": "Runtime: zero-Python quantized inference",
+        "nodes": [
+          {
+            "id": "st",
+            "label": "Safetensors",
+            "detail": "f16/bf16 checkpoint",
+            "tier": "ingress"
+          },
+          {
+            "id": "quant",
+            "label": "Block Quantizer",
+            "detail": "INT4/INT8 + f16 scales",
+            "tier": "control"
+          },
+          {
+            "id": "kv",
+            "label": "Rust Decoder",
+            "detail": "Static KV cache + RoPE",
+            "tier": "compute"
+          },
+          {
+            "id": "out",
+            "label": "Token Stream",
+            "detail": "Top-p / temp sampler",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "st",
+            "to": "quant",
+            "label": "group_size=32"
+          },
+          {
+            "from": "quant",
+            "to": "kv",
+            "label": "mmap GGUF"
+          },
+          {
+            "from": "kv",
+            "to": "out",
+            "label": "autoregressive step"
+          }
+        ]
+      },
+      "problem": "Shipping small trained transformers to laptops or edge boxes via Python + PyTorch pulls gigabytes of runtime dependencies and wastes memory bandwidth reading full-precision fp32/fp16 weights during token-by-token decoding.",
+      "architecture": "A standalone Rust binary parses safetensors headers, packs linear weights into group-wise symmetric INT8 and INT4 blocks (group size 32) paired with f16 scale factors, and emits valid GGUF binaries. The companion inference engine memory-maps weights, pre-allocates static KV-cache buffers, and runs multi-threaded dot-product decoding via Rayon without Python.",
+      "tradeoff": "Per-group scale metadata adds ~6% storage overhead compared to naive per-tensor quantization and requires careful dequantization inner loops, in exchange for preventing outlier activation channels from collapsing output quality.",
+      "adr": {
+        "code": "ADR-ML-04",
+        "title": "Group-wise block quantization (g=32) with static KV-cache allocation",
+        "decision": "Quantize weights in 32-element blocks with f16 scales and pre-allocate fixed-context KV buffers at model load time.",
+        "consequence": "Zero heap allocations in the token-decoding hot loop and sharply lower perplexity loss than per-tensor INT4 quantization."
+      },
+      "facts": [
+        {
+          "label": "Engine capabilities",
+          "items": [
+            "Direct safetensors parser & GGUF writer",
+            "Group-wise INT8 / INT4 quantization (g=32)",
+            "Zero-allocation decoding loop with static KV cache",
+            "Single static Rust binary with no Python runtime"
+          ]
+        },
+        {
+          "label": "Repository stage",
+          "text": "Private staging repository. Quantizer crate, perplexity diff checks, and CPU decoding benchmarks are staged for upload."
+        }
+      ],
+      "scopeNote": "Private repository staged for upload. Targets small decoder-only checkpoints trained with ForgeLM or standard Llama-family layouts."
     },
     {
       "slug": "prism-gateway",
@@ -4537,6 +4922,10 @@ export const practiceAreas: PracticeArea[] = [
     "proof": "MCP · Axum SSE · Wasmtime · RRF eval",
     "slugs": [
       "cognify-os",
+      "forge-lm",
+      "grpo-zero",
+      "triton-attn-kernels",
+      "tensor-quant-rs",
       "prism-gateway",
       "aegis-sandbox",
       "chronicle-eval",
@@ -4796,14 +5185,18 @@ export const skillGroups: SkillGroup[] = [
     "title": "AI infrastructure & sandboxing",
     "summary": "Policy gates at the MCP boundary, zero-copy SSE inference routing in Rust, Wasmtime WASI capability sandboxes, and hybrid pgvector + BM25 retrieval evaluation.",
     "items": [
-      "Model Context Protocol (MCP) gateways",
-      "Axum / Tokio SSE proxying & failover",
-      "Wasmtime WASI fuel & memory isolation",
-      "pgvector + tsvector Reciprocal Rank Fusion",
-      "Recall@k, MRR & NDCG@10 CI gates"
+      "Raw PyTorch pretraining (BPE, RoPE, GQA, SwiGLU, DDP)",
+      "Post-training RLVR (SFT, DPO, critic-free GRPO)",
+      "OpenAI Triton kernels & Rust GGUF INT4 quantization",
+      "Model Context Protocol (MCP) & Axum SSE gateways",
+      "Wasmtime WASI isolation & pgvector RRF CI gates"
     ],
     "slugs": [
       "cognify-os",
+      "forge-lm",
+      "grpo-zero",
+      "triton-attn-kernels",
+      "tensor-quant-rs",
       "prism-gateway",
       "aegis-sandbox",
       "chronicle-eval"

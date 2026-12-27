@@ -102,7 +102,7 @@ export function SiteFooter() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 transition-colors hover:text-zinc-100"
               >
-                linkedin.com/in/mueezahmed
+                linkedin.com/in/mueezahmed1
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
             </li>

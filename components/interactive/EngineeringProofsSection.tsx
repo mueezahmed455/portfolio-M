@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { RaftSimulator } from '@/components/interactive/RaftSimulator';
 import { ComputeBenchLab } from '@/components/interactive/ComputeBenchLab';
 import { ResearchWorkbench } from '@/components/interactive/ResearchWorkbench';
+import { AttentionLab } from '@/components/interactive/AttentionLab';
 import type { WorkbenchDomain } from '@/content/profile';
 
-type ProofTab = 'raft' | 'bench' | 'workbench';
+type ProofTab = 'raft' | 'attention' | 'bench' | 'workbench';
 
 const PROOF_TABS: Array<{ id: ProofTab; index: string; label: string; subtitle: string }> = [
   {
@@ -16,14 +17,20 @@ const PROOF_TABS: Array<{ id: ProofTab; index: string; label: string; subtitle: 
     subtitle: '5-node leader election, quorum commits & split-brain partition safety',
   },
   {
-    id: 'bench',
+    id: 'attention',
     index: '02',
+    label: 'Attention & GRPO',
+    subtitle: 'Causal self-attention softmax matrix & critic-free GRPO group advantages',
+  },
+  {
+    id: 'bench',
+    index: '03',
     label: 'Compute Benchmarks',
     subtitle: 'Live Float32 GEMM cache locality & vector scan latency on your hardware',
   },
   {
     id: 'workbench',
-    index: '03',
+    index: '04',
     label: 'Policy & Ledger Lab',
     subtitle: 'Deterministic MCP policy gate, retrieval threshold, OWASP scan & ledger',
   },
@@ -96,6 +103,11 @@ export function EngineeringProofsSection() {
           {tab === 'raft' && (
             <div className="instrument-panel rounded-lg p-5 sm:p-6">
               <RaftSimulator />
+            </div>
+          )}
+          {tab === 'attention' && (
+            <div className="instrument-panel rounded-lg p-5 sm:p-6">
+              <AttentionLab />
             </div>
           )}
           {tab === 'bench' && (
