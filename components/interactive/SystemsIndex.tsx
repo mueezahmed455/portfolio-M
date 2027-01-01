@@ -58,12 +58,14 @@ export function SystemsIndex() {
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
               {featuredCount} public CI-verified Rust, C++20 &amp; AI
-              infrastructure flagships — WebAssembly capability sandboxing,
-              SQLite3 B-Tree parsing, PostgreSQL v3.0 wire pooling, zero-copy
-              TLS JA4/JA3 packet dissection, crash-durable financial ledgers,
-              live TCP SSE proxying, M1 128B lock-free queues, and Raft/LSM
-              storage — paired with {publicCount} public repositories and the
-              complete {profile.projects.length}-system archive.
+              infrastructure flagships — Git Packfile v2 + DEFLATE/delta
+              verification, HTTP/2 + HPACK wire framing, PostgreSQL v3.0 wire
+              pooling (live Postgres 16 CI), zero-copy PCAPng/IPv6 TLS JA4/JA3
+              dissection, SQLite3 B-Tree parsing, WebAssembly capability
+              sandboxing, crash-durable financial ledgers, live TCP SSE
+              proxying, M1 128B lock-free queues, and Raft/LSM storage — paired
+              with {publicCount} public repositories and the complete{' '}
+              {profile.projects.length}-system archive.
             </p>
           </div>
 
@@ -116,7 +118,7 @@ export function SystemsIndex() {
 
         {rest.length > 0 && (
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {rest.slice(0, filter === 'Featured' ? 7 : 8).map((project) => (
+            {(filter === 'Featured' ? rest : rest.slice(0, 8)).map((project) => (
               <ProjectCard key={project.slug} project={project} />
             ))}
           </div>

@@ -220,7 +220,7 @@ export const profile: Profile = {
   "heroLineTwo": "between intent and action.",
   "intro": "Founder of Cognify OS (tool-call governance for AI agents) and X.Group International (multi-tenant automation platform). My engineering focuses on explicit trust boundaries: Rust inference gateways, WebAssembly capability sandboxes, exact-integer ledgers, and PostgreSQL-backed production software. Studying BSc Computer Science at Keele University (2025–2028).",
   "summary": "AI infrastructure and systems engineer focused on governed agent runtimes, Rust/PostgreSQL backend systems, and multi-tenant product engineering. Founder of Cognify OS and X.Group International. BSc (Hons) Computer Science student at Keele University (2025–2028). Public repositories are linked directly to GitHub; systems whose source is staged locally are marked explicitly as private repositories.",
-  "currentFocus": "Active focus: 45 public repositories with green GitHub Actions CI across pure-std Rust (sqlite-btree SQLite3 binary B-Tree reader, pgwire PostgreSQL v3.0 transaction pooler, aegis-sandbox Wasm 1.0 VM, prism-gateway SSE proxy, meridian-ledger CRC32 WAL, quorum-kv, axum-billing-core), pure C++20 (pcap-dissect zero-copy TLS JA4/JA3 dissector), zero-dep Node v24 TypeScript (offline-sync-engine, background-job-system, infra-preview-envs, zero-trust-api-gateway, supply-chain-attestor, policy-gateway-sdk), and pure-stdlib Python (rag-eval-harness, vector-hybrid-search, octo-pulse, chronicle-eval), alongside Cognify OS private beta.",
+  "currentFocus": "Active focus: 47 public repositories with green GitHub Actions CI across pure-std Rust (git-pack Git Packfile v2 + DEFLATE/delta verifier, h2-wire HTTP/2 + HPACK wire server, pgwire PostgreSQL v3.0 transaction pooler with live Postgres 16 CI, sqlite-btree SQLite3 binary B-Tree reader, aegis-sandbox Wasm 1.0 VM, prism-gateway SSE proxy, meridian-ledger CRC32 WAL, quorum-kv, axum-billing-core), pure C++20 (pcap-dissect zero-copy libpcap/PCAPng IPv4/IPv6 + TCP reassembly + TLS JA4/JA3 dissector), zero-dep Node v24 TypeScript (offline-sync-engine, background-job-system, infra-preview-envs, zero-trust-api-gateway, supply-chain-attestor, policy-gateway-sdk), and pure-stdlib Python (rag-eval-harness, vector-hybrid-search, octo-pulse, chronicle-eval), alongside Cognify OS private beta.",
   "location": "Manchester, UK",
   "phone": "+44 7438 753540",
   "email": "mueezahmad69@gmail.com",
@@ -427,6 +427,212 @@ export const profile: Profile = {
       "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Implements a real WebAssembly 1.0 binary parser and MVP i32 interpreter with deny-by-default host capabilities — intentionally scoped to the i32 core subset and two host imports, not a full Wasmtime/WASI Preview 2 runtime."
     },
     {
+      "slug": "git-pack",
+      "code": "SYS-03",
+      "name": "Git Pack — Packfile v2 & DEFLATE",
+      "discipline": "Backend engineering",
+      "status": "Public · MIT · Green CI",
+      "featured": true,
+      "role": "Storage & compression engineer",
+      "tagline": "Zero-dependency pure-std Rust Git Packfile v2 (.pack) and Pack Index v2 (.idx) verifier with RFC 1950/1951 zlib/DEFLATE inflate, OFS_DELTA/REF_DELTA reconstruction, IEEE CRC32, and FIPS 180-4 SHA-1.",
+      "stack": [
+        "Rust",
+        "std-only (ed. 2024)",
+        "RFC 1950/1951 DEFLATE",
+        "Git Packfile v2 / .idx v2",
+        "OFS_DELTA / REF_DELTA",
+        "FIPS 180-4 SHA-1"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/git-pack"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/git-pack",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/git-pack",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust Git Packfile v2, .idx v2, RFC 1950/1951 DEFLATE inflate, OFS_DELTA/REF_DELTA patcher, and FIPS SHA-1 verifier (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Indexes .idx v2 fanout/64-bit offsets, decompresses back-to-back zlib/DEFLATE streams, reconstructs OFS_DELTA/REF_DELTA chains iteratively, and verifies CRC32 and FIPS 180-4 Git SHA-1.",
+        "boundaryLabel": "Format: Git .pack/.idx v2 + RFC 1951",
+        "nodes": [
+          {
+            "id": "idx",
+            "label": "Pack Index v2",
+            "detail": "\\xfftOc fanout + 64-bit offsets",
+            "tier": "ingress"
+          },
+          {
+            "id": "inflate",
+            "label": "RFC 1950/1951 Inflate",
+            "detail": "Stored/fixed/dyn + RLE 16–18",
+            "tier": "control"
+          },
+          {
+            "id": "delta",
+            "label": "Delta Reconstructor",
+            "detail": "OFS_DELTA & REF_DELTA chains",
+            "tier": "compute"
+          },
+          {
+            "id": "verify",
+            "label": "SHA-1 & CRC32 Verifier",
+            "detail": "FIPS 180-4 + 40,806 objs/s",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "idx",
+            "to": "inflate",
+            "label": "offset + CRC32"
+          },
+          {
+            "from": "inflate",
+            "to": "delta",
+            "label": "exact consumed stream"
+          },
+          {
+            "from": "delta",
+            "to": "verify",
+            "label": "reconstructed object"
+          }
+        ]
+      },
+      "problem": "Git repositories compress years of commit, tree, and blob history into back-to-back zlib streams and multi-hop binary delta chains inside .pack/.idx v2 files. Relying on libgit2 or shelling out to git hides how RFC 1951 dynamic Huffman coding, exact stream boundary consumption, OFS_DELTA/REF_DELTA patching, and end-to-end SHA-1/CRC32 verification actually enforce repository integrity.",
+      "architecture": "Zero-dependency pure-std Rust (edition 2024) crate split across src/inflate.rs (RFC 1950 zlib + RFC 1951 DEFLATE stored/fixed/dynamic Huffman with RLE code-length symbols 16/17/18, 9-bit fast lookup tables, exact byte consumption, and Adler-32 validation), src/delta.rs (checked Git binary delta copy/insert patcher including size == 0 -> 0x10000), src/idx.rs (Pack Index v2 \\xfftOc parser with 256-entry fanout O(log N) lookup, IEEE CRC32, and 32/64-bit offset tables), src/pack.rs (Packfile v2 parser and iterative OFS_DELTA/REF_DELTA resolver with cycle detection, depth cap 512, and 128 MiB delta cache), src/sha1.rs (FIPS 180-4 streaming SHA-1), and a verify/cat/inspect/--bench CLI in src/main.rs.",
+      "tradeoff": "Buffering packfiles in memory with a 256 MiB per-object cap and 128 MiB delta cache avoids unsafe mmap lifetime complexity and keeps verification pure-std and auditable, at the cost of not streaming multi-gigabyte monorepo packs.",
+      "adr": {
+        "code": "ADR-045",
+        "title": "Iterative bounded delta resolution and byte-for-byte verification against real git",
+        "decision": "Resolve OFS_DELTA and REF_DELTA chains iteratively with cycle detection, a 512-depth limit, and a bounded offset cache, and verify every reconstructed object byte-for-byte against system git cat-file -p and git verify-pack -v.",
+        "consequence": "Eliminates stack overflows on deep delta chains and proves RFC 1951 inflate and delta fidelity against real git gc --aggressive and git pack-objects outputs without external crates."
+      },
+      "facts": [
+        {
+          "label": "Measured Apple M1 Pro benchmark",
+          "items": [
+            "40,806 objs/sec | 193.96 MiB/sec unpacked + SHA-1 + CRC32 (release --bench)",
+            "605 objects (150 commits, 300 trees, 155 blobs) & 289 OFS deltas (max depth 16)",
+            "57,395 bytes packed -> 3,015,312 bytes unpacked (52.54x ratio, 14.83 ms median)",
+            "RFC 1950/1951 stored/fixed/dynamic DEFLATE + RLE 16/17/18 + Adler-32 + FIPS SHA-1"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "19/19 unit and real-git integration tests passing (tests/git_interop.rs verifying git gc --aggressive OFS_DELTA and git pack-objects REF_DELTA byte-for-byte against git cat-file -p and git verify-pack -v) with clippy -D warnings clean in GitHub Actions CI."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std edition 2024, zero external crates). Read/verify only for SHA-1 Packfile v2 and Pack Index v2; pack writing, thin packs with external bases, SHA-256 repositories, multi-pack-index, and bitmap indexes are out of scope."
+    },
+    {
+      "slug": "h2-wire",
+      "code": "NET-03",
+      "name": "H2Wire — HTTP/2 & HPACK Server",
+      "discipline": "Backend engineering",
+      "status": "Public · MIT · Green CI",
+      "featured": true,
+      "role": "Protocol & network engineer",
+      "tagline": "Zero-dependency pure-std Rust RFC 7540 HTTP/2 binary framing, RFC 7541 HPACK static/dynamic header table, full 256-symbol canonical Huffman codec, bidirectional flow-control state machine, and live h2c TCP server.",
+      "stack": [
+        "Rust",
+        "std TcpListener",
+        "HTTP/2 (RFC 7540)",
+        "HPACK (RFC 7541)",
+        "Canonical Huffman",
+        "Flow Control (h2c)"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/h2-wire"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/h2-wire",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/h2-wire",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust RFC 7540 HTTP/2 binary framing, RFC 7541 HPACK + Huffman codec, flow-control state machine, and live h2c server (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Parses 9-byte RFC 7540 frames under MAX_FRAME_SIZE bounds, decodes HPACK headers with canonical Huffman tables, enforces connection/stream flow-control windows, and multiplexes live h2c streams.",
+        "boundaryLabel": "Protocol: RFC 7540 + RFC 7541 (h2c)",
+        "nodes": [
+          {
+            "id": "frame",
+            "label": "Binary Frame Codec",
+            "detail": "9B header + MAX_FRAME_SIZE",
+            "tier": "ingress"
+          },
+          {
+            "id": "hpack",
+            "label": "HPACK & Huffman",
+            "detail": "61 static + FIFO dyn + 256 sym",
+            "tier": "control"
+          },
+          {
+            "id": "conn",
+            "label": "H2Connection FSM",
+            "detail": "Multiplexing + WINDOW_UPDATE",
+            "tier": "compute"
+          },
+          {
+            "id": "server",
+            "label": "Live h2c TCP Server",
+            "detail": "Prior-knowledge curl interop",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "frame",
+            "to": "hpack",
+            "label": "HEADERS + CONTINUATION"
+          },
+          {
+            "from": "hpack",
+            "to": "conn",
+            "label": "decoded header block"
+          },
+          {
+            "from": "conn",
+            "to": "server",
+            "label": "flow-controlled streams"
+          }
+        ]
+      },
+      "problem": "HTTP/2 multiplexes concurrent streams over a single TCP socket using stateful HPACK dynamic tables, canonical Huffman compression, and two-level connection and stream flow-control windows. Wrapping hyper or nghttp2 conceals wire-level invariants such as padding validation, dynamic table FIFO eviction, window-overflow GOAWAY/RST_STREAM rules, and header continuation reassembly.",
+      "architecture": "Zero-dependency pure-std Rust implementation spanning src/huffman.rs (complete RFC 7541 Appendix B 256-symbol canonical Huffman codec using an 8-bit direct table plus binary trie fallback with strict RFC 7541 §5.2 padding/EOS rejection), src/hpack.rs (all 61 static entries, FIFO dynamic table with exact name+value+32 byte accounting, size updates, and overflow-checked prefix integers), src/frame.rs (9-byte binary codec for DATA, HEADERS, PRIORITY, RST_STREAM, SETTINGS, PING, GOAWAY, WINDOW_UPDATE, and CONTINUATION enforcing MAX_FRAME_SIZE before allocation), src/conn.rs (multiplexed H2Connection<R, W> state machine with bidirectional connection/stream flow control and O(active_streams) memory), and src/server.rs + src/main.rs (multi-threaded h2c TCP server and benchmark CLI).",
+      "tradeoff": "Focusing strictly on cleartext h2c prior-knowledge over std TcpListener avoids TLS/ALPN dependencies and keeps every byte of RFC 7540/7541 framing auditable, while leaving TLS h2 and HTTP/1.1 Upgrade outside the core crate.",
+      "adr": {
+        "code": "ADR-046",
+        "title": "Verify HPACK against RFC 7541 Appendix C vectors and live curl --http2-prior-knowledge",
+        "decision": "Validate encoder/decoder bytes and dynamic table state against every RFC 7541 Appendix B & C.1–C.6 test vector, then run real curl --http2-prior-knowledge E2E tests over TCP in CI.",
+        "consequence": "Catches subtle framing, Huffman padding, dynamic eviction, and WINDOW_UPDATE stalls against an independent production HTTP/2 client on every commit."
+      },
+      "facts": [
+        {
+          "label": "Measured Apple M1 Pro benchmark",
+          "items": [
+            "1,667,893 HPACK header-blocks/s (7 headers, Huffman on, encode + decode)",
+            "4,325,041 frames/s (16,931.8 MiB/s) 4 KiB DATA binary frame codec",
+            "1,533,879 req/s full in-memory H2Connection multiplexed GET /health (1,000 streams/conn)",
+            "160.1 MiB/s canonical Huffman encode + decode round-trip"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "25/25 unit & protocol tests (byte-for-byte against RFC 7541 Appendix B & C.1–C.6 vectors) + 4/4 live curl --http2-prior-knowledge E2E tests (GET /health, POST /echo, 131 KiB multi-frame WINDOW_UPDATE flow control, 4-stream --parallel multiplexing) and clippy -D warnings clean in GitHub Actions CI."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Intentionally implements cleartext h2c (HTTP/2 prior knowledge over TCP); TLS/ALPN (h2), HTTP/1.1 Upgrade: h2c, and RFC 7540 Server Push (PUSH_PROMISE) are out of scope."
+    },
+    {
       "slug": "sqlite-btree",
       "code": "DB-01",
       "name": "SQLite3 B-Tree Reader",
@@ -537,13 +743,13 @@ export const profile: Profile = {
       "status": "Public · MIT · Green CI",
       "featured": true,
       "role": "Database infrastructure engineer",
-      "tagline": "Pure-std Rust PostgreSQL v3.0 wire-protocol codec (Startup, SSLRequest, Query, Parse/Bind/Execute/Sync, ReadyForQuery) and PgBouncer-style transaction connection pooler with dirty-disconnect rollback isolation.",
+      "tagline": "Pure-std Rust PostgreSQL v3.0 wire-protocol codec (Startup, SSLRequest, Query, Parse/Bind/Execute/Sync, ReadyForQuery) and PgBouncer-style transaction connection pooler with live PostgreSQL 16 + psql CI verification and dirty-disconnect rollback isolation.",
       "stack": [
         "Rust",
         "std TcpListener",
         "PostgreSQL v3.0 Wire",
         "Transaction Pooler",
-        "Condvar Queue",
+        "Live Postgres 16 CI",
         "Rollback Isolation"
       ],
       "links": [
@@ -557,7 +763,7 @@ export const profile: Profile = {
         "visibility": "public",
         "href": "https://github.com/mueezahmed455/pgwire",
         "primaryLanguage": "Rust",
-        "note": "Public pure-std Rust PostgreSQL v3.0 wire codec and PgBouncer-style transaction pooler with rollback isolation (MIT · Green CI)"
+        "note": "Public pure-std Rust PostgreSQL v3.0 wire codec, pgwire serve CLI, and PgBouncer-style transaction pooler verified against live PostgreSQL 16 + psql in CI (MIT · Green CI)"
       },
       "diagram": {
         "caption": "Decodes bounded PostgreSQL v3.0 frames and pins pooled upstream sockets strictly across ReadyForQuery transaction boundaries, issuing ROLLBACK and discarding tainted backends on mid-tx disconnect.",
@@ -565,8 +771,8 @@ export const profile: Profile = {
         "nodes": [
           {
             "id": "client",
-            "label": "PG v3.0 Clients",
-            "detail": "Startup / SSLRequest / Query",
+            "label": "PG v3.0 & psql Clients",
+            "detail": "Startup / SSLRequest / Extended",
             "tier": "ingress"
           },
           {
@@ -583,8 +789,8 @@ export const profile: Profile = {
           },
           {
             "id": "backend",
-            "label": "Pooled Backends",
-            "detail": "800x reuse across 4 sockets",
+            "label": "PostgreSQL 16 Backends",
+            "detail": "pg_backend_pid() pinned reuse",
             "tier": "storage"
           }
         ],
@@ -607,27 +813,27 @@ export const profile: Profile = {
         ]
       },
       "problem": "PostgreSQL spawns a heavy OS process per connection, causing memory exhaustion and lock contention when hundreds of serverless or application clients connect directly. Transaction-mode poolers must multiplex clients over a small backend pool without ever leaking uncommitted transaction state after a mid-transaction disconnect.",
-      "architecture": "Pure-std Rust crate combining src/wire.rs (bounded 4..=16 MiB PostgreSQL v3.0 framing for SSLRequest -> 'N', StartupMessage, Simple Query 'Q', Extended Parse/Bind/Execute/Sync, Terminate 'X', and backend AuthenticationOk/ParameterStatus/BackendKeyData/RowDescription/DataRow/CommandComplete/ErrorResponse/ReadyForQuery), src/pool.rs (bounded Condvar checkout pool tracking ReadyForQuery 'I'/'T'/'E' state, exact PoolMetrics, and automatic ROLLBACK + tainted backend discard if a client drops while in 'T' or 'E'), and src/proxy.rs (multi-threaded TCP PgProxy plus MockPgServer/PgClient for deterministic localhost E2E tests and benchmarks).",
+      "architecture": "Pure-std Rust crate combining src/wire.rs (bounded 4..=16 MiB PostgreSQL v3.0 framing for SSLRequest -> 'N', StartupMessage, Simple Query 'Q', Extended Parse/Bind/Execute/Sync, Terminate 'X', and backend AuthenticationOk/ParameterStatus/BackendKeyData/RowDescription/DataRow/CommandComplete/ErrorResponse/ReadyForQuery), src/pool.rs (bounded Condvar checkout pool tracking ReadyForQuery 'I'/'T'/'E' state, exact PoolMetrics, and automatic ROLLBACK + tainted backend discard if a client drops while in 'T' or 'E'), src/proxy.rs (multi-threaded TCP PgProxy plus MockPgServer/PgClient), and a live pgwire serve CLI in src/main.rs verified against real PostgreSQL 16 and psql.",
       "tradeoff": "Pinning backends strictly on ReadyForQuery('I') boundaries maximizes socket reuse across clients, while discarding tainted sockets on dirty disconnect pays a reconnect cost to guarantee zero cross-client transaction leakage.",
       "adr": {
         "code": "ADR-043",
         "title": "Pin pooled backends strictly across ReadyForQuery boundaries and discard dirty disconnects",
         "decision": "Track protocol-level ReadyForQuery ('I'/'T'/'E') transitions in the proxy loop, return backends only on Idle ('I'), and send ROLLBACK before discarding any socket dropped in 'T' or 'E' state.",
-        "consequence": "Prevents cross-tenant uncommitted state leaks while multiplexing 16 clients over 4 backends at 800x reuse; session-scoped features like named prepared statements require transaction-pinned or future translated handling."
+        "consequence": "Prevents cross-tenant uncommitted state leaks while multiplexing 16 clients over 4 backends at 800x reuse and 8 live clients over 2 real Postgres 16 backends; session-scoped features like named prepared statements require transaction-pinned or future translated handling."
       },
       "facts": [
         {
-          "label": "Measured TCP E2E benchmark",
+          "label": "Live Postgres 16 CI & TCP E2E benchmark",
           "items": [
-            "20,458 queries/s live localhost TCP throughput (16 clients -> 4 backends)",
-            "p50 = 1.06 ms, p99 = 3.22 ms latency with 800x backend socket reuse",
-            "Strict 4..=16 MiB wire bounds rejecting malformed or truncated frames safely",
-            "Mid-transaction disconnect sends ROLLBACK and increments tainted_discards"
+            "Live postgres:16 CI job (tests/postgres_interop.rs): 8 concurrent SSL-probing clients multiplexed over 2 real Postgres 16 backends verifying pg_backend_pid() pinning & reuse",
+            "Dirty-disconnect uncommitted row isolation against real Postgres 16 + parameterized Extended Query (Parse/Bind/Execute/Sync returning 42) + live psql query routed through pgwire serve",
+            "20,458 queries/s localhost TCP throughput (16 clients -> 4 backends, p50 = 1.06 ms, p99 = 3.22 ms, 800x socket reuse)",
+            "Strict 4..=16 MiB wire bounds rejecting malformed or truncated frames safely"
           ]
         },
         {
           "label": "Verification & CI",
-          "text": "13/13 unit and live localhost TCP E2E tests (tests/pooler_e2e.rs) passing and clippy -D warnings clean in GitHub Actions CI."
+          "text": "13/13 unit and localhost TCP E2E tests (tests/pooler_e2e.rs), 3/3 live PostgreSQL 16 interop tests (tests/postgres_interop.rs), live psql smoke test through pgwire serve, and clippy -D warnings clean in GitHub Actions CI."
         }
       ],
       "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Focused on PostgreSQL v3.0 wire framing and transaction-boundary pooling; SCRAM-SHA-256/MD5 auth, TLS termination, cross-backend prepared-statement translation, and COPY streaming are documented future extensions."
@@ -640,13 +846,13 @@ export const profile: Profile = {
       "status": "Public · MIT · Green CI",
       "featured": true,
       "role": "Network security engineer",
-      "tagline": "Zero-copy std::span C++20 libpcap, Ethernet/802.1Q VLAN, IPv4, TCP, and TLS 1.2/1.3 ClientHello SNI/ALPN/GREASE dissector with FIPS 180-4 SHA-256 JA4 and JA3 fingerprinting.",
+      "tagline": "Zero-copy std::span C++20 libpcap/PCAPng, Ethernet/802.1Q VLAN, IPv4/IPv6 (with extension headers), bounded multi-segment TCP stream reassembly, and TLS 1.2/1.3 ClientHello SNI/ALPN/GREASE dissector with FIPS 180-4 SHA-256 JA4 and JA3 fingerprinting.",
       "stack": [
         "C++20",
         "std::span (zero-copy)",
-        "libpcap / Eth / VLAN",
-        "TLS 1.2/1.3 ClientHello",
-        "FIPS SHA-256 JA4 / JA3",
+        "libpcap / PCAPng",
+        "IPv4 / IPv6 + Ext Headers",
+        "TCP Reassembly + TLS JA4",
         "ASan / UBSan"
       ],
       "links": [
@@ -660,28 +866,28 @@ export const profile: Profile = {
         "visibility": "public",
         "href": "https://github.com/mueezahmed455/pcap-dissect",
         "primaryLanguage": "C++",
-        "note": "Public zero-copy C++20 libpcap + L2–L4 + TLS 1.2/1.3 ClientHello dissector and FIPS SHA-256 JA4/JA3 fingerprinter (MIT · Green CI)"
+        "note": "Public zero-copy C++20 libpcap/PCAPng + IPv4/IPv6 + bounded TCP reassembly + TLS 1.2/1.3 ClientHello dissector and FIPS SHA-256 JA4/JA3 fingerprinter (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Slices raw libpcap captures with non-owning std::span views through Ethernet/VLAN, IPv4, TCP, and TLS ClientHello to compute GREASE-filtered JA3 and FIPS SHA-256 JA4 fingerprints.",
+        "caption": "Auto-detects libpcap and PCAPng captures with non-owning std::span views through Ethernet/VLAN, IPv4/IPv6 + extension headers, and bounded multi-segment TCP reassembly to compute GREASE-filtered JA3 and FIPS SHA-256 JA4 fingerprints.",
         "boundaryLabel": "Safety: Bounds-checked std::span + ASan/UBSan",
         "nodes": [
           {
             "id": "pcap",
-            "label": "libpcap Span Reader",
-            "detail": "LE/BE us/ns std::span frames",
+            "label": "libpcap / PCAPng Reader",
+            "detail": "CaptureReader SHB/IDB/EPB",
             "tier": "ingress"
           },
           {
             "id": "net",
             "label": "L2–L4 Dissector",
-            "detail": "Eth/802.1Q VLAN + IPv4 + TCP",
+            "detail": "Eth/VLAN + IPv4/IPv6 + TCP",
             "tier": "control"
           },
           {
             "id": "tls",
-            "label": "TLS ClientHello",
-            "detail": "SNI, ALPN, RFC 8701 GREASE",
+            "label": "TCP Reassembly & TLS",
+            "detail": "Multi-seg PQ ClientHello + SNI",
             "tier": "compute"
           },
           {
@@ -700,7 +906,7 @@ export const profile: Profile = {
           {
             "from": "net",
             "to": "tls",
-            "label": "TCP payload slice"
+            "label": "TCP payload / reassembly"
           },
           {
             "from": "tls",
@@ -709,31 +915,31 @@ export const profile: Profile = {
           }
         ]
       },
-      "problem": "Packet inspection parsers written with raw pointer arithmetic are a classic source of out-of-bounds reads and undefined behavior on hostile traffic, while pulling in libpcap and OpenSSL obscures wire-level TLS fingerprinting mechanics.",
-      "architecture": "Header-only zero-dependency C++20 dissector compiled with -Wall -Wextra -Wpedantic -Werror: include/pcap.hpp (LE/BE microsecond and nanosecond classic libpcap reader over std::span<const uint8_t>), include/net.hpp (Ethernet II 0x0800, single 802.1Q VLAN 0x8100, IPv4 IHL + total_len padding trim, TCP data offset and payload slicing), include/tls.hpp (TLS Record 0x16 -> ClientHello 0x01 parsing supported_versions, SNI, ALPN, supported_groups, ec_point_formats, signature_algorithms, RFC 8701 GREASE filtering, JA3, and FoxIO JA4), and include/sha256.hpp (compact FIPS 180-4 SHA-256 verified against NIST vectors).",
-      "tradeoff": "Using scalar pure-C++20 SHA-256 twice per ClientHello keeps the binary completely portable with zero crypto-library dependencies, trading peak JA4 hashing rate (0.56 Mpps) relative to raw zero-copy packet dissection (8.08 Mpps).",
+      "problem": "Packet inspection parsers written with raw pointer arithmetic are a classic source of out-of-bounds reads and undefined behavior on hostile traffic, while post-quantum hybrid TLS 1.3 handshakes routinely split across multiple TCP segments and IPv6/PCAPng captures expose extension-header and alignment edge cases.",
+      "architecture": "Header-only zero-dependency C++20 dissector compiled with -Wall -Wextra -Wpedantic -Werror: include/pcap.hpp (CaptureReader auto-detecting LE/BE us/ns classic libpcap and native PCAPng SHB/IDB/EPB blocks over std::span<const uint8_t>), include/net.hpp (Ethernet II 0x0800/0x86dd, single 802.1Q VLAN 0x8100, IPv4 IHL + padding trim, IPv6 40B fixed header + bounded Hop-by-Hop 0 / Routing 43 / Destination Options 60 traversal up to 8 hops + RFC 5952 formatting, and TCP slicing), include/reassembly.hpp (TlsReassembler with zero-copy single-segment fast path, wrap-safe 32-bit sequence out-of-order/overlap reassembly for split ~1800B PQ TLS 1.3 ClientHello records, and hard caps kMaxActiveFlows=1024, kMaxClientHelloRecord=16384), include/tls.hpp (TLS 1.2/1.3 ClientHello SNI/ALPN/GREASE/JA3/FoxIO JA4), and include/sha256.hpp (compact FIPS 180-4 SHA-256 verified against NIST vectors).",
+      "tradeoff": "Using scalar pure-C++20 SHA-256 twice per ClientHello keeps the binary completely portable with zero crypto-library dependencies, trading peak JA4 hashing rate (0.51 Mpps) relative to raw zero-copy packet dissection (7.17 Mpps).",
       "adr": {
         "code": "ADR-044",
-        "title": "Non-owning std::span cursor parsing verified under exhaustive prefix truncation and ASan/UBSan",
-        "decision": "Replace raw pointer arithmetic with bounds-checked std::span subviews at every L2–L7 header boundary and test every prefix truncation 0..len-1 plus 500 seeded bit-flip mutants under AddressSanitizer and UndefinedBehaviorSanitizer.",
-        "consequence": "Guarantees zero out-of-bounds reads or UB on malformed captures without copying packet payloads; multi-segment TCP reassembly and PCAPng remain cleanly scoped follow-ons."
+        "title": "Non-owning std::span parsing and bounded TCP reassembly verified under 1,000-mutant fuzzing and ASan/UBSan",
+        "decision": "Use bounds-checked std::span subviews at every L2–L7 boundary, isolate multi-segment TCP reassembly behind hard flow/record memory caps, and fuzz prefix truncations plus 1,000 seeded bit-flip mutants under AddressSanitizer and UndefinedBehaviorSanitizer.",
+        "consequence": "Guarantees zero out-of-bounds reads or UB across libpcap/PCAPng, IPv6 extension headers, and out-of-order PQ TLS 1.3 splits without copying single-segment packets; QinQ, IP fragment reassembly, and QUIC Initial remain cleanly scoped follow-ons."
       },
       "facts": [
         {
           "label": "Measured Apple M1 Pro throughput",
           "items": [
-            "Zero-copy dissect only (PCAP + Eth/VLAN + IPv4 + TCP + TLS): 8.08 Mpps / 20.17 Gbps",
-            "Full dissect + JA4 (2x pure-C++20 FIPS SHA-256/pkt): 0.56 Mpps / 1.40 Gbps",
-            "RFC 8701 GREASE filtering, SNI, ALPN, JA3 & FoxIO JA4 verified against NIST SHA-256 vectors",
-            "Every prefix truncation 0..len-1 + 500-mutant fuzz gauntlet clean under ASan/UBSan (-Werror)"
+            "Zero-copy dissect only (CaptureReader + Eth/VLAN + IP + TCP + TLS): 7.17 Mpps / 17.90 Gbps (13.94 ms / 100k pkts)",
+            "Full dissect + JA4 (2x pure-C++20 scalar FIPS SHA-256/pkt): 0.51 Mpps / 1.26 Gbps (197.41 ms / 100k pkts)",
+            "Native PCAPng (SHB/IDB/EPB) + libpcap auto-detection, IPv6 (0x86dd) + bounded extension headers, and bounded out-of-order multi-segment TCP reassembly (~1800B PQ TLS 1.3 split across 3 segments)",
+            "Prefix truncations + 1,000-mutant seeded bit-flip fuzz gauntlet clean under make test-san (ASan/UBSan, -Werror)"
           ]
         },
         {
           "label": "Verification & CI",
-          "text": "Public MIT repository with green GitHub Actions CI compiling with -std=c++20 -Wall -Wextra -Wpedantic -Werror and running the full test_dissect.cpp suite under ASan/UBSan."
+          "text": "Public MIT repository with green GitHub Actions CI running make test && make test-san (ASan/UBSan with -std=c++20 -Wall -Wextra -Wpedantic -Werror) and ./build/pcap-dissect --bench."
         }
       ],
-      "scopeNote": "Public MIT repository (pure C++20 stdlib, zero external libraries). Scoped to single-segment TLS 1.2/1.3 ClientHello dissection over classic libpcap Ethernet II / single 802.1Q VLAN / IPv4 / TCP captures; IPv6, PCAPng, QinQ, and multi-segment TCP reassembly are documented next steps."
+      "scopeNote": "Public MIT repository (pure C++20 stdlib, zero external libraries). Scoped to classic libpcap & PCAPng, Ethernet II / single 802.1Q VLAN, IPv4 & IPv6 (Hop-by-Hop, Routing, Destination Options), non-fragmented TCP with bounded multi-segment TLS ClientHello reassembly, and JA3/JA4 fingerprinting; double-tagged QinQ (0x88a8), IPv4/IPv6 fragment reassembly, and QUIC Initial dissection are documented next steps."
     },
     {
       "slug": "meridian-ledger",
@@ -5766,6 +5972,8 @@ export const practiceAreas: PracticeArea[] = [
     "summary": "Exact-integer double-entry settlement cores, deadlock-free Postgres locking, encrypted WAL/LSM storage with Raft replication, bare-metal kernels, zero-trust gateways, and hardened APIs.",
     "proof": "Rust · SQLx · Postgres · Raft · io_uring · mTLS",
     "slugs": [
+      "git-pack",
+      "h2-wire",
       "sqlite-btree",
       "pgwire",
       "pcap-dissect",
@@ -6042,6 +6250,8 @@ export const skillGroups: SkillGroup[] = [
       "Event-driven paper-trading, backtesting & pre-trade risk"
     ],
     "slugs": [
+      "git-pack",
+      "h2-wire",
       "sqlite-btree",
       "pgwire",
       "pcap-dissect",

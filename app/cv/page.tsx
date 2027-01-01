@@ -13,12 +13,12 @@ export const metadata: Metadata = {
 };
 
 const CV_FLAGSHIP_SLUGS = [
-  'aegis-sandbox',
-  'sqlite-btree',
+  'git-pack',
+  'h2-wire',
   'pgwire',
   'pcap-dissect',
-  'meridian-ledger',
-  'prism-gateway',
+  'sqlite-btree',
+  'aegis-sandbox',
 ];
 
 export default function CvPage() {
