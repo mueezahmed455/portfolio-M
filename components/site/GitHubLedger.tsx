@@ -52,7 +52,7 @@ export function GitHubLedger({
   }, []);
 
   const [snapshot, setSnapshot] = useState<GitHubSnapshot>(initialSnapshot);
-  const [filter, setFilter] = useState<RepoFilter>('all');
+  const [filter, setFilter] = useState<RepoFilter>('public');
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
 

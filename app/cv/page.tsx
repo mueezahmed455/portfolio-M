@@ -13,13 +13,12 @@ export const metadata: Metadata = {
 };
 
 const CV_FLAGSHIP_SLUGS = [
-  'cognify-os',
-  'forge-lm',
-  'grpo-zero',
-  'octo-pulse',
-  'prism-gateway',
+  'aegis-sandbox',
   'meridian-ledger',
-  'x-group',
+  'prism-gateway',
+  'systems-queue-benchmark',
+  'quorum-kv',
+  'tcp-from-scratch',
 ];
 
 export default function CvPage() {
@@ -244,8 +243,9 @@ export default function CvPage() {
       </section>
 
       <footer className="mt-8 border-t border-white/[0.08] pt-4 font-mono text-[9px] leading-relaxed text-zinc-600">
-        Generated from content/profile.ts — top 6 selected systems shown for
-        print density. Complete {profile.projects.length}-system archive at{' '}
+        Generated from content/profile.ts — top {selectedProjects.length}{' '}
+        selected systems shown for print density. Complete{' '}
+        {profile.projects.length}-system archive at{' '}
         {profile.siteUrl.replace(/^https?:\/\//, '')}/projects.
       </footer>
     </main>

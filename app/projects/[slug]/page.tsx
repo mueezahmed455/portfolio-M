@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight, Globe, Lock } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CheckCircle2, Globe, Lock } from 'lucide-react';
 import { ArchitectureDiagram } from '@/components/site/ArchitectureDiagram';
 import { profile } from '@/content/profile';
 import { DISCIPLINE_TONE } from '@/lib/discipline-tone';
@@ -77,6 +77,14 @@ export default async function ProjectPage({
   );
   const nextProject =
     profile.projects[(projectIndex + 1) % profile.projects.length];
+  const hasPublicRepoLink = Boolean(
+    project.repo.href &&
+      project.links.some((link) => link.href === project.repo.href)
+  );
+  const hasGreenCi =
+    project.repo.visibility === 'public' &&
+    project.status.includes('Green CI');
+  const ciWorkflowHref = `https://github.com/${project.repo.slug}/actions/workflows/ci.yml`;
 
   return (
     <main id="main-content" className="shell py-12 md:py-16">
@@ -127,6 +135,19 @@ export default async function ProjectPage({
               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </a>
           ))}
+          {project.repo.visibility === 'public' &&
+            project.repo.href &&
+            !hasPublicRepoLink && (
+              <a
+                href={project.repo.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-md border border-white/[0.14] bg-[#0c0e12] px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.08em] text-zinc-200 transition-colors hover:border-signal/45 hover:text-signal"
+              >
+                View GitHub source
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </a>
+            )}
           {project.repo.visibility === 'private' && (
             <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-300/25 bg-amber-300/[0.06] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.08em] text-amber-200">
               <Lock className="h-3 w-3" aria-hidden="true" />
@@ -217,15 +238,29 @@ export default async function ProjectPage({
                     {project.repo.note}
                   </p>
                   {project.repo.visibility === 'public' && project.repo.href ? (
-                    <a
-                      href={project.repo.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2.5 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.08em] text-signal hover:text-[#ff664a]"
-                    >
-                      Open on GitHub
-                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                    </a>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                      <a
+                        href={project.repo.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.08em] text-signal hover:text-[#ff664a]"
+                      >
+                        Open on GitHub
+                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                      {hasGreenCi && (
+                        <a
+                          href={ciWorkflowHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded border border-emerald-400/30 bg-emerald-400/[0.07] px-2 py-0.5 text-[9.5px] uppercase tracking-[0.07em] text-emerald-300 transition-colors hover:border-emerald-300/60 hover:text-emerald-200"
+                        >
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                          GitHub Actions CI
+                          <ArrowUpRight className="h-2.5 w-2.5" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
                   ) : null}
                 </div>
               </div>

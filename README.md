@@ -1,12 +1,12 @@
 # Mueez Ahmed — Systems & AI Infrastructure Portfolio
 
-An engineering monograph portfolio built with Next.js 16, React 19, TypeScript, and Tailwind CSS 4. It documents 16 curated systems across AI infrastructure, Rust backend engineering, security sandboxing, product platforms, embedded hardware, and applied research — paired with typed architecture topologies and a live GitHub API ledger.
+An engineering monograph portfolio built with Next.js 16, React 19, TypeScript, and Tailwind CSS 4. It documents 49 curated systems (22 public, 27 private) across AI infrastructure, Rust backend engineering, security sandboxing, product platforms, embedded hardware, and applied research — paired with typed architecture topologies and a live GitHub API ledger.
 
 Live: [portfolio-m-black.vercel.app](https://portfolio-m-black.vercel.app)
 
 ## Highlights
 
-- **16 curated systems** (7 featured flagships on the homepage, full filterable archive on `/projects`) with problem statements, typed `ArchitectureDiagram` schematics, trade-offs, ADRs, and scope boundaries.
+- **49 curated systems (22 public, 27 private)** (8 featured public flagships on the homepage, full filterable archive on `/projects`) with problem statements, typed `ArchitectureDiagram` schematics, trade-offs, ADRs, and scope boundaries.
 - **Explicit repository provenance** — public repositories link straight to GitHub; upcoming code uploads are marked transparently as **private staged repositories** (`mueezahmed455/<repo>`) and auto-promote to public links once pushed.
 - **Live GitHub connection** (`/api/github` + `GitHubLedger`) pulling public profile data, repository metadata, language distribution, and recent push activity from `github.com/mueezahmed455` with 5-minute caching and offline fallback.
 - **Interactive verification workbench** (`lib/lab-engines.ts`) covering deterministic MCP policy evaluation, cosine retrieval thresholding, OWASP-style payload checks, and double-entry order-book settlement invariants.

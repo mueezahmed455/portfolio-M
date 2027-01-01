@@ -4,7 +4,6 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import {
   experience,
   profile,
-  publicRepositories,
   skillGroups,
 } from '@/content/profile';
 
@@ -19,6 +18,9 @@ export const metadata: Metadata = {
 
 export default function ExperiencePage() {
   const liveCount = profile.projects.filter((project) => project.live).length;
+  const publicCount = profile.projects.filter(
+    (project) => project.repo.visibility === 'public'
+  ).length;
   const projects = new Map(
     profile.projects.map((project) => [project.slug, project])
   );
@@ -27,7 +29,7 @@ export default function ExperiencePage() {
     { value: profile.projects.length, label: 'documented systems' },
     { value: liveCount, label: 'live builds' },
     { value: experience.length, label: 'experience entries' },
-    { value: publicRepositories.length, label: 'public repositories' },
+    { value: publicCount, label: 'public repositories' },
   ];
 
   return (

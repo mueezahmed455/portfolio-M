@@ -24,6 +24,12 @@ export function SystemsIndex() {
       : profile.projects.filter((project) => project.discipline === filter);
 
   const [lead, ...rest] = visible;
+  const featuredCount = profile.projects.filter(
+    (project) => project.featured
+  ).length;
+  const publicCount = profile.projects.filter(
+    (project) => project.repo.visibility === 'public'
+  ).length;
   const livePublicBuilds = LIVE_PUBLIC_SLUGS.map((slug) =>
     profile.projects.find((project) => project.slug === slug)
   ).filter((item): item is NonNullable<typeof item> => Boolean(item));
@@ -51,11 +57,12 @@ export function SystemsIndex() {
               Architecture, trade-offs, and source state.
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
-              Eight flagship architectures spanning AI governance, from-scratch
-              Transformer pretraining &amp; GRPO post-training, OctoPulse
-              modular paper trading, Rust inference gateways, capability
-              sandboxing, and distributed storage — paired with verifiable
-              public deployments and the complete {profile.projects.length}-system
+              {featuredCount} public CI-verified Rust &amp; AI infrastructure
+              flagships — WebAssembly capability sandboxing, crash-durable
+              financial ledgers, live TCP SSE proxying, M1 128B lock-free
+              queues, Raft/LSM storage, userspace TCP, GGUF quantization, and
+              MCP policy governance — paired with {publicCount} public
+              repositories and the complete {profile.projects.length}-system
               archive.
             </p>
           </div>

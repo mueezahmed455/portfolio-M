@@ -44,14 +44,14 @@ export const metadata: Metadata = {
     siteName: profile.name,
     title: `${profile.name} — AI infrastructure & systems`,
     description:
-      'Cognify OS, Rust inference gateways, Wasmtime sandboxes, exact-integer ledgers, and live GitHub repository ledger.',
+      'Cognify OS, Rust inference gateways, WebAssembly sandboxes, exact-integer ledgers, and live GitHub repository ledger.',
     url: profile.siteUrl,
   },
   twitter: {
     card: 'summary_large_image',
     title: `${profile.name} — AI infrastructure & systems`,
     description:
-      'Cognify OS, Rust inference gateways, Wasmtime sandboxes, exact-integer ledgers, and live GitHub repository ledger.',
+      'Cognify OS, Rust inference gateways, WebAssembly sandboxes, exact-integer ledgers, and live GitHub repository ledger.',
   },
   robots: {
     index: true,

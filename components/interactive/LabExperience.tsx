@@ -44,13 +44,16 @@ export function LabExperience() {
           </h1>
 
           <p className="mt-6 max-w-xl text-[15px] leading-[1.68] text-zinc-400">
-            Building quietly at the model, execution, and trust boundary —{' '}
-            <span className="text-[#f2efe9]">Cognify OS</span> (pre-revenue
-            deterministic control plane for AI agents), from-scratch PyTorch
-            pretraining &amp; GRPO post-training,{' '}
-            <span className="text-[#f2efe9]">OctoPulse</span> event-driven paper
-            trading, and Rust infrastructure. No launch theatre; inspect the
-            live browser proofs below.
+            Building verifiable Rust &amp; AI infrastructure at the execution
+            and trust boundary —{' '}
+            <span className="text-[#f2efe9]">
+              {publicCount} public repositories
+            </span>{' '}
+            (WebAssembly 1.0 capability sandbox, live TCP SSE proxy,
+            crash-durable CRC32 WAL ledger, M1 128B lock-free queues, Raft/LSM
+            storage, userspace TCP) alongside{' '}
+            <span className="text-[#f2efe9]">Cognify OS</span> private beta. No
+            launch theatre; inspect the source and live browser proofs below.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-2.5">
@@ -65,7 +68,7 @@ export function LabExperience() {
               href="#systems"
               className="inline-flex items-center gap-2 rounded-[3px] border border-white/[0.14] bg-[#101114] px-4 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#f2efe9] transition-colors hover:border-signal/60 hover:text-signal"
             >
-              49-system archive
+              {profile.projects.length}-system archive
             </a>
             <Link
               href="/cv"

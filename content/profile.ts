@@ -220,7 +220,7 @@ export const profile: Profile = {
   "heroLineTwo": "between intent and action.",
   "intro": "Founder of Cognify OS (tool-call governance for AI agents) and X.Group International (multi-tenant automation platform). My engineering focuses on explicit trust boundaries: Rust inference gateways, WebAssembly capability sandboxes, exact-integer ledgers, and PostgreSQL-backed production software. Studying BSc Computer Science at Keele University (2025–2028).",
   "summary": "AI infrastructure and systems engineer focused on governed agent runtimes, Rust/PostgreSQL backend systems, and multi-tenant product engineering. Founder of Cognify OS and X.Group International. BSc (Hons) Computer Science student at Keele University (2025–2028). Public repositories are linked directly to GitHub; systems whose source is staged locally are marked explicitly as private repositories.",
-  "currentFocus": "Active focus: Cognify OS private beta, Rust infrastructure repositories staged for upload (prism-gateway, aegis-sandbox, meridian-ledger, quorum-kv), and Vantry POS pilot preparation.",
+  "currentFocus": "Active focus: 15 public MIT systems repositories with green GitHub Actions CI (pure-std WebAssembly 1.0 VM in aegis-sandbox, live TCP HTTP/1.1 + SSE proxy in prism-gateway, crash-durable CRC32 WAL + HTTP/1.1 ledger in meridian-ledger, M1 128B lock-free queue analysis in systems-queue-benchmark, Raft/LSM storage in quorum-kv, and userspace TCP), alongside Cognify OS private beta.",
   "location": "Manchester, UK",
   "phone": "+44 7438 753540",
   "email": "mueezahmad69@gmail.com",
@@ -268,7 +268,7 @@ export const profile: Profile = {
         "Post-training alignment (SFT, DPO, GRPO / RLVR)",
         "OpenAI Triton fused kernels & GGUF INT4 quantization",
         "Model Context Protocol (MCP) & policy gates",
-        "Wasmtime WASI sandboxing & pgvector RRF eval"
+        "WebAssembly capability sandboxing & pgvector RRF eval"
       ]
     },
     {
@@ -313,13 +313,897 @@ export const profile: Profile = {
   ],
   "projects": [
     {
+      "slug": "aegis-sandbox",
+      "code": "SEC-05",
+      "name": "Aegis Sandbox",
+      "discipline": "Security engineering",
+      "status": "Public · MIT · Green CI",
+      "featured": true,
+      "role": "Security & systems engineer",
+      "tagline": "Pure-std Rust WebAssembly 1.0 binary parser and fuel-metered i32 VM with deny-by-default capability host isolation, symlink-safe preopens, and JSONL replay transcripts.",
+      "stack": [
+        "Rust",
+        "std-only",
+        "WebAssembly 1.0 VM",
+        "Capability Security",
+        "JSONL Replay"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/aegis-sandbox"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/aegis-sandbox",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/aegis-sandbox",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust WebAssembly 1.0 i32 VM, capability host policy, symlink-safe preopens, and JSONL transcript (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Deny-by-default host executes real .wasm binaries in a pure-std i32 VM with per-instruction fuel traps and scoped preopens.",
+        "boundaryLabel": "Isolation: Wasm 1.0 linear memory + fuel",
+        "nodes": [
+          {
+            "id": "caller",
+            "label": "Agent Orchestrator",
+            "detail": "Task + manifest",
+            "tier": "ingress"
+          },
+          {
+            "id": "grants",
+            "label": "Capability Policy",
+            "detail": "Fuel, RAM & preopens",
+            "tier": "control"
+          },
+          {
+            "id": "wasm",
+            "label": "Pure-std Wasm VM",
+            "detail": "Wasm 1.0 i32 binary parser",
+            "tier": "compute"
+          },
+          {
+            "id": "trap",
+            "label": "Fuel Watchdog",
+            "detail": "Deterministic trap",
+            "tier": "control"
+          },
+          {
+            "id": "transcript",
+            "label": "Replay Transcript",
+            "detail": "RFC 8259 JSONL log",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "caller",
+            "to": "grants",
+            "label": "plugin manifest"
+          },
+          {
+            "from": "grants",
+            "to": "wasm",
+            "label": "scoped preopen"
+          },
+          {
+            "from": "trap",
+            "to": "wasm",
+            "label": "per-op fuel cap"
+          },
+          {
+            "from": "wasm",
+            "to": "transcript",
+            "label": "deterministic I/O"
+          }
+        ]
+      },
+      "problem": "Executing LLM-synthesized scripts or third-party tool plugins directly inside a host Node.js or Python worker exposes environment secrets, open network sockets, and host filesystems. Spinning up full Docker containers per ephemeral tool call trades security for high cold-start overhead and daemon privileges that are awkward in multi-tenant agent runtimes.",
+      "architecture": "A pure-std Rust host runtime parses real WebAssembly 1.0 binaries (\\0asm header, LEB128 varints, and core Type/Import/Function/Memory/Export/Code/Data sections) and executes MVP i32 stack-machine bytecode under strict deny-by-default capabilities. Every instruction meters fuel via SandboxHost::consume_fuel(1), linear memory enforces a hard 64 KiB page ceiling and bounds traps, and host imports (env.fs_read, env.net_connect) route through component-wise longest-prefix preopen matching with lexical normalization and ancestor canonicalization against symlink/.. escapes into an RFC 8259 JSONL replay transcript.",
+      "tradeoff": "WebAssembly guests cannot load arbitrary native C extensions or rely on full Linux syscall compatibility without explicit host bindings. Restricting plugins to WASI narrows ecosystem convenience in exchange for predictable memory bounds, unprivileged host execution, and deterministic fuel-based termination.",
+      "adr": {
+        "code": "ADR-003",
+        "title": "Choose capability-gated WebAssembly isolation over per-call OCI containers",
+        "decision": "Run untrusted tool logic inside a deterministic WebAssembly sandbox with per-instruction fuel budgets, explicit preopens, and zero ambient OS handles instead of invoking container daemons.",
+        "consequence": "Removes privileged container daemon exposure and makes fuel exhaustion and path denials deterministically testable; native OS binaries outside WebAssembly still require microVM isolation."
+      },
+      "facts": [
+        {
+          "label": "Isolation controls",
+          "items": [
+            "Pure-std WebAssembly 1.0 binary parser & MVP i32 VM",
+            "Per-instruction fuel metering (Trap::OutOfFuel) & 64 KiB page ceiling",
+            "Component-wise preopen matching with symlink/.. escape defense",
+            "Capability-gated env.fs_read & env.net_connect host imports",
+            "RFC 8259 JSONL replay transcript (allow / deny / trap)"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running clippy -D warnings, cargo test, and a 5-binary .wasm demo exercising arithmetic, allowed reads, ../../etc/passwd denial, network denial, and infinite-loop fuel traps."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Implements a real WebAssembly 1.0 binary parser and MVP i32 interpreter with deny-by-default host capabilities — intentionally scoped to the i32 core subset and two host imports, not a full Wasmtime/WASI Preview 2 runtime."
+    },
+    {
+      "slug": "meridian-ledger",
+      "code": "BCK-04",
+      "name": "Meridian Ledger",
+      "discipline": "Backend engineering",
+      "status": "Public · MIT · Green CI",
+      "featured": true,
+      "role": "Backend & systems engineer",
+      "tagline": "Crash-durable double-entry financial ledger and live HTTP/1.1 JSON settlement server in pure Rust std: exact i64 minor units, CRC32 WAL, ordered account locks, and transactional outbox.",
+      "stack": [
+        "Rust",
+        "std TcpListener",
+        "CRC32 WAL",
+        "HTTP/1.1 JSON",
+        "Transactional Outbox",
+        "PostgreSQL SQL"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/meridian-ledger"
+        },
+        {
+          "label": "Postgres migration SQL",
+          "href": "https://github.com/mueezahmed455/meridian-ledger/blob/main/migrations/001_ledger.sql"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/meridian-ledger",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/meridian-ledger",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust CRC32 WAL ledger, HTTP/1.1 JSON server, and companion Postgres schema (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Balanced journal entries append to a CRC32-framed WAL with sync_data() atomically alongside an outbox intent; relay workers lease pending payouts.",
+        "boundaryLabel": "Invariant: Σ debits == Σ credits per tx",
+        "nodes": [
+          {
+            "id": "api",
+            "label": "HTTP/1.1 Transfer API",
+            "detail": "std TcpListener + Idempotency-Key",
+            "tier": "ingress"
+          },
+          {
+            "id": "lock",
+            "label": "Ordered Locker",
+            "detail": "Lexicographic mutexes",
+            "tier": "control"
+          },
+          {
+            "id": "wal",
+            "label": "CRC32 WAL & Journal",
+            "detail": "sync_data() + i64 minor units",
+            "tier": "storage"
+          },
+          {
+            "id": "outbox",
+            "label": "Outbox Relay",
+            "detail": "Lease / ack / dead-letter",
+            "tier": "compute"
+          },
+          {
+            "id": "pg",
+            "label": "Companion Postgres SQL",
+            "detail": "migrations/001_ledger.sql",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "api",
+            "to": "lock",
+            "label": "POST /v1/transfers"
+          },
+          {
+            "from": "lock",
+            "to": "wal",
+            "label": "sorted locks + fsync"
+          },
+          {
+            "from": "wal",
+            "to": "outbox",
+            "label": "atomic outbox record"
+          },
+          {
+            "from": "outbox",
+            "to": "pg",
+            "label": "SKIP LOCKED schema"
+          }
+        ]
+      },
+      "problem": "Mutable balance columns break under concurrent retries, floating-point rounding drift, and partial failures between database commits and external payout webhooks. Without immutable journal lines, idempotency enforcement, and deadlock-free locking, racing transfers silently corrupt account state.",
+      "architecture": "A zero-dependency Rust settlement core and multi-threaded std::net::TcpListener HTTP/1.1 JSON server using exact i64 minor units with checked arithmetic. Before mutating balances, the posting engine deduplicates and lexicographically sorts participating account IDs to prevent AB-BA deadlocks, verifies canonical payload equality on Idempotency-Key retries, appends a framed IEEE 802.3 CRC32 WAL record synced via File::sync_data(), and commits optional payout intents into an atomic outbox state machine (Pending -> Leased -> Sent / DeadLetter). Ships a companion PostgreSQL 16 migration (migrations/001_ledger.sql) and docker-compose.yml mirroring the FOR UPDATE SKIP LOCKED schema.",
+      "tradeoff": "Lexicographically ordered row locks serialize transfers touching the same hot clearing account and add one indexed outbox row per settlement. That intentional contention guarantees mathematically exact zero-sum balances and crash-safe replay semantics without distributed two-phase commit.",
+      "adr": {
+        "code": "ADR-004",
+        "title": "Immutable journal lines with ordered locking, CRC32 WAL, and outbox relay",
+        "decision": "Derive account balances from balanced append-only postings persisted to a sync_data() CRC32 WAL under lexicographically sorted account locks and an atomic outbox.",
+        "consequence": "Eliminates float rounding bugs, AB-BA deadlocks, torn-tail corruption, and lost payout intents on crash; single hot clearing accounts serialize on their ordered lock."
+      },
+      "facts": [
+        {
+          "label": "Financial guarantees",
+          "items": [
+            "Exact i64 minor-unit checked arithmetic (zero floats)",
+            "Lexicographically sorted account locking preventing AB-BA deadlocks",
+            "Canonical payload Idempotency-Key guard (201 / 200 replay / 409 conflict)",
+            "Crash-durable IEEE 802.3 CRC32 WAL with sync_data() & torn-tail truncation",
+            "Live HTTP/1.1 JSON API + companion PostgreSQL 16 migration (migrations/001_ledger.sql)"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI covering unit/concurrency tests, crash-recovery torn-tail WAL replay, and multi-client TCP HTTP/1.1 end-to-end integration tests."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Persistence in the Rust binary is single-node local file WAL with sync_data(); migrations/001_ledger.sql is a companion PostgreSQL 16 schema rather than a live DB driver, and HTTP/1.1 runs without TLS/auth for localhost or reverse-proxy deployment."
+    },
+    {
+      "slug": "prism-gateway",
+      "code": "AI-02",
+      "name": "Prism Gateway",
+      "discipline": "AI infrastructure",
+      "status": "Public · MIT · Green CI",
+      "featured": true,
+      "role": "Systems architect",
+      "tagline": "Pure-std Rust multi-provider LLM inference gateway and live HTTP/1.1 + SSE reverse proxy: zero-copy SSE framing, atomic TPM token budgets, pre-TTFT circuit-breaker failover, and W3C traceparent spans.",
+      "stack": [
+        "Rust",
+        "std TcpListener",
+        "HTTP/1.1 + SSE",
+        "Redis Lua",
+        "W3C traceparent",
+        "Circuit Breaker"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/prism-gateway"
+        },
+        {
+          "label": "Redis Lua TPM script",
+          "href": "https://github.com/mueezahmed455/prism-gateway/blob/main/scripts/tpm_sliding_window.lua"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/prism-gateway",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/prism-gateway",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust live TCP HTTP/1.1 + SSE reverse proxy, TPM limiter, pre-TTFT router, and companion Redis Lua (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Live TCP proxy enforces pre-first-token failover before SSE headers commit; atomic TPM budgets reconcile actual token usage on stream end or drop.",
+        "boundaryLabel": "Control: Pre-TTFT failover boundary",
+        "nodes": [
+          {
+            "id": "client",
+            "label": "App Clients",
+            "detail": "POST /v1/chat/completions",
+            "tier": "ingress"
+          },
+          {
+            "id": "budget",
+            "label": "TokenBudget",
+            "detail": "Sliding window + Redis Lua",
+            "tier": "control"
+          },
+          {
+            "id": "router",
+            "label": "CircuitRouter",
+            "detail": "Pre-TTFT TCP failover",
+            "tier": "compute"
+          },
+          {
+            "id": "upstreams",
+            "label": "Model Upstreams",
+            "detail": "Zero-copy SseFramer",
+            "tier": "compute"
+          },
+          {
+            "id": "otel",
+            "label": "W3C Trace & Spans",
+            "detail": "traceparent + gen_ai.*",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "client",
+            "to": "budget",
+            "label": "POST /v1/chat"
+          },
+          {
+            "from": "budget",
+            "to": "router",
+            "label": "reservation ok"
+          },
+          {
+            "from": "router",
+            "to": "upstreams",
+            "label": "zero-copy SSE"
+          },
+          {
+            "from": "router",
+            "to": "otel",
+            "label": "W3C traceparent"
+          },
+          {
+            "from": "upstreams",
+            "to": "budget",
+            "label": "usage reconcile"
+          }
+        ]
+      },
+      "problem": "Production LLM applications fail silently when upstream providers throttle, stall mid-stream, or change error formats, while naive Python proxy wrappers add serialization jitter and lose token accounting when clients disconnect early. Teams need a predictable edge gateway that enforces hard tenant budgets and clean failover semantics without buffering full completions.",
+      "architecture": "A multi-threaded pure-std TcpListener HTTP/1.1 + SSE reverse proxy (src/server.rs) serving GET /health and POST /v1/chat/completions with zero-copy SseFramer parsing across arbitrary TCP chunk splits. Atomic TokenBudget reservations gate requests pre-flight (returning 429 + Retry-After) and reconcile actual tokens on completion or client disconnect, paired with a companion Redis Lua script (scripts/tpm_sliding_window.lua). CircuitRouter fails over transparently on connect errors, 429, or 5xx before first token, while post-header stalls emit a terminal SSE error event and propagate W3C traceparent and gen_ai.* spans.",
+      "tradeoff": "Once HTTP 200 SSE headers and the first token flush to the caller, retrying transparently on another provider would splice incompatible completions together. The gateway therefore splits recovery cleanly: automatic provider failover applies strictly before first byte, while mid-stream failures emit structured terminal events and reconcile partial token usage.",
+      "adr": {
+        "code": "ADR-002",
+        "title": "Separate pre-first-token failover from mid-stream cancellation",
+        "decision": "Allow transparent upstream retries and fallback routing only prior to receiving the first SSE chunk; treat post-header stalls as explicit terminal errors.",
+        "consequence": "Prevents corrupted hybrid outputs from two models while keeping token ledgers accurate on aborted streams; callers must handle explicit mid-stream retry markers."
+      },
+      "facts": [
+        {
+          "label": "Gateway mechanics",
+          "items": [
+            "Live pure-std TCP HTTP/1.1 + SSE reverse proxy (zero-copy SseFramer)",
+            "Measured M1 Pro localhost bench: 2,958 req/s, p99 TTFT 765 µs (p50 257 µs)",
+            "Pre-TTFT circuit-breaker failover + terminal mid-stream error events",
+            "Atomic sliding-window TPM quotas + companion scripts/tpm_sliding_window.lua",
+            "W3C traceparent validation & gen_ai.* span tracking"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running clippy -D warnings, unit tests, and live localhost TCP SSE proxy E2E tests (tests/proxy_e2e.rs)."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Ships the live synchronous TCP HTTP/1.1 + SSE reverse proxy, E2E tests, --bench harness, and companion Redis Lua script; Tokio/Axum async transport, TLS termination, live Redis cluster client, and OTLP export are future adapters."
+    },
+    {
+      "slug": "systems-queue-benchmark",
+      "code": "RT-01",
+      "name": "High-Throughput Concurrent Queue",
+      "discipline": "Backend engineering",
+      "status": "Public · MIT · Green CI",
+      "role": "Systems engineer",
+      "tagline": "Pure-std Rust wait-free SPSC and Vyukov lock-free MPMC bounded queues benchmarked against Mutex<VecDeque<T>>, with 128B Apple Silicon cache-line padding and ARM64 disassembly analysis.",
+      "stack": [
+        "Rust",
+        "std atomics",
+        "128B aarch64 padding",
+        "SPSC / Vyukov MPMC",
+        "ARM64 disassembly"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/systems-queue-benchmark"
+        },
+        {
+          "label": "M1 coherence analysis",
+          "href": "https://github.com/mueezahmed455/systems-queue-benchmark/blob/main/docs/m1-coherence-analysis.md"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/systems-queue-benchmark",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/systems-queue-benchmark",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust SPSC/Vyukov MPMC lock-free queues, 128B aarch64 padding, and M1 coherence deep dive (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Architecture-aware 128B aarch64 padding separates producer/consumer indices and per-slot sequence counters across M1 coherence granules, verified with exact u64 checksums.",
+        "boundaryLabel": "Coherence: 128B aarch64 granules + Acquire/Release",
+        "nodes": [
+          {
+            "id": "prod",
+            "label": "Producer Threads",
+            "detail": "1p..4p CAS / cached tail",
+            "tier": "ingress"
+          },
+          {
+            "id": "pad",
+            "label": "CachePadded<T>",
+            "detail": "128B aarch64 / 64B x86",
+            "tier": "control"
+          },
+          {
+            "id": "ring",
+            "label": "SPSC / Vyukov Ring",
+            "detail": "Acquire/Release + isb backoff",
+            "tier": "compute"
+          },
+          {
+            "id": "cons",
+            "label": "Consumers & Harness",
+            "detail": "Median [min..max] + u64 sum",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "prod",
+            "to": "pad",
+            "label": "Relaxed ticket"
+          },
+          {
+            "from": "pad",
+            "to": "ring",
+            "label": "isolated 128B line"
+          },
+          {
+            "from": "ring",
+            "to": "cons",
+            "label": "Release -> Acquire"
+          }
+        ]
+      },
+      "problem": "Assuming 64-byte x86 cache lines on 128-byte Apple Silicon coherence granules causes severe false sharing between head/tail pointers and adjacent ring slots, while unthrottled CAS retry loops trigger L2 invalidation storms under full-core saturation.",
+      "architecture": "Pure Rust std (zero external crates) implementing CachePadded<T> (#[repr(align(128))] on aarch64, 64B elsewhere), wait-free SpscQueue<T> with compile-time split() enforcement and cached remote indices, lock-free Vyukov MpmcQueue<T> with per-slot atomic sequences and bounded exponential spin_loop()/yield_now() backoff, and a pre-allocated Mutex<VecDeque<T>> baseline. A multi-run release harness verifies exact wrapping u64 checksums and pairs measurements with otool -tV ARM64 disassembly (ldapur, ldapr, cas, stlr, isb).",
+      "tradeoff": "Padding every Vyukov slot to 128 bytes eliminates adjacent-slot false sharing on M1 Pro but doubles the 1024-slot ring footprint from 64 KiB to 128 KiB (right at the P-core L1D ceiling), and tight unpaced microbenchmarks still let macOS unfair first-fit pthread mutexes batch competitively.",
+      "adr": {
+        "code": "ADR-019",
+        "title": "Architecture-aware 128B aarch64 padding and bounded backoff over naive 64B CAS loops",
+        "decision": "Align hot atomic cursors and Vyukov slots to 128 bytes on aarch64 and back off CAS contention with bounded exponential isb spins before thread::yield_now().",
+        "consequence": "Lifts 4p/4c MPMC throughput 3.36x on Apple M1 Pro (3.86 -> 12.97 M/s) while keeping SPSC at 28.6–29.1 M/s (1.23x vs MutexQueue); trades 2x ring memory footprint for coherence isolation."
+      },
+      "facts": [
+        {
+          "label": "Measured Apple M1 Pro results",
+          "items": [
+            "Wait-free SPSC (1p/1c): 28.6–29.1 M/s median (34.3 ns/msg, 1.23x vs MutexQueue)",
+            "Vyukov MPMC (4p/4c): 3.36x speedup from 64B no-backoff (3.86 M/s) -> 128B + backoff (12.97 M/s)",
+            "ARM64 disassembly verified via otool -tV (ldapur +0x80, ldapr, LSE cas, stlr, isb)",
+            "Exact Drop accounting & wrapping u64 checksum verification on every run"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running clippy -D warnings, correctness/drop tests (tests/queues.rs), and release benchmark verification."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Benchmarks are reproducible on Apple M1 Pro with full before/after methodology in docs/m1-coherence-analysis.md; Miri, loom exhaustive checks, and blocking park/unpark APIs are intentionally out of scope.",
+      "featured": true
+    },
+    {
+      "slug": "quorum-kv",
+      "code": "BCK-05",
+      "name": "Quorum KV",
+      "discipline": "Backend engineering",
+      "status": "Public · MIT · Green CI",
+      "featured": true,
+      "role": "Systems engineer",
+      "tagline": "Pure-std Rust storage engine primitives: IEEE 802.3 CRC32-framed WAL with torn-tail truncation, Bloom-filtered LSM SSTables, and a deterministic 3-node Raft simulator.",
+      "stack": [
+        "Rust",
+        "std-only",
+        "CRC32 WAL",
+        "Bloom SSTables",
+        "Raft Simulator"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/quorum-kv"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/quorum-kv",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/quorum-kv",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust CRC32 WAL, Bloom SSTables, and 3-node Raft simulator; AEAD encryption deferred (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Committed Raft entries append to a CRC32-framed WAL with torn-tail recovery before flushing from the memtable into Bloom-filtered SSTables.",
+        "boundaryLabel": "Durability: Raft quorum + CRC32 WAL",
+        "nodes": [
+          {
+            "id": "cli",
+            "label": "KV Client",
+            "detail": "Put / Get / Delete",
+            "tier": "ingress"
+          },
+          {
+            "id": "raft",
+            "label": "3-Node Raft Sim",
+            "detail": "Seeded elections & partitions",
+            "tier": "control"
+          },
+          {
+            "id": "wal",
+            "label": "CRC32 WAL",
+            "detail": "Torn-tail truncation",
+            "tier": "storage"
+          },
+          {
+            "id": "mem",
+            "label": "Memtable & Bloom",
+            "detail": "FNV-1a + SplitMix64 bitset",
+            "tier": "compute"
+          },
+          {
+            "id": "lsm",
+            "label": "LSM SSTables",
+            "detail": "Immutable sorted runs",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "cli",
+            "to": "raft",
+            "label": "proposal"
+          },
+          {
+            "from": "raft",
+            "to": "wal",
+            "label": "committed entry"
+          },
+          {
+            "from": "wal",
+            "to": "mem",
+            "label": "replay / insert"
+          },
+          {
+            "from": "mem",
+            "to": "lsm",
+            "label": "flush + Bloom filter"
+          }
+        ]
+      },
+      "problem": "Unverified storage and replication code silently loses acknowledged writes during leader elections, network partitions, or mid-write power loss, and fails to distinguish benign torn tail bytes from mid-log corruption.",
+      "architecture": "Zero-dependency Rust storage primitives combining an IEEE 802.3 CRC32-framed binary Write-Ahead Log (truncating corrupted tail frames while surfacing explicit WalError::MidLogCorruption before EOF), a fixed-size u64-bitset Bloom filter with double hashing (FNV-1a + SplitMix64, zero false negatives), immutable sorted LSM SSTables, and a deterministic 3-node Raft consensus simulator driving elections and partitions from fixed seeds.",
+      "tradeoff": "Framing every WAL record with CRC32 checksums and driving Raft through a single-process deterministic simulator prioritizes verifiable crash-recovery and safety invariants over raw network throughput; AEAD block encryption and live TCP sockets remain cleanly deferred.",
+      "adr": {
+        "code": "ADR-007",
+        "title": "Deterministic simulation harness before live cluster tuning",
+        "decision": "Drive Raft elections, packet drops, clock skew, and torn WAL frames through a seeded single-process simulator before optimizing network transport.",
+        "consequence": "Every discovered safety bug reproduces deterministically from one integer seed; raw TCP benchmark tuning waits until correctness invariants pass."
+      },
+      "facts": [
+        {
+          "label": "Storage primitives",
+          "items": [
+            "IEEE 802.3 CRC32 WAL with torn-tail truncation & mid-log corruption errors",
+            "Double-hashed Bloom filter (FNV-1a + SplitMix64, zero false negatives)",
+            "Memtable flush to sorted immutable LSM SSTables",
+            "3-node deterministic Raft replication & partition simulator"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI verifying CRC32 test vectors, WAL corruption handling, Bloom zero-false-negative invariants, and seeded Raft simulations."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Ships CRC32 WAL, Bloom-filtered SSTables, and the deterministic 3-node Raft simulator; AES-256-GCM at-rest encryption and live TCP networking are intentionally deferred."
+    },
+    {
+      "slug": "tcp-from-scratch",
+      "code": "NET-01",
+      "name": "TCP From Scratch",
+      "discipline": "Backend engineering",
+      "status": "Public · MIT · Green CI",
+      "role": "Network systems engineer",
+      "tagline": "Pure-std Rust userspace IPv4/TCP and HTTP/1.1 stack: RFC 1071 checksums, RFC 793 state machine, RTO retransmission over a deterministic lossy link, and HTTP/1.1 framing.",
+      "stack": [
+        "Rust",
+        "std-only",
+        "RFC 791 IPv4 / RFC 1071",
+        "RFC 793 TCP FSM",
+        "RTO Retransmit",
+        "HTTP/1.1 Framing"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/tcp-from-scratch"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/tcp-from-scratch",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/tcp-from-scratch",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust IPv4/TCP codec, RFC 793 state machine, RTO retransmit, lossy-link sim, and HTTP/1.1 framing (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Userspace IPv4/TCP wire codec drives a full RFC 793 state machine with RTO backoff and out-of-order reassembly across a deterministic 30%-loss link.",
+        "boundaryLabel": "Protocol: RFC 791 / 793 / 1071 wire bytes",
+        "nodes": [
+          {
+            "id": "wire",
+            "label": "IPv4 / TCP Codec",
+            "detail": "RFC 1071 + pseudo-header",
+            "tier": "ingress"
+          },
+          {
+            "id": "fsm",
+            "label": "RFC 793 TcpConn",
+            "detail": "Handshake, FIN, RFC 1982 seq",
+            "tier": "control"
+          },
+          {
+            "id": "link",
+            "label": "Lossy Link & RTO",
+            "detail": "Drop, dup, reorder + backoff",
+            "tier": "compute"
+          },
+          {
+            "id": "http",
+            "label": "HTTP/1.1 Framing",
+            "detail": "GET / 200 OK Content-Length",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "wire",
+            "to": "fsm",
+            "label": "verified segment"
+          },
+          {
+            "from": "fsm",
+            "to": "link",
+            "label": "tx / retransmit"
+          },
+          {
+            "from": "fsm",
+            "to": "http",
+            "label": "reassembled stream"
+          }
+        ]
+      },
+      "problem": "Backend engineers who have never implemented retransmission, window management or zero-copy parsing cannot reason about tail latency, head-of-line blocking or why a proxy stalls under packet loss. A from-scratch stack makes every byte, timer and state transition visible and testable.",
+      "architecture": "Pure-std Rust userspace network stack covering RFC 1071 one's-complement checksums, IPv4 header validation, 20-byte TCP segment serialization with IPv4 pseudo-header checksums, a 10-state RFC 793 TcpConn state machine using RFC 1982 wrapping 32-bit sequence math, out-of-order reassembly, duplicate ACK suppression, and an RTO exponential-backoff retransmit queue. Drives an end-to-end 3-way handshake, HTTP/1.1 GET/200 exchange, and graceful FIN/ACK teardown across a deterministic seeded link simulator with 30% packet loss, duplication, and reordering.",
+      "tradeoff": "Userspace packet processing pays extra copies and context switches versus the kernel fast path, but every timer and transition becomes unit-testable without root or kernel modules.",
+      "adr": {
+        "code": "ADR-035",
+        "title": "Rootless userspace TCP over a deterministic lossy link before OS TUN binding",
+        "decision": "Verify RFC 791/793 wire serialization, sequence wrapping, and RTO retransmissions against a seeded userspace link simulator instead of requiring root TUN/TAP devices.",
+        "consequence": "Runs deterministically and rootlessly in CI on macOS and Linux with reproducible 30%-loss tests; OS TUN/TAP fd binding and DNS resolution remain separate future adapters."
+      },
+      "facts": [
+        {
+          "label": "Protocol coverage",
+          "items": [
+            "RFC 1071 Internet checksum & IPv4/TCP pseudo-header codec",
+            "10-state RFC 793 TcpConn FSM with RFC 1982 wrapping sequence math",
+            "RTO exponential backoff & out-of-order segment reassembly",
+            "Seeded loss/duplication/reorder link simulator + HTTP/1.1 GET/200 demo"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running clippy -D warnings, tests/net_tests.rs, and the 30%-loss HTTP/1.1 handshake-to-teardown demo."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Runs rootlessly on macOS and Linux over the deterministic lossy link; real OS TUN/TAP fd binding, DNS resolution, congestion control tuning, and TLS are not included.",
+      "featured": true
+    },
+    {
+      "slug": "tensor-quant-rs",
+      "code": "ML-04",
+      "name": "TensorQuant — GGUF & Rust Inference",
+      "discipline": "AI infrastructure",
+      "status": "Public · MIT · Green CI",
+      "role": "Systems & ML engineer",
+      "tagline": "Pure-std Rust quantization and serialization primitives: IEEE-754 f16, group-wise Q8/Q4 block quantizer (g=32), safetensors parser, GGUF v3 writer, static KV cache, and top-p sampler.",
+      "stack": [
+        "Rust",
+        "std-only",
+        "IEEE-754 f16",
+        "Q8/Q4 Quantization",
+        "GGUF v3 / Safetensors",
+        "KV Cache"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/tensor-quant-rs"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/tensor-quant-rs",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/tensor-quant-rs",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust f16, Q8/Q4 block quantizer, safetensors parser, GGUF v3 writer, KV cache, and sampler (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Maps safetensors headers into group-wise Q8/Q4 blocks and GGUF v3 weights paired with static KV-cache buffers and top-p sampling.",
+        "boundaryLabel": "Runtime: pure-std quantized primitives",
+        "nodes": [
+          {
+            "id": "st",
+            "label": "Safetensors Parser",
+            "detail": "Header + f32/f16 layout",
+            "tier": "ingress"
+          },
+          {
+            "id": "quant",
+            "label": "Q8 / Q4 Quantizer",
+            "detail": "g=32 blocks + IEEE f16 scale",
+            "tier": "control"
+          },
+          {
+            "id": "kv",
+            "label": "GGUF v3 & KV Cache",
+            "detail": "Binary writer + static ring",
+            "tier": "compute"
+          },
+          {
+            "id": "out",
+            "label": "Nucleus Sampler",
+            "detail": "Temperature / top-p step",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "st",
+            "to": "quant",
+            "label": "group_size=32"
+          },
+          {
+            "from": "quant",
+            "to": "kv",
+            "label": "Q4/Q8 blocks"
+          },
+          {
+            "from": "kv",
+            "to": "out",
+            "label": "fused dequant dot"
+          }
+        ]
+      },
+      "problem": "Shipping small trained transformers to laptops or edge boxes via Python + PyTorch pulls gigabytes of runtime dependencies and wastes memory bandwidth reading full-precision fp32/fp16 weights during token-by-token decoding.",
+      "architecture": "A zero-dependency pure-std Rust crate implementing exact IEEE-754 f32 <-> f16 round-to-nearest-even conversion (verified across all 65,536 f16 bit patterns), group-wise symmetric Q8Block (34 B/block, ~3.76x compression) and Q4Block (18 B/block, ~7.11x compression) quantization with fused dequant-dot routines, a safetensors header parser, a GGUF v3 binary writer, pre-allocated static KV-cache ring buffers, and a temperature/top-p sampler.",
+      "tradeoff": "Per-group scale metadata adds ~6% storage overhead compared to naive per-tensor quantization and requires careful dequantization inner loops, in exchange for preventing outlier activation channels from collapsing output quality.",
+      "adr": {
+        "code": "ADR-ML-04",
+        "title": "Group-wise block quantization (g=32) with static KV-cache allocation",
+        "decision": "Quantize weights in 32-element blocks with f16 scales and pre-allocate fixed-context KV buffers at model load time.",
+        "consequence": "Zero heap allocations in the token-decoding hot loop and sharply lower perplexity loss than per-tensor INT4 quantization."
+      },
+      "facts": [
+        {
+          "label": "Engine primitives",
+          "items": [
+            "IEEE-754 f32 <-> f16 verified across all 65,536 bit patterns",
+            "Group-wise Q8Block (~3.76x) & Q4Block (~7.11x) quantization (g=32)",
+            "Safetensors header parser & GGUF v3 binary writer",
+            "Pre-allocated static KV cache & temperature/top-p sampler"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running clippy -D warnings, tests/core_tests.rs, and exhaustive f16/quantization round-trip checks."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Ships quantization, GGUF v3/safetensors serialization, static KV-cache, and sampling primitives; SIMD/Rayon thread pools, mmap file I/O, and full end-to-end transformer model execution are not included.",
+      "featured": true
+    },
+    {
+      "slug": "policy-gateway-sdk",
+      "code": "GOV-01",
+      "name": "AI Policy Gateway SDK",
+      "discipline": "AI infrastructure",
+      "status": "Public · MIT · Green CI",
+      "role": "Author & architect",
+      "tagline": "Zero-dependency TypeScript SDK (Node v24 native TS) for governing MCP tool calls with declarative deny-by-default rules, payload-bound approvals, HMAC grants, and SHA-256 hash-chained audit logs.",
+      "stack": [
+        "TypeScript",
+        "Node v24 Native TS",
+        "node:test / node:crypto",
+        "MCP Policy Engine",
+        "HMAC Grants",
+        "SHA-256 Hash Chain"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/policy-gateway-sdk"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/policy-gateway-sdk",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/policy-gateway-sdk",
+        "primaryLanguage": "TypeScript",
+        "note": "Public zero-dep Node TS MCP policy engine, payload-bound approvals, HMAC grants, and hash-chained log (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Intercepts MCP tool calls through deny-by-default policy rules, SHA-256 payload-bound human approvals, and a tamper-evident hash-chained decision log.",
+        "boundaryLabel": "Control: Deny-by-default MCP boundary",
+        "nodes": [
+          {
+            "id": "caller",
+            "label": "Agent / MCP Caller",
+            "detail": "Tool call + identity scopes",
+            "tier": "ingress"
+          },
+          {
+            "id": "policy",
+            "label": "Policy Evaluator",
+            "detail": "allow / approve / deny rules",
+            "tier": "control"
+          },
+          {
+            "id": "approval",
+            "label": "Approval & HMAC Gate",
+            "detail": "SHA-256 payload-bound grants",
+            "tier": "compute"
+          },
+          {
+            "id": "audit",
+            "label": "Hash-Chained Log",
+            "detail": "Append-only SHA-256 ledger",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "caller",
+            "to": "policy",
+            "label": "tool invocation"
+          },
+          {
+            "from": "policy",
+            "to": "approval",
+            "label": "require_approval"
+          },
+          {
+            "from": "approval",
+            "to": "audit",
+            "label": "verified decision"
+          }
+        ]
+      },
+      "problem": "Autonomous AI agents invoking external APIs directly create significant security risks including prompt injection tool-jacking, credential misuse, and uninspected side effects. Systems need an explicit, unit-testable gateway sitting directly on the tool-call path.",
+      "architecture": "Zero-dependency TypeScript package running natively on Node v24 type-stripping with built-in node:crypto and node:test. Ordered policy rules evaluate deny-by-default (explicit deny always wins) with linear-time wildcard matching, required caller scopes, and argument schema checks. High-risk actions enter a pending -> approved | rejected | expired approval state machine bound to the SHA-256 fingerprint of the canonical payload to prevent TOCTOU tampering, issue HMAC-signed execution grants, and append every outcome to a SHA-256 hash-chained decision log.",
+      "tradeoff": "Intercepting tool calls in an explicit gateway adds sub-millisecond serialization latency to execution, but guarantees provider-independent security policies that cannot be bypassed via prompt tricks.",
+      "adr": {
+        "code": "ADR-038",
+        "title": "Decouple policy engine into a standalone zero-dependency SDK",
+        "decision": "Extract the policy runtime into an independent TypeScript SDK with an MCP gateway adapter rather than binding it to a specific web application.",
+        "consequence": "Enables reusable governance across diverse agent frameworks; requires maintaining versioned protocol definitions and standalone dashboard tooling."
+      },
+      "facts": [
+        {
+          "label": "Core runtime primitives",
+          "items": [
+            "Ordered allow / require_approval / deny engine (explicit deny wins)",
+            "SHA-256 payload-bound approval state machine preventing TOCTOU swaps",
+            "HMAC-SHA256 signed scoped execution grants via node:crypto",
+            "Append-only SHA-256 hash-chained decision audit log"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running Node v24 native TypeScript tests (node --test tests/gateway.test.ts) and demo walkthrough."
+        }
+      ],
+      "scopeNote": "Public MIT repository (zero external runtime dependencies, Node v24 native TypeScript + node:test). Extracted from the Cognify OS governance core as a standalone library; hosted web dashboards and npm registry publishing are separate from this core package.",
+      "featured": true
+    },
+    {
       "slug": "cognify-os",
       "code": "SYS-01",
       "name": "Cognify OS",
       "discipline": "AI infrastructure",
       "status": "Private beta · Live app",
       "live": true,
-      "featured": true,
       "role": "Founder & systems architect",
       "tagline": "Deterministic control plane sitting between AI agents and MCP tools: scoped identity, policy evaluation, human approval routing and hash-chained evidence logs.",
       "stack": [
@@ -440,7 +1324,6 @@ export const profile: Profile = {
       "name": "ForgeLM — Transformer From Scratch",
       "discipline": "Applied research",
       "status": "Private repo · Code staging",
-      "featured": true,
       "role": "ML systems engineer",
       "tagline": "Decoder-only language model and byte-level BPE tokenizer trained from scratch in pure PyTorch: Pre-RMSNorm, RoPE, Grouped-Query Attention (GQA), SwiGLU and multi-GPU DDP (torchrun) with zero Hugging Face Trainer wrappers.",
       "stack": [
@@ -537,7 +1420,6 @@ export const profile: Profile = {
       "name": "GRPO-Zero — RLVR Post-Training",
       "discipline": "Applied research",
       "status": "Private repo · Code staging",
-      "featured": true,
       "role": "ML research engineer",
       "tagline": "End-to-end post-training pipeline (SFT → DPO → GRPO) written in pure PyTorch without TRL: prompt-masked token log-probs, verifiable math/code rewards, group-relative advantage normalization and critic-free policy updates.",
       "stack": [
@@ -725,108 +1607,11 @@ export const profile: Profile = {
       "scopeNote": "Private repository staged for upload. Speedup figures depend on target GPU architecture and sequence length and are published alongside reproducible profiler scripts upon release."
     },
     {
-      "slug": "tensor-quant-rs",
-      "code": "ML-04",
-      "name": "TensorQuant — GGUF & Rust Inference",
-      "discipline": "AI infrastructure",
-      "status": "Private repo · Code staging",
-      "role": "Systems & ML engineer",
-      "tagline": "From-scratch Rust safetensors-to-GGUF converter and CPU inference runtime: group-wise INT8/INT4 block quantization with f16 scales, static KV-cache ring buffers and zero-Python autoregressive decoding.",
-      "stack": [
-        "Rust",
-        "GGUF / Safetensors",
-        "INT4/INT8 Quantization",
-        "KV Cache",
-        "SIMD / Rayon"
-      ],
-      "links": [],
-      "repo": {
-        "slug": "mueezahmed455/tensor-quant-rs",
-        "visibility": "public",
-        "href": "https://github.com/mueezahmed455/tensor-quant-rs",
-        "primaryLanguage": "Rust",
-        "note": "Public pure-std Rust f16, Q8/Q4 block quantizer, safetensors parser, GGUF v3 writer, KV cache, and sampler (MIT)"
-      },
-      "diagram": {
-        "caption": "Maps PyTorch safetensors into block-quantized GGUF weights and decodes tokens natively in Rust with static KV buffers.",
-        "boundaryLabel": "Runtime: zero-Python quantized inference",
-        "nodes": [
-          {
-            "id": "st",
-            "label": "Safetensors",
-            "detail": "f16/bf16 checkpoint",
-            "tier": "ingress"
-          },
-          {
-            "id": "quant",
-            "label": "Block Quantizer",
-            "detail": "INT4/INT8 + f16 scales",
-            "tier": "control"
-          },
-          {
-            "id": "kv",
-            "label": "Rust Decoder",
-            "detail": "Static KV cache + RoPE",
-            "tier": "compute"
-          },
-          {
-            "id": "out",
-            "label": "Token Stream",
-            "detail": "Top-p / temp sampler",
-            "tier": "storage"
-          }
-        ],
-        "edges": [
-          {
-            "from": "st",
-            "to": "quant",
-            "label": "group_size=32"
-          },
-          {
-            "from": "quant",
-            "to": "kv",
-            "label": "mmap GGUF"
-          },
-          {
-            "from": "kv",
-            "to": "out",
-            "label": "autoregressive step"
-          }
-        ]
-      },
-      "problem": "Shipping small trained transformers to laptops or edge boxes via Python + PyTorch pulls gigabytes of runtime dependencies and wastes memory bandwidth reading full-precision fp32/fp16 weights during token-by-token decoding.",
-      "architecture": "A standalone Rust binary parses safetensors headers, packs linear weights into group-wise symmetric INT8 and INT4 blocks (group size 32) paired with f16 scale factors, and emits valid GGUF binaries. The companion inference engine memory-maps weights, pre-allocates static KV-cache buffers, and runs multi-threaded dot-product decoding via Rayon without Python.",
-      "tradeoff": "Per-group scale metadata adds ~6% storage overhead compared to naive per-tensor quantization and requires careful dequantization inner loops, in exchange for preventing outlier activation channels from collapsing output quality.",
-      "adr": {
-        "code": "ADR-ML-04",
-        "title": "Group-wise block quantization (g=32) with static KV-cache allocation",
-        "decision": "Quantize weights in 32-element blocks with f16 scales and pre-allocate fixed-context KV buffers at model load time.",
-        "consequence": "Zero heap allocations in the token-decoding hot loop and sharply lower perplexity loss than per-tensor INT4 quantization."
-      },
-      "facts": [
-        {
-          "label": "Engine capabilities",
-          "items": [
-            "Direct safetensors parser & GGUF writer",
-            "Group-wise INT8 / INT4 quantization (g=32)",
-            "Zero-allocation decoding loop with static KV cache",
-            "Single static Rust binary with no Python runtime"
-          ]
-        },
-        {
-          "label": "Repository stage",
-          "text": "Private staging repository. Quantizer crate, perplexity diff checks, and CPU decoding benchmarks are staged for upload."
-        }
-      ],
-      "scopeNote": "Private repository staged for upload. Targets small decoder-only checkpoints trained with ForgeLM or standard Llama-family layouts."
-    },
-    {
       "slug": "octo-pulse",
       "code": "QNT-01",
       "name": "OctoPulse — Modular Paper Trading Bot Engine",
       "discipline": "Backend engineering",
       "status": "Private repo · Code staging",
-      "featured": true,
       "role": "Quant systems engineer",
       "tagline": "OctoBot-inspired event-driven algorithmic trading and paper-trading engine: pluggable technical/regime evaluators, multi-strategy consensus routing, simulated order-book fills with slippage/fees, and strict backtest-to-paper parity.",
       "stack": [
@@ -922,33 +1707,38 @@ export const profile: Profile = {
       "code": "QNT-02",
       "name": "AlphaBacktest — Event-Driven Market Replay & Analysis",
       "discipline": "Applied research",
-      "status": "Private repo · Code staging",
+      "status": "Public · MIT · Green CI",
       "role": "Quantitative developer",
-      "tagline": "Deterministic Rust and Python market-analysis & walk-forward backtesting harness: causal tick/OHLCV replay, spread-slippage attribution, Monte Carlo trade-order permutation, and Sharpe/Sortino/drawdown regime diagnostics.",
+      "tagline": "Pure-std Rust causal event-driven backtesting harness: strict CSV OHLCV loader, t -> t+1 open fills with fee/slippage attribution, walk-forward splits, and Monte Carlo drawdown stress tests.",
       "stack": [
         "Rust",
-        "Python",
-        "Parquet / Arrow",
-        "Walk-Forward Analysis",
-        "Monte Carlo",
-        "Quant Diagnostics"
+        "std-only",
+        "CSV Bar Loader",
+        "Causal Replay",
+        "Walk-Forward",
+        "Monte Carlo"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/alpha-backtest-rs"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/alpha-backtest-rs",
         "visibility": "public",
         "href": "https://github.com/mueezahmed455/alpha-backtest-rs",
         "primaryLanguage": "Rust",
-        "note": "Public pure-std Rust CSV loader, causal t->t+1 replay, metrics, walk-forward splits, and MC drawdown (MIT)"
+        "note": "Public pure-std Rust CSV loader, causal t->t+1 replay, metrics, walk-forward splits, and MC drawdown (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Historical Parquet streams replay strictly bar-by-bar through a zero-lookahead matching core into walk-forward and Monte Carlo stability diagnostics.",
+        "caption": "Validated CSV OHLCV bar streams replay strictly bar-by-bar through a zero-lookahead matching core into walk-forward and Monte Carlo stability diagnostics.",
         "boundaryLabel": "Zero lookahead: causal bar-by-bar replay",
         "nodes": [
           {
             "id": "data",
-            "label": "Parquet / Arrow",
-            "detail": "OHLCV + spread history",
+            "label": "Strict CSV Loader",
+            "detail": "OHLCV + monotonic checks",
             "tier": "ingress"
           },
           {
@@ -974,7 +1764,7 @@ export const profile: Profile = {
           {
             "from": "data",
             "to": "replay",
-            "label": "chronological ticks"
+            "label": "chronological bars"
           },
           {
             "from": "replay",
@@ -984,12 +1774,12 @@ export const profile: Profile = {
           {
             "from": "wfa",
             "to": "diag",
-            "label": "1,000x permutation"
+            "label": "Monte Carlo stress"
           }
         ]
       },
       "problem": "Vectorized pandas backtests routinely overfit parameter grids, ignore spread/fee drag, and leak future bar closes into current-bar signals, producing paper strategies that collapse immediately out-of-sample.",
-      "architecture": "A compiled Rust replay kernel steps through Arrow/Parquet OHLCV bars chronologically, enforcing causal execution (signals at bar t close fill at bar t+1 open with half-spread + impact slippage). Python analysis notebooks consume the emitted trade ledger to run rolling walk-forward validation, regime segmentation (trending vs mean-reverting vs shock), and 1,000-trial Monte Carlo drawdown confidence bands.",
+      "architecture": "A pure-std Rust replay kernel parses and strictly validates CSV OHLCV bars (rejecting non-monotonic timestamps, OHLC envelope violations, and non-finite values), steps chronologically so bar t close signals fill at bar t+1 open with half-spread, slippage bps, and fee bps, and verifies gross_pnl - fee_drag - slippage_drag == net_pnl within 1e-9 on every closed trade. Built-in diagnostics compute Sharpe, Sortino, Profit Factor, Max Drawdown, walk-forward splits, and seeded Monte Carlo trade-order drawdown permutations.",
       "tradeoff": "Event-driven Rust replay requires explicit binary serialization boundaries with Python research notebooks, in exchange for fast multi-year parameter sweeps without vectorized lookahead bugs.",
       "adr": {
         "code": "ADR-QNT-02",
@@ -1001,18 +1791,18 @@ export const profile: Profile = {
         {
           "label": "Analysis suite",
           "items": [
-            "Causal bar-by-bar & tick replay kernel in Rust",
-            "Walk-forward train/test window validation",
-            "Sharpe, Sortino, Profit Factor & Max Drawdown attribution",
-            "Monte Carlo trade-sequence drawdown stress tests"
+            "Strict CSV OHLCV loader with monotonic & envelope validation",
+            "Causal bar-by-bar t -> t+1 open replay with exact cost attribution",
+            "Sharpe, Sortino, Profit Factor & Max Drawdown diagnostics",
+            "Rolling walk-forward splits & seeded Monte Carlo drawdown stress tests"
           ]
         },
         {
-          "label": "Repository stage",
-          "text": "Private staging repository. Replay crate, Arrow loaders, and regime diagnostic scripts are staged for upload."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running clippy -D warnings, cargo test, and causal replay verification."
         }
       ],
-      "scopeNote": "Private repository staged for upload. Research and strategy validation harness only; does not advertise or guarantee live trading performance."
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Research and causal validation harness only — no Python/Parquet bindings and no live trading or return claims are asserted."
     },
     {
       "slug": "sentinel-risk-exec",
@@ -1109,341 +1899,6 @@ export const profile: Profile = {
         }
       ],
       "scopeNote": "Private repository staged for upload. Demonstrates pre-trade risk engineering and deterministic execution safety for paper-trading and automated strategy runtimes."
-    },
-    {
-      "slug": "prism-gateway",
-      "code": "AI-02",
-      "name": "Prism Gateway",
-      "discipline": "AI infrastructure",
-      "status": "Private repo · Code staging",
-      "featured": true,
-      "role": "Systems architect",
-      "tagline": "Low-overhead multi-provider LLM inference gateway in Rust: zero-copy SSE stream framing, atomic Redis Lua token budgets, circuit-breaker failover and OpenTelemetry spans.",
-      "stack": [
-        "Rust",
-        "Axum",
-        "Tokio",
-        "Redis Lua",
-        "OpenTelemetry",
-        "SSE",
-        "k6"
-      ],
-      "links": [],
-      "repo": {
-        "slug": "mueezahmed455/prism-gateway",
-        "visibility": "public",
-        "href": "https://github.com/mueezahmed455/prism-gateway",
-        "primaryLanguage": "Rust",
-        "note": "Public pure-std Rust SSE framer, TPM limiter, pre-TTFT router, and companion Redis Lua script (MIT)"
-      },
-      "diagram": {
-        "caption": "Pre-first-token failover protects callers before SSE headers commit; atomic Redis Lua enforces tenant TPM budgets.",
-        "boundaryLabel": "Control: Pre-TTFT failover boundary",
-        "nodes": [
-          {
-            "id": "client",
-            "label": "App Clients",
-            "detail": "OpenAI-compat HTTP",
-            "tier": "ingress"
-          },
-          {
-            "id": "budget",
-            "label": "Token Limiter",
-            "detail": "Redis Lua sliding window",
-            "tier": "control"
-          },
-          {
-            "id": "router",
-            "label": "Circuit Router",
-            "detail": "Pre-TTFT failover",
-            "tier": "compute"
-          },
-          {
-            "id": "upstreams",
-            "label": "Model Providers",
-            "detail": "Anthropic / OpenAI / vLLM",
-            "tier": "compute"
-          },
-          {
-            "id": "otel",
-            "label": "OTel Collector",
-            "detail": "gen_ai.* trace spans",
-            "tier": "storage"
-          }
-        ],
-        "edges": [
-          {
-            "from": "client",
-            "to": "budget",
-            "label": "POST /v1/chat"
-          },
-          {
-            "from": "budget",
-            "to": "router",
-            "label": "reservation ok"
-          },
-          {
-            "from": "router",
-            "to": "upstreams",
-            "label": "zero-copy SSE"
-          },
-          {
-            "from": "router",
-            "to": "otel",
-            "label": "W3C traceparent"
-          },
-          {
-            "from": "upstreams",
-            "to": "budget",
-            "label": "usage reconcile"
-          }
-        ]
-      },
-      "problem": "Production LLM applications fail silently when upstream providers throttle, stall mid-stream, or change error formats, while naive Python proxy wrappers add serialization jitter and lose token accounting when clients disconnect early. Teams need a predictable edge gateway that enforces hard tenant budgets and clean failover semantics without buffering full completions.",
-      "architecture": "Built on Rust, Axum, and Tokio using zero-copy byte-slice SSE framing to inspect usage chunks without buffering response bodies. A Redis Lua script performs atomic sliding-window token-per-minute reservations pre-flight and reconciles actual output tokens on stream completion or drop. Per-upstream circuit breakers track error ratios and TTFT latency, exporting W3C OpenTelemetry gen_ai.* spans.",
-      "tradeoff": "Once HTTP 200 SSE headers and the first token flush to the caller, retrying transparently on another provider would splice incompatible completions together. The gateway therefore splits recovery cleanly: automatic provider failover applies strictly before first byte, while mid-stream failures emit structured terminal events and reconcile partial token usage.",
-      "adr": {
-        "code": "ADR-002",
-        "title": "Separate pre-first-token failover from mid-stream cancellation",
-        "decision": "Allow transparent upstream retries and fallback routing only prior to receiving the first SSE chunk; treat post-header stalls as explicit terminal errors.",
-        "consequence": "Prevents corrupted hybrid outputs from two models while keeping token ledgers accurate on aborted streams; callers must handle explicit mid-stream retry markers."
-      },
-      "facts": [
-        {
-          "label": "Gateway mechanics",
-          "items": [
-            "Zero-copy SSE framing & disconnect reconciliation",
-            "Atomic Redis Lua sliding-window TPM quotas",
-            "Per-upstream circuit breakers & TTFT tracking",
-            "W3C OpenTelemetry gen_ai.* span export"
-          ]
-        },
-        {
-          "label": "Repository stage",
-          "text": "Private staging repository. Source code and k6 saturation harness will be linked automatically once pushed publicly."
-        }
-      ],
-      "scopeNote": "Private repository staged for upload. Architecture and design decisions are documented here ahead of public release; no unverified production latency numbers are asserted."
-    },
-    {
-      "slug": "aegis-sandbox",
-      "code": "SEC-05",
-      "name": "Aegis Sandbox",
-      "discipline": "Security engineering",
-      "status": "Private repo · Code staging",
-      "featured": true,
-      "role": "Security & systems engineer",
-      "tagline": "Capability-gated WebAssembly (Wasmtime WASI) runtime for isolating untrusted AI agent plugins and generated code with deterministic fuel metering and zero ambient access.",
-      "stack": [
-        "Rust",
-        "Wasmtime",
-        "WASI",
-        "Capability Security",
-        "JSONL Replay",
-        "Tokio"
-      ],
-      "links": [],
-      "repo": {
-        "slug": "mueezahmed455/aegis-sandbox",
-        "visibility": "public",
-        "href": "https://github.com/mueezahmed455/aegis-sandbox",
-        "primaryLanguage": "Rust",
-        "note": "Public pure-std Rust capability policy, path/symlink isolation, fuel/memory guards, and JSONL transcript (MIT)"
-      },
-      "diagram": {
-        "caption": "Deny-by-default WASI host: modules receive zero ambient sockets or filesystem paths outside explicit per-invocation grants.",
-        "boundaryLabel": "Isolation: Wasmtime linear memory + fuel",
-        "nodes": [
-          {
-            "id": "caller",
-            "label": "Agent Orchestrator",
-            "detail": "Task + manifest",
-            "tier": "ingress"
-          },
-          {
-            "id": "grants",
-            "label": "Capability Policy",
-            "detail": "Fuel, RAM & preopens",
-            "tier": "control"
-          },
-          {
-            "id": "wasm",
-            "label": "Wasmtime Isolate",
-            "detail": "WASI guest module",
-            "tier": "compute"
-          },
-          {
-            "id": "trap",
-            "label": "Fuel Watchdog",
-            "detail": "Deterministic trap",
-            "tier": "control"
-          },
-          {
-            "id": "transcript",
-            "label": "Replay Transcript",
-            "detail": "I/O + exit record",
-            "tier": "storage"
-          }
-        ],
-        "edges": [
-          {
-            "from": "caller",
-            "to": "grants",
-            "label": "plugin manifest"
-          },
-          {
-            "from": "grants",
-            "to": "wasm",
-            "label": "scoped preopen"
-          },
-          {
-            "from": "trap",
-            "to": "wasm",
-            "label": "epoch / fuel cap"
-          },
-          {
-            "from": "wasm",
-            "to": "transcript",
-            "label": "deterministic I/O"
-          }
-        ]
-      },
-      "problem": "Executing LLM-synthesized scripts or third-party tool plugins directly inside a host Node.js or Python worker exposes environment secrets, open network sockets, and host filesystems. Spinning up full Docker containers per ephemeral tool call trades security for high cold-start overhead and daemon privileges that are awkward in multi-tenant agent runtimes.",
-      "architecture": "A Rust host runtime embeds Wasmtime to execute guest modules compiled to WASI under strict deny-by-default capabilities. Every invocation receives a hard linear-memory ceiling, an instruction-fuel budget enforced deterministically by the engine, zero ambient networking, and explicitly mapped virtual directory preopens. All stdin/stdout frames and host calls record into an inspectable replay transcript.",
-      "tradeoff": "WebAssembly guests cannot load arbitrary native C extensions or rely on full Linux syscall compatibility without explicit host bindings. Restricting plugins to WASI narrows ecosystem convenience in exchange for predictable memory bounds, unprivileged host execution, and deterministic fuel-based termination.",
-      "adr": {
-        "code": "ADR-003",
-        "title": "Choose WASI capability isolates over per-call OCI containers",
-        "decision": "Run untrusted tool plugins inside embedded Wasmtime sandboxes with explicit fuel budgets and zero ambient OS handles instead of invoking container runtimes.",
-        "consequence": "Removes privileged container daemon exposure and enables reproducible fuel traps; native OS binaries outside WASI must run in separate isolated services."
-      },
-      "facts": [
-        {
-          "label": "Isolation controls",
-          "items": [
-            "Deny-by-default WASI host bindings",
-            "Hard linear-memory ceiling per instance",
-            "Instruction-fuel & epoch interruption caps",
-            "Per-call scoped filesystem preopens",
-            "Structured I/O replay transcript capture"
-          ]
-        },
-        {
-          "label": "Repository stage",
-          "text": "Private staging repository. Host crate and adversarial escape-test fixtures are queued for GitHub upload."
-        }
-      ],
-      "scopeNote": "Private repository staged for upload. Formal microVM isolation remains recommended for native binary execution; Aegis targets untrusted WASI-compiled tool code."
-    },
-    {
-      "slug": "meridian-ledger",
-      "code": "BCK-04",
-      "name": "Meridian Ledger",
-      "discipline": "Backend engineering",
-      "status": "Private repo · Code staging",
-      "featured": true,
-      "role": "Backend & systems engineer",
-      "tagline": "Immutable double-entry financial ledger and settlement core in Rust: exact 64-bit minor units, deadlock-free account locking, transactional outbox payouts and proptest invariants.",
-      "stack": [
-        "Rust",
-        "Axum",
-        "SQLx",
-        "PostgreSQL",
-        "Transactional Outbox",
-        "proptest"
-      ],
-      "links": [],
-      "repo": {
-        "slug": "mueezahmed455/meridian-ledger",
-        "visibility": "public",
-        "href": "https://github.com/mueezahmed455/meridian-ledger",
-        "primaryLanguage": "Rust",
-        "note": "Public pure-std Rust settlement core, property tests, and companion Postgres migration (MIT)"
-      },
-      "diagram": {
-        "caption": "Balanced journal entries commit atomically with an outbox record; workers lease pending payouts via SKIP LOCKED.",
-        "boundaryLabel": "Invariant: Σ debits == Σ credits per tx",
-        "nodes": [
-          {
-            "id": "api",
-            "label": "Axum Transfer API",
-            "detail": "Idempotency-Key guard",
-            "tier": "ingress"
-          },
-          {
-            "id": "lock",
-            "label": "Ordered Locker",
-            "detail": "Lexicographic row locks",
-            "tier": "control"
-          },
-          {
-            "id": "tx",
-            "label": "Journal Posting",
-            "detail": "i64 minor-unit entries",
-            "tier": "storage"
-          },
-          {
-            "id": "outbox",
-            "label": "Outbox Worker",
-            "detail": "SKIP LOCKED relay",
-            "tier": "compute"
-          },
-          {
-            "id": "psp",
-            "label": "Stripe Payouts",
-            "detail": "Signed webhook sync",
-            "tier": "storage"
-          }
-        ],
-        "edges": [
-          {
-            "from": "api",
-            "to": "lock",
-            "label": "SQLx tx begin"
-          },
-          {
-            "from": "lock",
-            "to": "tx",
-            "label": "ordered SELECT FOR UPDATE"
-          },
-          {
-            "from": "tx",
-            "to": "outbox",
-            "label": "atomic outbox insert"
-          },
-          {
-            "from": "outbox",
-            "to": "psp",
-            "label": "idempotent transfer"
-          }
-        ]
-      },
-      "problem": "Mutable balance columns break under concurrent retries, floating-point rounding drift, and partial failures between database commits and external payout webhooks. Without immutable journal lines, idempotency enforcement, and deadlock-free locking, racing transfers silently corrupt account state.",
-      "architecture": "Compile-checked SQLx queries run inside strict PostgreSQL transactions using exact 64-bit integer minor units. Before inserting debit and credit legs, the posting engine sorts participating account IDs lexicographically prior to acquiring row locks, preventing AB-BA deadlocks. Outbound Stripe payouts write into a transactional outbox table consumed by workers via FOR UPDATE SKIP LOCKED.",
-      "tradeoff": "Lexicographically ordered row locks serialize transfers touching the same hot clearing account and add one indexed outbox row per settlement. That intentional contention guarantees mathematically exact zero-sum balances and crash-safe replay semantics without distributed two-phase commit.",
-      "adr": {
-        "code": "ADR-004",
-        "title": "Immutable journal lines with ordered row locking and outbox relay",
-        "decision": "Derive account state from balanced append-only postings inside one Postgres transaction using sorted account locks and a durable outbox.",
-        "consequence": "Eliminates rounding bugs, AB-BA deadlocks, and lost payout side effects under retries; single hot accounts serialize at the Postgres lock layer."
-      },
-      "facts": [
-        {
-          "label": "Financial guarantees",
-          "items": [
-            "Exact i64 minor-unit arithmetic (no floats)",
-            "Lexicographically sorted account row locking",
-            "Request idempotency key state machine",
-            "FOR UPDATE SKIP LOCKED payout outbox",
-            "proptest invariants asserting zero-sum balance"
-          ]
-        },
-        {
-          "label": "Repository stage",
-          "text": "Private staging repository. Migrations, Axum service, and property-based concurrency tests are queued for upload."
-        }
-      ],
-      "scopeNote": "Private repository staged for upload. Engineered as a deterministic settlement reference core with test-mode payout integration rather than a licensed banking system."
     },
     {
       "slug": "x-group",
@@ -1563,50 +2018,56 @@ export const profile: Profile = {
       "code": "PRD-02",
       "name": "Vantry POS",
       "discipline": "Product engineering",
-      "status": "Private repo · Pilot prep",
+      "status": "Public · MIT · Green CI",
       "role": "Systems & desktop engineer",
-      "tagline": "Offline-first point-of-sale terminal for UK off-licence retail built with Rust, Tauri 2 and SQLite WAL: zero-cloud checkout, native serial hardware I/O and Challenge-25 logging.",
+      "tagline": "Offline-first UK retail POS checkout core in pure Rust std: exact integer pence & UK VAT math, mandatory Challenge-25 compliance gate, split tender, ESC/POS encoder, and CRC32 journal.",
       "stack": [
         "Rust",
-        "Tauri 2",
-        "SQLite WAL",
-        "TypeScript",
-        "ESC/POS Serial"
+        "std-only",
+        "Exact Pence / UK VAT",
+        "Challenge-25",
+        "ESC/POS",
+        "CRC32 Journal"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/vantry-pos"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/vantry-pos",
         "visibility": "public",
         "href": "https://github.com/mueezahmed455/vantry-pos",
         "primaryLanguage": "Rust",
-        "note": "Public pure-std Rust exact-pence UK VAT, Challenge-25 gate, split tender, ESC/POS encoder, and CRC32 journal (MIT)"
+        "note": "Public pure-std Rust exact-pence UK VAT, Challenge-25 gate, split tender, ESC/POS encoder, and CRC32 journal (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "All checkout mutations commit locally to SQLite WAL with zero network dependency while dedicated threads drive serial hardware.",
+        "caption": "All checkout mutations compute exact pence and UK VAT locally, gate Challenge-25 items, encode ESC/POS receipt bytes, and append to a CRC32 journal.",
         "boundaryLabel": "Fault model: zero-cloud local checkout",
         "nodes": [
           {
             "id": "cashier",
-            "label": "Tauri Cashier UI",
+            "label": "POS Checkout Core",
             "detail": "Barcode + Challenge-25",
             "tier": "ingress"
           },
           {
             "id": "ipc",
-            "label": "Rust IPC Commands",
-            "detail": "Typed checkout rules",
+            "label": "UK VAT & Tender",
+            "detail": "i128 pence + split tender",
             "tier": "control"
           },
           {
             "id": "hw",
-            "label": "Peripheral Thread",
-            "detail": "ESC/POS + drawer kick",
+            "label": "ESC/POS Encoder",
+            "detail": "Thermal receipt bytes",
             "tier": "compute"
           },
           {
             "id": "sqlite",
-            "label": "SQLite (WAL)",
-            "detail": "Crash-safe local ledger",
+            "label": "CRC32 Journal",
+            "detail": "Append-only offline log",
             "tier": "storage"
           }
         ],
@@ -1614,22 +2075,22 @@ export const profile: Profile = {
           {
             "from": "cashier",
             "to": "ipc",
-            "label": "Tauri invoke"
+            "label": "validated basket"
           },
           {
             "from": "ipc",
             "to": "sqlite",
-            "label": "ACID WAL commit"
+            "label": "CRC32 commit"
           },
           {
             "from": "ipc",
             "to": "hw",
-            "label": "receipt / pulse cmd"
+            "label": "receipt frame"
           }
         ]
       },
       "problem": "Browser-only POS apps stall whenever shop broadband drops, add awkward print-dialog friction for thermal receipts, and struggle with low-latency barcode bursts or UK Challenge-25 compliance prompts during busy retail hours.",
-      "architecture": "Tauri 2 pairs a lightweight TypeScript operator surface with a native Rust backend handling business rules, SQLite write-ahead-logged persistence, and dedicated serial/USB worker threads for ESC/POS receipt printing and cash-drawer kickout signals. Every checkout finishes locally without waiting on a remote API.",
+      "architecture": "A zero-dependency pure-std Rust retail checkout core implementing exact integer pence and UK VAT rates (0%, 5%, 20% with symmetrical half-up i128 rounding, zero floats), barcode SKU baskets with discounts and refunds, a mandatory Challenge-25 age-verification gate (VerifiedId / VisuallyOver25 / Refused) writing immutable compliance events, split-tender cash+card settlement, raw ESC/POS thermal receipt byte encoding, and a crash-resilient CRC32 append-only sales journal.",
       "tradeoff": "Shipping a native desktop binary eliminates cloud round-trips and reduces memory footprint compared to Electron, at the cost of platform-specific packaging and explicit local schema migration discipline across terminals.",
       "adr": {
         "code": "ADR-006",
@@ -1639,130 +2100,20 @@ export const profile: Profile = {
       },
       "facts": [
         {
-          "label": "Retail workflows",
+          "label": "Retail checkout core",
           "items": [
-            "High-speed barcode scan & SKU lookup",
-            "Mandatory Challenge-25 verification audit log",
-            "Split-tender cash and card tracking",
-            "Direct USB/serial ESC/POS printer driver"
+            "Exact integer pence & UK VAT (0% / 5% / 20%) in i128 (zero floats)",
+            "Mandatory Challenge-25 compliance gate & immutable audit events",
+            "Split-tender cash (exact change) & card settlement validation",
+            "ESC/POS thermal receipt encoder & CRC32 append-only journal"
           ]
         },
         {
-          "label": "Repository stage",
-          "text": "Private staging repository under active development ahead of store pilot testing."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running clippy -D warnings and tests/pos_tests.rs."
         }
       ],
-      "scopeNote": "Private repository staged for upload. Single-terminal offline checkout and local persistence are the primary scope; multi-terminal sync is planned as a subsequent phase."
-    },
-    {
-      "slug": "quorum-kv",
-      "code": "BCK-05",
-      "name": "Quorum KV",
-      "discipline": "Backend engineering",
-      "status": "Private repo · Code staging",
-      "featured": true,
-      "role": "Systems engineer",
-      "tagline": "Encrypted distributed key-value storage engine in Rust: CRC32-framed WAL, LSM SSTable compaction, AES-256-GCM envelope encryption and deterministic Raft partition testing.",
-      "stack": [
-        "Rust",
-        "WAL + LSM",
-        "AES-256-GCM",
-        "Raft",
-        "Bloom Filters",
-        "Tokio"
-      ],
-      "links": [],
-      "repo": {
-        "slug": "mueezahmed455/quorum-kv",
-        "visibility": "public",
-        "href": "https://github.com/mueezahmed455/quorum-kv",
-        "primaryLanguage": "Rust",
-        "note": "Public pure-std Rust CRC32 WAL, Bloom SSTables, and 3-node Raft simulator; AEAD encryption deferred (MIT)"
-      },
-      "diagram": {
-        "caption": "Writes append to a CRC32-framed encrypted WAL across a Raft quorum before acknowledging clients and compacting into SSTables.",
-        "boundaryLabel": "Durability: Raft quorum + fsync WAL",
-        "nodes": [
-          {
-            "id": "cli",
-            "label": "KV Client",
-            "detail": "Linearizable put/get",
-            "tier": "ingress"
-          },
-          {
-            "id": "raft",
-            "label": "Raft Consensus",
-            "detail": "3-node log replication",
-            "tier": "control"
-          },
-          {
-            "id": "crypto",
-            "label": "Block Cipher",
-            "detail": "AES-256-GCM envelope",
-            "tier": "compute"
-          },
-          {
-            "id": "wal",
-            "label": "CRC32 WAL",
-            "detail": "Torn-write truncation",
-            "tier": "storage"
-          },
-          {
-            "id": "lsm",
-            "label": "SSTable LSM",
-            "detail": "Bloom filter + compact",
-            "tier": "storage"
-          }
-        ],
-        "edges": [
-          {
-            "from": "cli",
-            "to": "raft",
-            "label": "RPC proposal"
-          },
-          {
-            "from": "raft",
-            "to": "crypto",
-            "label": "committed entry"
-          },
-          {
-            "from": "crypto",
-            "to": "wal",
-            "label": "fsync frame"
-          },
-          {
-            "from": "wal",
-            "to": "lsm",
-            "label": "memtable flush"
-          }
-        ]
-      },
-      "problem": "Plaintext embedded stores leave sensitive operational state exposed at rest, while unverified replication code silently drops acknowledged writes during leader elections, network partitions, or mid-write power loss.",
-      "architecture": "A Rust LSM storage engine fronts an append-only Write-Ahead Log framed with CRC32 checksums so torn tail frames truncate cleanly on reboot. In-memory skiplist memtables flush to sorted immutable SSTables indexed with Bloom filters. Every disk block is sealed via envelope AES-256-GCM encryption, and a 3-node Raft layer replicates entries under a seeded deterministic partition simulator.",
-      "tradeoff": "Per-batch fsync durability, CRC verification, and authenticated block encryption trade peak write throughput for verifiable recoverability and opacity on disk. Compaction requires bounded background I/O headroom.",
-      "adr": {
-        "code": "ADR-007",
-        "title": "Deterministic simulation harness before live cluster tuning",
-        "decision": "Drive Raft elections, packet drops, clock skew, and torn WAL frames through a seeded single-process simulator before optimizing network transport.",
-        "consequence": "Every discovered safety bug reproduces deterministically from one integer seed; raw TCP benchmark tuning waits until correctness invariants pass."
-      },
-      "facts": [
-        {
-          "label": "Storage primitives",
-          "items": [
-            "CRC32-framed WAL with torn-write recovery",
-            "Skiplist memtable → Bloom-filtered SSTables",
-            "AES-256-GCM envelope block encryption",
-            "3-node Raft quorum replication",
-            "Seeded deterministic fault simulator"
-          ]
-        },
-        {
-          "label": "Repository stage",
-          "text": "Private staging repository. Storage crate, compaction tests, and simulation seeds are queued for upload."
-        }
-      ],
-      "scopeNote": "Private repository staged for upload. Focused on storage-engine correctness and crash-recovery semantics; no production SLA claim is made."
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Ships the offline checkout, VAT, Challenge-25, ESC/POS, and CRC32 journal core; desktop Tauri UI, USB serial device drivers, and multi-terminal sync are separate application-shell layers."
     },
     {
       "slug": "chronicle-eval",
@@ -2188,24 +2539,28 @@ export const profile: Profile = {
       "code": "EMB-01",
       "name": "Talon Flight Edge",
       "discipline": "Embedded systems",
-      "status": "Private repo · Bench testing",
+      "status": "Public · MIT · Green CI",
       "role": "Hardware & autonomy engineer",
-      "tagline": "Autonomous quadcopter companion stack isolating real-time Pixhawk stabilization from Raspberry Pi 5 + Hailo-8L NPU perception over supervised MAVLink UART.",
+      "tagline": "Zero-dependency C++20 flight-edge core verified on host: MAVLink v2 frame codec with X.25 CRC-16, complementary attitude filter, cylindrical geofence, and heartbeat-supervised RTL failsafe FSM.",
       "stack": [
-        "C++",
-        "Python",
-        "Pixhawk",
-        "MAVLink",
-        "Raspberry Pi 5",
-        "Hailo-8L NPU"
+        "C++20",
+        "Zero-dep Host Core",
+        "MAVLink v2 / X.25 CRC",
+        "Complementary Filter",
+        "Geofence / RTL FSM"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/talon-flight-edge"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/talon-flight-edge",
         "visibility": "public",
         "href": "https://github.com/mueezahmed455/talon-flight-edge",
         "primaryLanguage": "C++",
-        "note": "Public zero-dep C++20 MAVLink v2 codec + X.25 CRC, complementary filter, geofence, and RTL failsafe FSM (MIT)"
+        "note": "Public zero-dep C++20 MAVLink v2 codec + X.25 CRC, complementary filter, geofence, and RTL failsafe FSM (MIT · Green CI)"
       },
       "diagram": {
         "caption": "Hard-real-time attitude loops stay isolated on Pixhawk; companion perception runs asynchronously with heartbeat-supervised RTL.",
@@ -2255,7 +2610,7 @@ export const profile: Profile = {
         ]
       },
       "problem": "Running neural vision workloads directly alongside flight-stabilization loops risks scheduling jitter that can destabilize an aircraft, while GPS-denied environments prevent relying on cloud inference links.",
-      "architecture": "Separates safety-critical PID stabilization onto a Pixhawk controller running ArduPilot/PX4 while delegating visual perception to a Raspberry Pi 5 companion computer accelerated by a Hailo-8L M.2 NPU. Communication crosses a supervised MAVLink UART bridge enforcing heartbeat timeouts and fallback return-to-launch behavior.",
+      "architecture": "A standalone zero-dependency C++20 flight-edge library isolating protocol and safety primitives for host verification: a MAVLink v2-style frame codec (0xFD start byte, 10-byte header, X.25 CRC-16/MCRF4XX with CRC_EXTRA), a complementary attitude filter blending gyro rates and accelerometer tilt into bounded roll/pitch with finite and dt > 0 guards, a cylindrical geofence check, and a heartbeat-supervised Return-to-Launch (RTL) failsafe state machine.",
       "tradeoff": "Adding a dedicated companion computer and NPU increases payload mass, power draw, and thermal design requirements, but keeps neural crashes completely decoupled from flight attitude control.",
       "adr": {
         "code": "ADR-011",
@@ -2265,20 +2620,20 @@ export const profile: Profile = {
       },
       "facts": [
         {
-          "label": "Hardware & telemetry",
+          "label": "Flight-edge primitives",
           "items": [
-            "Pixhawk flight controller (PID / ESCs)",
-            "Raspberry Pi 5 companion SBC",
-            "Hailo-8L NPU (26 TOPS nominal)",
-            "Heartbeat-supervised MAVLink UART link"
+            "MAVLink v2 frame codec (0xFD header + X.25 CRC-16 + CRC_EXTRA)",
+            "Complementary attitude filter with finite & zero-accel guards",
+            "Cylindrical geofence boundary enforcement",
+            "Heartbeat-supervised RTL failsafe finite state machine"
           ]
         },
         {
-          "label": "Repository stage",
-          "text": "Private staging repository validated on ground testbenches prior to field flight trials."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI building and running the C++20 host test suite (tests/test_flight.cpp) and demo."
         }
       ],
-      "scopeNote": "Private repository staged for upload. Tested on bench rigs; no public flight-hour logs or autonomous certification claims are asserted."
+      "scopeNote": "Public MIT repository (zero-dependency C++20, host-verified). Implements the MAVLink v2 codec, complementary filter, geofence, and RTL failsafe core; live Pixhawk UART drivers, Hailo-8L NPU vision models, and flight-hour logs are outside this repository."
     },
     {
       "slug": "geo-sense",
@@ -2903,102 +3258,6 @@ export const profile: Profile = {
       "scopeNote": "Private engineering build and reference architecture. Verified by comprehensive automated cross-tenant isolation test suites and k6 load tests; available on request for technical review."
     },
     {
-      "slug": "policy-gateway-sdk",
-      "code": "GOV-01",
-      "name": "AI Policy Gateway SDK",
-      "discipline": "AI infrastructure",
-      "status": "Open-source SDK",
-      "role": "Author & architect",
-      "tagline": "Open-source policy gateway for AI agent tool calls, with scoped identity, human approval routing, and an append-only decision log.",
-      "stack": [
-        "TypeScript",
-        "Model Context Protocol (MCP)",
-        "Zod",
-        "Node.js",
-        "Vitest"
-      ],
-      "links": [],
-      "repo": {
-        "slug": "mueezahmed455/policy-gateway-sdk",
-        "visibility": "public",
-        "href": "https://github.com/mueezahmed455/policy-gateway-sdk",
-        "primaryLanguage": "TypeScript",
-        "note": "Public zero-dep Node TS MCP policy engine, payload-bound approvals, HMAC grants, and hash-chained log (MIT)"
-      },
-      "diagram": {
-        "caption": "Extract the policy runtime into an independent TypeScript SDK with an MCP gateway adapter rather than binding it to a specific web application.",
-        "boundaryLabel": "ADR-013: AI infrastructure",
-        "nodes": [
-          {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "TypeScript",
-            "tier": "ingress"
-          },
-          {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "Model Context Protocol (MCP)",
-            "tier": "control"
-          },
-          {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Zod",
-            "tier": "compute"
-          },
-          {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Node.js",
-            "tier": "storage"
-          }
-        ],
-        "edges": [
-          {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
-          },
-          {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
-          },
-          {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
-          }
-        ]
-      },
-      "problem": "Autonomous AI agents invoking external APIs directly create significant security risks including prompt injection tool-jacking, credential misuse, and uninspected side effects. Systems need an explicit, unit-testable gateway sitting directly on the tool-call path.",
-      "architecture": "Standalone TypeScript package wrapping Model Context Protocol (MCP) servers. The gateway intercepts tool invocations, evaluates callers against declarative resource policies and identity scopes, routes high-risk operations to a human-in-the-loop approval queue, and records signed, append-only decision logs.",
-      "tradeoff": "Intercepting tool calls in an explicit gateway adds sub-millisecond serialization latency to execution, but guarantees provider-independent security policies that cannot be bypassed via prompt tricks.",
-      "adr": {
-        "code": "ADR-038",
-        "title": "Decouple policy engine into a standalone zero-dependency SDK",
-        "decision": "Extract the policy runtime into an independent TypeScript SDK with an MCP gateway adapter rather than binding it to a specific web application.",
-        "consequence": "Enables reusable governance across diverse agent frameworks; requires maintaining versioned protocol definitions and standalone dashboard tooling."
-      },
-      "facts": [
-        {
-          "label": "Core runtime primitives",
-          "items": [
-            "Declarative policy schema with Zod validation",
-            "Role and identity scoping per agent token",
-            "Human-in-the-loop approval state machine",
-            "Append-only JSONL decision and audit logging"
-          ]
-        },
-        {
-          "label": "Verification & proof",
-          "text": "Published npm package architecture with full test suite covering allow, deny, and approval-required scenarios, plus a worked example dashboard."
-        }
-      ],
-      "scopeNote": "Standalone open-source SDK architecture extracted from the Cognify OS governance core. Complete with unit test coverage across all boundary conditions; documentation and proof suites available on request."
-    },
-    {
       "slug": "rag-eval-harness",
       "code": "EVAL-01",
       "name": "RAG Evaluation Harness",
@@ -3479,102 +3738,6 @@ export const profile: Profile = {
       "scopeNote": "Cloud infrastructure automation architecture. Verified with automated PR lifecycle provisioning and teardown."
     },
     {
-      "slug": "systems-queue-benchmark",
-      "code": "RT-01",
-      "name": "High-Throughput Concurrent Queue",
-      "discipline": "Backend engineering",
-      "status": "Benchmarked systems library",
-      "role": "Systems engineer",
-      "tagline": "High-throughput bounded concurrent queue in Rust/C++ with reproducible benchmark reporting against standard library equivalents.",
-      "stack": [
-        "Rust",
-        "C++",
-        "Atomic primitives",
-        "Cache-line padding",
-        "Criterion",
-        "Lock-free algorithms"
-      ],
-      "links": [],
-      "repo": {
-        "slug": "mueezahmed455/systems-queue-benchmark",
-        "visibility": "private",
-        "primaryLanguage": "Rust",
-        "note": "Private repository — source staged for upload"
-      },
-      "diagram": {
-        "caption": "Implement head and tail indices with atomic instructions and 64-byte padding to prevent cache-line contention.",
-        "boundaryLabel": "ADR-019: Backend engineering",
-        "nodes": [
-          {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "Rust",
-            "tier": "ingress"
-          },
-          {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "C++",
-            "tier": "control"
-          },
-          {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Atomic primitives",
-            "tier": "compute"
-          },
-          {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Cache-line padding",
-            "tier": "storage"
-          }
-        ],
-        "edges": [
-          {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
-          },
-          {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
-          },
-          {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
-          }
-        ]
-      },
-      "problem": "Standard synchronization primitives like mutex-guarded queues suffer catastrophic throughput collapse under high thread contention due to context switching, cache invalidation storms, and kernel lock arbitration.",
-      "architecture": "Bounded lock-free concurrent ring buffer implemented with atomic memory orderings (Acquire/Release) and cache-line padding (64 bytes) to prevent false sharing between producer and consumer indices. Verified against standard library Mutex<VecDeque> with reproducible Criterion benchmarks.",
-      "tradeoff": "Lock-free algorithms demand rigorous reasoning about memory models and hardware reordering, sacrificing unbounded buffer growth for predictable, deterministic zero-allocation throughput.",
-      "adr": {
-        "code": "ADR-019",
-        "title": "Cache-line padded atomic ring buffer over mutex locking",
-        "decision": "Implement head and tail indices with atomic instructions and 64-byte padding to prevent cache-line contention.",
-        "consequence": "Maintains ultra-low latency and predictable p99 throughput under multi-threaded contention; buffer capacity is bounded at initialization."
-      },
-      "facts": [
-        {
-          "label": "Systems implementation",
-          "items": [
-            "Zero allocation during runtime execution",
-            "Cache-line aligned atomics preventing false sharing",
-            "Formal memory orderings (Acquire/Release)",
-            "Criterion benchmark harness with latency distribution"
-          ]
-        },
-        {
-          "label": "Verification & proof",
-          "text": "Reproducible benchmark suite documenting multi-fold throughput improvement and sub-microsecond p99 latency versus standard mutex baselines."
-        }
-      ],
-      "scopeNote": "Low-level systems programming implementation in Rust and C++. Benchmarked with reproducible profiling suites; source and performance charts available on request."
-    },
-    {
       "slug": "offline-sync-engine",
       "code": "DAT-01",
       "name": "Offline-First Sync Engine",
@@ -3771,74 +3934,79 @@ export const profile: Profile = {
       "code": "SEC-02-2",
       "name": "Secure File Upload Service",
       "discipline": "Backend engineering",
-      "status": "Verified security service",
+      "status": "Public · MIT · Green CI",
       "role": "Security & backend engineer",
-      "tagline": "Secure file upload service with presigned URLs, server-side MIME/size validation, and expiring download tokens with threat model.",
+      "tagline": "Zero-dependency TypeScript upload security pipeline (Node v24 native TS): magic-byte MIME sniffing, filename sanitization, quarantine scanner FSM, and HMAC-SHA256 expiring presigned URLs.",
       "stack": [
-        "Node.js",
         "TypeScript",
-        "AWS S3 / Cloudflare R2",
-        "Presigned URLs",
-        "Malware scanning hooks",
-        "OWASP ASVS"
+        "Node v24 Native TS",
+        "node:test / node:crypto",
+        "Magic-Byte Sniffing",
+        "Quarantine FSM",
+        "HMAC Presigned URLs"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/secure-file-upload"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/secure-file-upload",
         "visibility": "public",
         "href": "https://github.com/mueezahmed455/secure-file-upload",
         "primaryLanguage": "TypeScript",
-        "note": "Public zero-dep Node TS magic-byte validation, filename sanitizer, quarantine state machine, and HMAC presign (MIT)"
+        "note": "Public zero-dep Node TS magic-byte validation, filename sanitizer, quarantine state machine, and HMAC presign (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Issue short-lived presigned PUT and GET URLs with strict server-side metadata validation rather than streaming bytes through API servers.",
-        "boundaryLabel": "ADR-022: Backend engineering",
+        "caption": "Validates magic bytes and filenames before quarantining uploads, running a pluggable malware scanner hook, and issuing HMAC-SHA256 expiring download URLs.",
+        "boundaryLabel": "Security: Magic-byte + quarantine gate",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "Node.js",
+            "id": "req",
+            "label": "Upload Ticket",
+            "detail": "Size ceiling + MIME policy",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "TypeScript",
+            "id": "sniff",
+            "label": "Magic & Sanitizer",
+            "detail": "Header bytes + safe filename",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "AWS S3 / Cloudflare R2",
+            "id": "scan",
+            "label": "Quarantine FSM",
+            "detail": "pending -> clean | infected",
             "tier": "compute"
           },
           {
             "id": "store",
-            "label": "State / Output",
-            "detail": "Presigned URLs",
+            "label": "ObjectStore & HMAC",
+            "detail": "Expiring PUT/GET URLs",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "req",
+            "to": "sniff",
+            "label": "upload bytes"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "sniff",
+            "to": "scan",
+            "label": "quarantine object"
           },
           {
-            "from": "run",
+            "from": "scan",
             "to": "store",
-            "label": "commit / log"
+            "label": "clean -> signed GET"
           }
         ]
       },
       "problem": "Direct file uploads to application servers exhaust server memory, open vulnerabilities to malicious executable uploads, and expose private storage buckets to unauthorized access or bandwidth denial-of-service attacks.",
-      "architecture": "Two-stage presigned URL upload pipeline: client requests an upload ticket; server validates authenticated session, file size ceiling, and strict MIME whitelist before issuing a short-lived presigned PUT URL directly to S3/R2. Webhook triggers malware scanning before marking file available via signed, expiring GET URLs.",
+      "architecture": "Zero-dependency TypeScript upload pipeline using Node v24 native type-stripping and built-in node:crypto. Enforces size ceilings, verifies file headers via magic-byte MIME sniffing rather than trusting Content-Type, strips traversal/control characters from filenames, drives every object through a pending -> quarantined -> clean | infected state machine via a pluggable MalwareScanner interface, and signs expiring PUT/GET URLs with HMAC-SHA256 against a pluggable ObjectStore interface.",
       "tradeoff": "Direct-to-storage presigned uploads require an asynchronous notification step to confirm file reception, but completely offload file streaming IO from application servers.",
       "adr": {
         "code": "ADR-022",
@@ -3850,18 +4018,18 @@ export const profile: Profile = {
         {
           "label": "Security controls",
           "items": [
-            "Short-lived presigned S3/R2 upload and download URLs",
-            "Server-side file size and MIME-type gating",
-            "Asynchronous malware scanning hook",
-            "Formal threat model documenting threat mitigations"
+            "Magic-byte MIME header verification (PNG/JPEG/PDF/etc.)",
+            "Strict filename sanitizer blocking traversal & control chars",
+            "pending -> quarantined -> clean | infected scanner FSM",
+            "HMAC-SHA256 expiring PUT/GET presigned URL generator"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Test suite validating rejection of oversized files, mismatched MIME headers, and expired tokens, accompanied by a documented threat model."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running Node v24 node:test security suite (tests/upload.test.ts) covering spoofed MIME bytes, oversize files, and expired signatures."
         }
       ],
-      "scopeNote": "Hardened file upload architecture conforming to OWASP ASVS guidelines. Complete with threat-modelling documentation and security test suites."
+      "scopeNote": "Public MIT repository (zero external runtime dependencies, Node v24 native TypeScript + node:test). Ships an in-memory default ObjectStore and pluggable MalwareScanner hook; live S3/R2 bucket transport and ClamAV daemon integration are caller-supplied adapters."
     },
     {
       "slug": "vector-hybrid-search",
@@ -4252,98 +4420,106 @@ export const profile: Profile = {
       "code": "EDGE-03",
       "name": "ESP32 IoT Telemetry Pipeline",
       "discipline": "Embedded systems",
-      "status": "Verified IoT pipeline",
+      "status": "Public · MIT · Green CI",
       "role": "Embedded & backend engineer",
-      "tagline": "ESP32-to-cloud telemetry pipeline with MQTT ingestion, TimescaleDB time-series storage, and browser telemetry dashboard.",
+      "tagline": "Zero-heap C++20 embedded telemetry primitives verified on host: static overwrite-oldest ring buffer, ZigZag LEB128 delta-varint + CRC-16 codec, task watchdog, and companion TimescaleDB schema.",
       "stack": [
-        "ESP32",
-        "C++ (Arduino/ESP-IDF)",
-        "MQTT",
-        "TimescaleDB",
-        "PostgreSQL",
-        "Chart.js",
-        "Watchdog"
+        "C++20",
+        "Zero-Heap Firmware Core",
+        "Static RingBuffer",
+        "Delta-Varint + CRC-16",
+        "TaskWatchdog",
+        "TimescaleDB SQL"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/esp32-telemetry-pipeline"
+        },
+        {
+          "label": "TimescaleDB schema SQL",
+          "href": "https://github.com/mueezahmed455/esp32-telemetry-pipeline/blob/main/sql/timescale_schema.sql"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/esp32-telemetry-pipeline",
         "visibility": "public",
         "href": "https://github.com/mueezahmed455/esp32-telemetry-pipeline",
         "primaryLanguage": "C++",
-        "note": "Public zero-heap C++20 ring buffer, delta-varint CRC16 codec, watchdog, and companion TimescaleDB SQL (MIT)"
+        "note": "Public zero-heap C++20 ring buffer, delta-varint CRC16 codec, watchdog, and companion TimescaleDB SQL (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Use lightweight MQTT protocol for streaming telemetry paired with hardware task watchdog timers on the ESP32.",
-        "boundaryLabel": "ADR-027: Embedded systems",
+        "caption": "Zero-heap C++20 firmware primitives buffer samples statically, pack delta-varint CRC-16 frames under watchdog supervision, and pair with a TimescaleDB hypertable schema.",
+        "boundaryLabel": "Embedded: Zero-heap static buffers + CRC-16",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "ESP32",
+            "id": "sens",
+            "label": "SensorSample",
+            "detail": "Fixed-width readings",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "C++ (Arduino/ESP-IDF)",
-            "tier": "control"
-          },
-          {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "MQTT",
+            "id": "ring",
+            "label": "RingBuffer<T, N>",
+            "detail": "Zero-heap overwrite + drop count",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "TimescaleDB",
+            "id": "codec",
+            "label": "Delta-Varint + WDT",
+            "detail": "ZigZag LEB128, CRC-16 & Watchdog",
+            "tier": "control"
+          },
+          {
+            "id": "tsdb",
+            "label": "TimescaleDB SQL",
+            "detail": "sql/timescale_schema.sql",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "sens",
+            "to": "ring",
+            "label": "push sample"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "ring",
+            "to": "codec",
+            "label": "pack + heartbeat"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "codec",
+            "to": "tsdb",
+            "label": "verified frames"
           }
         ]
       },
       "problem": "Remote IoT sensors face unstable WiFi connectivity, memory exhaustion, and silent firmware freezes, requiring resilient telemetry streaming and autonomous hardware watchdog recovery.",
-      "architecture": "ESP32 firmware reads multi-sensor payloads and publishes structured JSON packets over MQTT with TLS. A backend ingestion microservice consumes the message broker and writes to TimescaleDB time-series hyper-tables, visualized via a responsive real-time browser chart. Hardware watchdog timers autonomously reset the microcontroller on lockup.",
+      "architecture": "Portable, zero-heap C++20 telemetry primitives verified on host: a static RingBuffer<T, N> with overwrite-oldest semantics and explicit dropped_count() accounting, a ZigZag LEB128 delta-varint binary codec framed with CRC-16/CCITT-FALSE validation, and a deterministic fixed-capacity TaskWatchdog<MaxTasks> supervisor tracking per-task heartbeats and reset counts. Ships alongside a companion PostgreSQL/TimescaleDB hypertable migration (sql/timescale_schema.sql) with retention policy.",
       "tradeoff": "TLS encryption and MQTT keep-alives consume additional microcontroller RAM and battery, but guarantee tamper-proof sensor telemetry.",
       "adr": {
         "code": "ADR-027",
-        "title": "MQTT over HTTP with hardware watchdog supervision",
-        "decision": "Use lightweight MQTT protocol for streaming telemetry paired with hardware task watchdog timers on the ESP32.",
-        "consequence": "Minimizes network bandwidth and automatically recovers from hardware or network hangs without manual intervention."
+        "title": "Zero-heap static ring buffers and delta-varint framing with host-verified watchdog",
+        "decision": "Avoid dynamic allocation and JSON formatting on the microcontroller path; pack samples via ZigZag LEB128 delta-varint with CRC-16 inside fixed-capacity C++20 templates supervised by a deterministic watchdog.",
+        "consequence": "Eliminates heap fragmentation and catches corrupted frames and stalled tasks deterministically in host CI; MQTT/TLS transport and hardware ESP-IDF flashing layer cleanly on top."
       },
       "facts": [
         {
-          "label": "IoT pipeline features",
+          "label": "Telemetry primitives",
           "items": [
-            "ESP32 firmware with hardware watchdog timer",
-            "MQTT message broker with TLS authentication",
-            "TimescaleDB hyper-table time-series storage",
-            "Real-time WebSocket/Chart.js telemetry dashboard"
+            "Static zero-heap RingBuffer<T, N> with dropped_count() tracking",
+            "ZigZag LEB128 delta-varint encoder with CRC-16/CCITT-FALSE framing",
+            "Fixed-capacity TaskWatchdog<MaxTasks> heartbeat & reset supervisor",
+            "Companion PostgreSQL/TimescaleDB hypertable SQL (sql/timescale_schema.sql)"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Demonstrated video recording of sensor streaming to live chart, with automated watchdog reset test confirming recovery after simulated loop hang."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI building and running the C++20 host unit suite (tests/test_telemetry.cpp) covering corruption, wrap-around, and watchdog timeouts."
         }
       ],
-      "scopeNote": "End-to-end embedded IoT telemetry and cloud visualization pipeline. Verified with hardware watchdog recovery and continuous sensor streaming."
+      "scopeNote": "Public MIT repository (zero-heap C++20, host-verified). Implements the portable ring buffer, binary codec, watchdog supervisor, and companion TimescaleDB SQL schema; live MQTT/TLS brokers, ESP-IDF WiFi firmware flashing, and browser charts are outside this repository."
     },
     {
       "slug": "autonomous-quadcopter",
@@ -4831,74 +5007,79 @@ export const profile: Profile = {
       "code": "OS-02",
       "name": "Forge Microkernel",
       "discipline": "Embedded systems",
-      "status": "Boots on QEMU",
+      "status": "Public · MIT · Green CI",
       "role": "OS & systems engineer",
-      "tagline": "Bare-metal x86_64 microkernel in Rust: UEFI boot, 4-level paging, preemptive scheduler, virtio drivers and a policy syscall gate for agent actions.",
+      "tagline": "Pure-Rust no_std (core-only) x86_64 microkernel primitives verified on host: 4-level paging canonical checks, bitmap frame allocator, capability IPC gate, and priority round-robin scheduler.",
       "stack": [
         "Rust",
-        "no_std",
-        "x86_64",
-        "UEFI",
-        "virtio",
-        "QEMU"
+        "no_std (core)",
+        "x86_64 4-Level Paging",
+        "Bitmap Frame Allocator",
+        "Capability IPC Gate",
+        "RR Scheduler"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/forge-microkernel"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/forge-microkernel",
         "visibility": "public",
         "href": "https://github.com/mueezahmed455/forge-microkernel",
         "primaryLanguage": "Rust",
-        "note": "Public no_std Rust x86_64 paging, bitmap frame allocator, capability IPC gate, and RR scheduler primitives (MIT)"
+        "note": "Public no_std Rust x86_64 paging, bitmap frame allocator, capability IPC gate, and RR scheduler primitives (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Isolate drivers in separate protection rings and force all I/O through a capability-checked IPC gate.",
-        "boundaryLabel": "ADR-032: Embedded systems",
+        "caption": "Core-only no_std Rust primitives verify x86_64 paging, 4 KiB physical frame bitmaps, deny-by-default capability IPC, and tick-quantum round-robin scheduling on host.",
+        "boundaryLabel": "Kernel core: #![no_std] capability IPC",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "Rust",
+            "id": "va",
+            "label": "x86_64 Paging",
+            "detail": "4-level index + canonical check",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "no_std",
+            "id": "frame",
+            "label": "Bitmap Allocator",
+            "detail": "Zero-alloc 4 KiB frames",
+            "tier": "storage"
+          },
+          {
+            "id": "ipc",
+            "label": "Capability IPC Gate",
+            "detail": "CapRights + audit ring buffer",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "x86_64",
+            "id": "sched",
+            "label": "Priority RR Sched",
+            "detail": "Quantum preemption + FIFO wake",
             "tier": "compute"
-          },
-          {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "UEFI",
-            "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "va",
+            "to": "frame",
+            "label": "map physical frame"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "ipc",
+            "to": "sched",
+            "label": "authorized wakeup"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "sched",
+            "to": "va",
+            "label": "task switch"
           }
         ]
       },
       "problem": "A general-purpose Linux kernel is millions of lines of trusted code that autonomous agents and payment paths must blindly trust, with no auditable boundary where a policy engine can approve or deny a driver or disk action. A minimal bare-metal kernel gives founders a verifiable base where every privileged transition passes through an explicit policy check.",
-      "architecture": "Rust no_std kernel booting via UEFI into 64-bit long mode with GDT and TSS isolation, remapped dual-PIC interrupts and a 4-level page table with physical-offset translation. A slab allocator backs a round-robin preemptive scheduler with SysV64 context switches, while a virtio-block and virtio-net driver layer feeds an in-memory virtual filesystem and shell. Every driver I/O syscall traps through a capability-checked policy gate before touching hardware.",
+      "architecture": "Pure Rust core-only (#![cfg_attr(not(test), no_std)], zero external crates) implementing four host-verified microkernel subsystems: x86_64 4-level virtual address decomposition with bit-47 canonical checks and PageEntry flags (src/paging.rs), a fixed-capacity zero-allocation BitmapFrameAllocator for 4 KiB frames with double-free and reserved-region guards (src/frame.rs), a deny-by-default capability IPC syscall gate with a fixed audit ring buffer (src/ipc.rs), and a fixed-capacity preemptive priority round-robin scheduler (src/sched.rs).",
       "tradeoff": "A microkernel with IPC message passing costs extra context switches versus a monolithic design, but fault isolation and a single auditable gate outweigh raw syscall speed for a policy-first control plane.",
       "adr": {
         "code": "ADR-032",
@@ -4910,18 +5091,18 @@ export const profile: Profile = {
         {
           "label": "Kernel primitives",
           "items": [
-            "UEFI boot with GDT/TSS isolation",
-            "4-level paging with offset translation",
-            "Preemptive scheduler with context switches",
-            "Virtio drivers with policy syscall gate"
+            "x86_64 4-level paging decomposition, canonical check & PageEntry flags",
+            "Zero-allocation BitmapFrameAllocator for 4 KiB physical frames",
+            "Deny-by-default CapRights IPC gate with fixed audit ring buffer",
+            "Fixed-capacity priority round-robin scheduler with tick preemption"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "QEMU boot log with serial output, page-fault handler tests and scheduler preemption traces proving deterministic task switches."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI verifying #![no_std] core-only compilation, clippy -D warnings, host unit tests, and demo trace."
         }
       ],
-      "scopeNote": "Bare-metal reference kernel booting on QEMU x86_64 with documented hardware limits. No SMP, userspace process model or production driver coverage is claimed beyond the tested build."
+      "scopeNote": "Public MIT repository (pure Rust no_std core, verified on host). Ships tested paging, frame-allocator, capability-IPC, and scheduler primitives; UEFI bootloader, hardware interrupt switching, virtio drivers, and a QEMU bootable image are not yet implemented."
     },
     {
       "slug": "axum-billing-core",
@@ -5024,194 +5205,102 @@ export const profile: Profile = {
       "code": "SYS-05",
       "name": "Rust Async Executor",
       "discipline": "Backend engineering",
-      "status": "Verified runtime primitive",
+      "status": "Public · MIT · Green CI",
       "role": "Systems engineer",
-      "tagline": "From-scratch async executor in Rust: custom waker, intrusive task queue, reactor with epoll and Loom-checked concurrency.",
+      "tagline": "From-scratch single-threaded cooperative async executor in pure Rust std: manual RawWakerVTable with atomic refcounts, lost-wakeup-free task FSM, timer queue, and future combinators.",
       "stack": [
         "Rust",
-        "epoll",
-        "Waker",
-        "Loom",
-        "Criterion",
-        "Unsafe"
+        "std-only",
+        "Manual RawWakerVTable",
+        "Atomic Task FSM",
+        "Timer Queue",
+        "Future Combinators"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/rust-async-executor"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/rust-async-executor",
         "visibility": "public",
         "href": "https://github.com/mueezahmed455/rust-async-executor",
         "primaryLanguage": "Rust",
-        "note": "Public pure-std single-threaded cooperative executor, manual RawWakerVTable, timer queue, and combinators (MIT)"
+        "note": "Public pure-std single-threaded cooperative executor, manual RawWakerVTable, timer queue, and combinators (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Store task links inside task allocations and implement the Waker vtable manually with atomic refcounts.",
-        "boundaryLabel": "ADR-034: Backend engineering",
+        "caption": "Manual RawWakerVTable tasks transition across IDLE/POLLING/SCHEDULED/COMPLETED states without lost wakeups, parking cleanly on a BinaryHeap timer queue.",
+        "boundaryLabel": "Runtime: Manual RawWakerVTable + zero leaks",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "Rust",
+            "id": "fut",
+            "label": "Spawned Futures",
+            "detail": "spawn / block_on / JoinHandle",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "epoll",
+            "id": "waker",
+            "label": "RawWakerVTable",
+            "detail": "Box::into_raw + AtomicUsize refs",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Waker",
+            "id": "exec",
+            "label": "Cooperative Queue",
+            "detail": "IDLE/POLLING/SCHEDULED FSM",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Loom",
+            "id": "timer",
+            "label": "Timer & Combinators",
+            "detail": "BinaryHeap sleep + oneshot/join",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "fut",
+            "to": "waker",
+            "label": "allocate Task<F>"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "waker",
+            "to": "exec",
+            "label": "wake -> enqueue"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "exec",
+            "to": "timer",
+            "label": "park_timeout"
           }
         ]
       },
       "problem": "Using Tokio as a black box hides how futures are polled, how wakeups avoid lost notifications and how a reactor scales with thousands of sockets, leaving engineers unable to debug stalls or reason about backpressure. Building a minimal executor exposes the exact machinery behind async Rust.",
-      "architecture": "Single-threaded and multi-threaded executor with an intrusive lock-free ready queue, manual Waker vtable with reference-counted task handles and an epoll-based reactor translating readiness into wakeups. A timer wheel supports sleep futures while backpressure is enforced through bounded channels. Loom model-checks the queue under preemption and Criterion compares spawn, yield and echo throughput against Tokio on loopback sockets.",
+      "architecture": "A zero-dependency pure-std cooperative async executor implementing #[repr(C)] Task<F> allocations via Box::into_raw with an explicit AtomicUsize reference count and manual RawWakerVTable (no Arc::into_raw shortcuts) verified by a global LIVE_TASKS leak counter. Atomic IDLE / POLLING / SCHEDULED / COMPLETED state transitions prevent lost wakeups when a task is woken mid-poll, while a BinaryHeap timer queue parks via thread::park_timeout alongside yield_now, sleep, oneshot, and join combinators.",
       "tradeoff": "A hand-rolled waker and intrusive queue demand careful unsafe reasoning about pinning and lifetimes, but produce a fully auditable runtime with no hidden task allocation or scheduler magic.",
       "adr": {
         "code": "ADR-034",
-        "title": "Intrusive ready queue with manual wakers over boxed task lists",
-        "decision": "Store task links inside task allocations and implement the Waker vtable manually with atomic refcounts.",
-        "consequence": "Zero-allocation wake paths and exact drop semantics; unsafe code is fenced behind a small audited module with Miri checks."
+        "title": "Manual RawWakerVTable with atomic state machine over hidden Arc wrappers",
+        "decision": "Implement RawWakerVTable directly on raw Task<F> pointers with explicit atomic refcounts and a 4-state IDLE/POLLING/SCHEDULED/COMPLETED wakeup protocol.",
+        "consequence": "Makes every poll, wakeup, and drop transition auditable with zero leaked tasks verified by LIVE_TASKS; unsafe code stays isolated inside src/task.rs."
       },
       "facts": [
         {
           "label": "Runtime primitives",
           "items": [
-            "Custom Waker with atomic refcounts",
-            "Lock-free intrusive ready queue",
-            "epoll reactor with timer wheel",
-            "Bounded channels with backpressure"
+            "Manual RawWakerVTable via Box::into_raw & AtomicUsize refcounts",
+            "Lost-wakeup-free IDLE / POLLING / SCHEDULED / COMPLETED atomic FSM",
+            "BinaryHeap timer queue parking via thread::park_timeout",
+            "Helper combinators: yield_now, sleep, oneshot channel, and join"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Loom preemption tests with zero data races plus Criterion echo benchmarks comparing throughput and tail latency against Tokio baselines."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running clippy -D warnings, cargo test (asserting LIVE_TASKS == 0), and the cooperative scheduling demo."
         }
       ],
-      "scopeNote": "Runtime study verified with model checking and benchmarks on Linux. No production scheduler fairness, work-stealing or I/O breadth is claimed beyond the tested executor."
-    },
-    {
-      "slug": "tcp-from-scratch",
-      "code": "NET-01",
-      "name": "TCP From Scratch",
-      "discipline": "Backend engineering",
-      "status": "Verified network stack",
-      "role": "Network systems engineer",
-      "tagline": "Userspace IPv4/TCP and HTTP/1.1 stack in Rust: handshake state machine, retransmit timers, zero-copy parsing and loss-injection proofs.",
-      "stack": [
-        "Rust",
-        "TUN/TAP",
-        "TCP",
-        "HTTP/1.1",
-        "DNS",
-        "Wireshark"
-      ],
-      "links": [],
-      "repo": {
-        "slug": "mueezahmed455/tcp-from-scratch",
-        "visibility": "public",
-        "href": "https://github.com/mueezahmed455/tcp-from-scratch",
-        "primaryLanguage": "Rust",
-        "note": "Public pure-std Rust IPv4/TCP codec, RFC 793 state machine, RTO retransmit, lossy-link sim, and HTTP/1.1 framing (MIT)"
-      },
-      "diagram": {
-        "caption": "Implement TCP in userspace on a TUN device with plain sockets instead of DPDK or kernel modules.",
-        "boundaryLabel": "ADR-035: Backend engineering",
-        "nodes": [
-          {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "Rust",
-            "tier": "ingress"
-          },
-          {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "TUN/TAP",
-            "tier": "control"
-          },
-          {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "TCP",
-            "tier": "compute"
-          },
-          {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "HTTP/1.1",
-            "tier": "storage"
-          }
-        ],
-        "edges": [
-          {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
-          },
-          {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
-          },
-          {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
-          }
-        ]
-      },
-      "problem": "Backend engineers who have never implemented retransmission, window management or zero-copy parsing cannot reason about tail latency, head-of-line blocking or why a proxy stalls under packet loss. A from-scratch stack makes every byte, timer and state transition visible and testable.",
-      "architecture": "Userspace IPv4 stack on TUN/TAP with ARP resolution, a TCP state machine covering SYN, ESTABLISHED, FIN and RST paths, retransmission timers with exponential backoff and receive-window flow control. HTTP/1.1 parsing uses zero-copy slices over the reassembly buffer, while a minimal DNS client resolves test domains. Loss-injection harnesses drop, duplicate and reorder packets against fixtures verified with packet captures.",
-      "tradeoff": "Userspace packet processing pays extra copies and context switches versus the kernel fast path, but every timer and transition becomes unit-testable without root or kernel modules.",
-      "adr": {
-        "code": "ADR-035",
-        "title": "Userspace TCP on TUN over kernel bypass frameworks",
-        "decision": "Implement TCP in userspace on a TUN device with plain sockets instead of DPDK or kernel modules.",
-        "consequence": "The stack runs anywhere with TUN access and stays fully testable; peak packet rates trail kernel and DPDK paths by design."
-      },
-      "facts": [
-        {
-          "label": "Protocol coverage",
-          "items": [
-            "TCP handshake, teardown and RST paths",
-            "Retransmit timers with backoff",
-            "Zero-copy HTTP/1.1 response parsing",
-            "DNS resolution with capture fixtures"
-          ]
-        },
-        {
-          "label": "Verification & proof",
-          "text": "Interop suite against curl fixtures plus loss-injection runs proving correct reassembly and identical fetched bytes under drop and reorder faults."
-        }
-      ],
-      "scopeNote": "Protocol study verified against local fixtures and packet captures. No congestion-control tuning, TLS or high-pps performance claim is made beyond the tested harness."
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Intentionally scoped to the single-threaded cooperative executor, manual RawWakerVTable, timer queue, and combinators; epoll/kqueue I/O reactors, multi-threaded work-stealing, and loom checks are not included."
     }
   ]
 } as Profile;
@@ -5221,8 +5310,8 @@ export const practiceAreas: PracticeArea[] = [
     "id": "ai-systems",
     "index": "01",
     "title": "AI infrastructure & control planes",
-    "summary": "Deterministic policy at the MCP tool-call boundary, low-overhead Rust inference proxying with pre-TTFT failover, WASI plugin isolation, and CI-gated hybrid retrieval evaluation.",
-    "proof": "MCP · Axum SSE · Wasmtime · RRF eval",
+    "summary": "Deterministic policy at the MCP tool-call boundary, pure-std Rust SSE inference proxying with pre-TTFT failover, WebAssembly capability isolation, and CI-gated hybrid retrieval evaluation.",
+    "proof": "MCP · Rust SSE · WebAssembly · RRF eval",
     "slugs": [
       "cognify-os",
       "forge-lm",
@@ -5400,7 +5489,7 @@ export const experience: ExperienceEntry[] = [
     "highlights": [
       "Designed the MCP gateway boundary with pure TypeScript policy evaluation (ALLOW / REQUIRE_APPROVAL / DENY) and pinned tool schemas.",
       "Built the Next.js operator plane with approval workflows and hash-chained append-only PostgreSQL audit logs.",
-      "Staged companion Rust infrastructure crates (prism-gateway, aegis-sandbox) isolating inference proxying and WASI tool execution."
+      "Published public MIT Rust infrastructure repositories with green GitHub Actions CI: prism-gateway (live TCP HTTP/1.1 + SSE reverse proxy) and aegis-sandbox (pure-std WebAssembly 1.0 VM & capability sandbox)."
     ],
     "slugs": [
       "cognify-os",
@@ -5431,11 +5520,11 @@ export const experience: ExperienceEntry[] = [
     "organization": "Client Builds & Private Systems R&D",
     "period": "2022 — Present",
     "kind": "Independent practice",
-    "summary": "Delivered live full-stack web platforms and commerce systems for B2B clients alongside Rust systems engineering builds in financial ledgers, encrypted storage and offline retail POS.",
+    "summary": "Delivered live full-stack web platforms and commerce systems for B2B clients alongside public MIT Rust systems repositories with green GitHub Actions CI covering financial ledgers, lock-free queues, storage engines, and offline retail POS.",
     "highlights": [
       "Shipped live production apps for The Kebab Lab (Next.js/Supabase/Stripe webhooks), WeBuyAnyVehicle (Flask/Neon/QStash) and AUZBIZ (Next.js/NextAuth).",
-      "Developing Vantry POS (Rust/Tauri 2/SQLite WAL) for offline-first UK off-licence retail with native serial peripheral threads.",
-      "Authored private Rust staging repositories for Meridian Ledger (double-entry settlement core) and Quorum KV (encrypted WAL/LSM + Raft simulator)."
+      "Published Vantry POS as a public MIT pure-std Rust checkout core (exact integer pence, UK VAT, Challenge-25 gate, ESC/POS encoder, and CRC32 journal) with green CI.",
+      "Published public MIT Rust systems repositories with green GitHub Actions CI: Meridian Ledger (CRC32 WAL + HTTP/1.1 settlement server), Quorum KV (CRC32 WAL + Bloom SSTables + 3-node Raft simulator), and Systems Queue Benchmark (Apple M1 128B lock-free queue deep dive)."
     ],
     "slugs": [
       "kebab-lab",
@@ -5444,7 +5533,8 @@ export const experience: ExperienceEntry[] = [
       "dragon-tech",
       "vantry-pos",
       "meridian-ledger",
-      "quorum-kv"
+      "quorum-kv",
+      "systems-queue-benchmark"
     ]
   },
   {
@@ -5486,13 +5576,13 @@ export const skillGroups: SkillGroup[] = [
   {
     "id": "ai-infra",
     "title": "AI infrastructure & sandboxing",
-    "summary": "Policy gates at the MCP boundary, zero-copy SSE inference routing in Rust, Wasmtime WASI capability sandboxes, and hybrid pgvector + BM25 retrieval evaluation.",
+    "summary": "Policy gates at the MCP boundary, zero-copy SSE inference routing in Rust, WebAssembly capability sandboxes, and hybrid pgvector + BM25 retrieval evaluation.",
     "items": [
       "Raw PyTorch pretraining (BPE, RoPE, GQA, SwiGLU, DDP)",
       "Post-training RLVR (SFT, DPO, critic-free GRPO)",
       "OpenAI Triton kernels & Rust GGUF INT4 quantization",
       "Model Context Protocol (MCP) & Axum SSE gateways",
-      "Wasmtime WASI isolation & pgvector RRF CI gates"
+      "WebAssembly capability isolation & pgvector RRF CI gates"
     ],
     "slugs": [
       "cognify-os",
