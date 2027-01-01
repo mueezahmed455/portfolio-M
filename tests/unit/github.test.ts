@@ -23,10 +23,10 @@ describe('GitHub repository catalog & reconciler', () => {
     const catalog = buildCatalogRepositories();
     const upstream: UpstreamGitHubRepo[] = [
       {
-        name: 'prism-gateway',
-        full_name: 'mueezahmed455/prism-gateway',
-        html_url: 'https://github.com/mueezahmed455/prism-gateway',
-        description: 'Rust LLM inference gateway',
+        name: 'io-uring-replicator',
+        full_name: 'mueezahmed455/io-uring-replicator',
+        html_url: 'https://github.com/mueezahmed455/io-uring-replicator',
+        description: 'Portable chunked file replicator',
         language: 'Rust',
         stargazers_count: 18,
         forks_count: 2,
@@ -41,12 +41,12 @@ describe('GitHub repository catalog & reconciler', () => {
       authenticated: false,
     });
 
-    const prism = snapshot.repos.find((repo) => repo.name === 'prism-gateway');
-    expect(prism).toBeDefined();
-    expect(prism?.visibility).toBe('public');
-    expect(prism?.syncState).toBe('synced-public');
-    expect(prism?.href).toBe('https://github.com/mueezahmed455/prism-gateway');
-    expect(prism?.stars).toBe(18);
+    const replicator = snapshot.repos.find((repo) => repo.name === 'io-uring-replicator');
+    expect(replicator).toBeDefined();
+    expect(replicator?.visibility).toBe('public');
+    expect(replicator?.syncState).toBe('synced-public');
+    expect(replicator?.href).toBe('https://github.com/mueezahmed455/io-uring-replicator');
+    expect(replicator?.stars).toBe(18);
     expect(snapshot.summary.promotedCount).toBe(1);
   });
 
@@ -54,9 +54,9 @@ describe('GitHub repository catalog & reconciler', () => {
     const catalog = buildCatalogRepositories();
     const upstream: UpstreamGitHubRepo[] = [
       {
-        name: 'aegis-sandbox',
-        full_name: 'mueezahmed455/aegis-sandbox',
-        html_url: 'https://github.com/mueezahmed455/aegis-sandbox',
+        name: 'encrypted-kv-store',
+        full_name: 'mueezahmed455/encrypted-kv-store',
+        html_url: 'https://github.com/mueezahmed455/encrypted-kv-store',
         description: null,
         language: 'Rust',
         stargazers_count: 0,
@@ -72,11 +72,11 @@ describe('GitHub repository catalog & reconciler', () => {
       authenticated: true,
     });
 
-    const aegis = snapshot.repos.find((repo) => repo.name === 'aegis-sandbox');
-    expect(aegis?.visibility).toBe('private');
-    expect(aegis?.syncState).toBe('verified-private');
-    expect(aegis?.href).toBeUndefined();
-    expect(aegis?.pushedAt).toBe('2026-12-21T08:00:00Z');
+    const kv = snapshot.repos.find((repo) => repo.name === 'encrypted-kv-store');
+    expect(kv?.visibility).toBe('private');
+    expect(kv?.syncState).toBe('verified-private');
+    expect(kv?.href).toBeUndefined();
+    expect(kv?.pushedAt).toBe('2026-12-21T08:00:00Z');
   });
 
   it('appends newly discovered non-fork public repos and ignores forks', () => {

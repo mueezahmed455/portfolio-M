@@ -742,9 +742,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/tensor-quant-rs",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/tensor-quant-rs",
         "primaryLanguage": "Rust",
-        "note": "Private repository — uploading Rust GGUF quantizer & CPU decoder"
+        "note": "Public pure-std Rust f16, Q8/Q4 block quantizer, safetensors parser, GGUF v3 writer, KV cache, and sampler (MIT)"
       },
       "diagram": {
         "caption": "Maps PyTorch safetensors into block-quantized GGUF weights and decodes tokens natively in Rust with static KV buffers.",
@@ -935,9 +936,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/alpha-backtest-rs",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/alpha-backtest-rs",
         "primaryLanguage": "Rust",
-        "note": "Private repository — uploading Rust replay core & walk-forward report notebook"
+        "note": "Public pure-std Rust CSV loader, causal t->t+1 replay, metrics, walk-forward splits, and MC drawdown (MIT)"
       },
       "diagram": {
         "caption": "Historical Parquet streams replay strictly bar-by-bar through a zero-lookahead matching core into walk-forward and Monte Carlo stability diagnostics.",
@@ -1129,9 +1131,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/prism-gateway",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/prism-gateway",
         "primaryLanguage": "Rust",
-        "note": "Private repository — uploading Rust/Axum proxy & k6 harness"
+        "note": "Public pure-std Rust SSE framer, TPM limiter, pre-TTFT router, and companion Redis Lua script (MIT)"
       },
       "diagram": {
         "caption": "Pre-first-token failover protects callers before SSE headers commit; atomic Redis Lua enforces tenant TPM budgets.",
@@ -1242,9 +1245,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/aegis-sandbox",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/aegis-sandbox",
         "primaryLanguage": "Rust",
-        "note": "Private repository — uploading Wasmtime host & capability suites"
+        "note": "Public pure-std Rust capability policy, path/symlink isolation, fuel/memory guards, and JSONL transcript (MIT)"
       },
       "diagram": {
         "caption": "Deny-by-default WASI host: modules receive zero ambient sockets or filesystem paths outside explicit per-invocation grants.",
@@ -1351,9 +1355,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/meridian-ledger",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/meridian-ledger",
         "primaryLanguage": "Rust",
-        "note": "Private repository — uploading SQLx settlement core & proptest suite"
+        "note": "Public pure-std Rust settlement core, property tests, and companion Postgres migration (MIT)"
       },
       "diagram": {
         "caption": "Balanced journal entries commit atomically with an outbox record; workers lease pending payouts via SKIP LOCKED.",
@@ -1571,9 +1576,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/vantry-pos",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/vantry-pos",
         "primaryLanguage": "Rust",
-        "note": "Private repository — Rust/Tauri core & serial drivers staged for upload"
+        "note": "Public pure-std Rust exact-pence UK VAT, Challenge-25 gate, split tender, ESC/POS encoder, and CRC32 journal (MIT)"
       },
       "diagram": {
         "caption": "All checkout mutations commit locally to SQLite WAL with zero network dependency while dedicated threads drive serial hardware.",
@@ -1668,9 +1674,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/quorum-kv",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/quorum-kv",
         "primaryLanguage": "Rust",
-        "note": "Private repository — uploading WAL/LSM engine & Raft simulator"
+        "note": "Public pure-std Rust CRC32 WAL, Bloom SSTables, and 3-node Raft simulator; AEAD encryption deferred (MIT)"
       },
       "diagram": {
         "caption": "Writes append to a CRC32-framed encrypted WAL across a Raft quorum before acknowledging clients and compacting into SSTables.",
@@ -2195,9 +2202,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/talon-flight-edge",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/talon-flight-edge",
         "primaryLanguage": "C++",
-        "note": "Private repository — uploading MAVLink telemetry bridge & Hailo-8L pipeline"
+        "note": "Public zero-dep C++20 MAVLink v2 codec + X.25 CRC, complementary filter, geofence, and RTL failsafe FSM (MIT)"
       },
       "diagram": {
         "caption": "Hard-real-time attitude loops stay isolated on Pixhawk; companion perception runs asynchronously with heartbeat-supervised RTL.",
@@ -2770,7 +2778,7 @@ export const profile: Profile = {
       "architecture": "Pure TypeScript functions evaluate scoped agent policy, compute cosine similarity over illustrative vectors, apply an explicit threshold, scan payloads for OWASP-style injection and exfiltration signatures, and match limit orders against a resting book with double-entry journal entries. The React workbench is a thin client; Vitest covers allow, deny and approval decisions, threshold pruning, blocked payloads and the zero-sum invariant.",
       "tradeoff": "The core is deliberately pure: no persistence, identity provider, model inference or network calls. It demonstrates decision semantics and testability, not throughput or production governance. A production deployment would need auth, policy storage, immutable audit persistence and provider adapters.",
       "adr": {
-        "code": "ADR-008",
+        "code": "ADR-036",
         "title": "Pure functions before platform adapters",
         "decision": "Keep policy, retrieval and ledger semantics in dependency-free TypeScript, with the interface as a consumer rather than the source of truth.",
         "consequence": "The behaviour is deterministic and easy to test, but every production integration has to be added as an explicit adapter instead of arriving through a framework."
@@ -2872,7 +2880,7 @@ export const profile: Profile = {
       "architecture": "PostgreSQL native Row-Level Security (RLS) policies bound to session context via SET LOCAL app.current_tenant_id. Built on Next.js App Router and Drizzle ORM, with Auth.js managing JWT session claims and role-based access control. An append-only audit log records tenant mutations, and Stripe test-mode manages subscription tiers.",
       "tradeoff": "Database-enforced RLS introduces a small overhead on connection checkout to set session variables, and requires careful transaction wrapping when executing pooled database connections across tenant boundaries.",
       "adr": {
-        "code": "ADR-012",
+        "code": "ADR-037",
         "title": "Database-enforced Row-Level Security over application query filtering",
         "decision": "Enforce tenant data isolation directly at the PostgreSQL engine level using RLS policies rather than relying on application code ORM filters.",
         "consequence": "Eliminates cross-tenant data leakage risks by default; requires explicit session context configuration on every checked-out database connection."
@@ -2912,9 +2920,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/policy-gateway-sdk",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/policy-gateway-sdk",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node TS MCP policy engine, payload-bound approvals, HMAC grants, and hash-chained log (MIT)"
       },
       "diagram": {
         "caption": "Extract the policy runtime into an independent TypeScript SDK with an MCP gateway adapter rather than binding it to a specific web application.",
@@ -2967,7 +2976,7 @@ export const profile: Profile = {
       "architecture": "Standalone TypeScript package wrapping Model Context Protocol (MCP) servers. The gateway intercepts tool invocations, evaluates callers against declarative resource policies and identity scopes, routes high-risk operations to a human-in-the-loop approval queue, and records signed, append-only decision logs.",
       "tradeoff": "Intercepting tool calls in an explicit gateway adds sub-millisecond serialization latency to execution, but guarantees provider-independent security policies that cannot be bypassed via prompt tricks.",
       "adr": {
-        "code": "ADR-013",
+        "code": "ADR-038",
         "title": "Decouple policy engine into a standalone zero-dependency SDK",
         "decision": "Extract the policy runtime into an independent TypeScript SDK with an MCP gateway adapter rather than binding it to a specific web application.",
         "consequence": "Enables reusable governance across diverse agent frameworks; requires maintaining versioned protocol definitions and standalone dashboard tooling."
@@ -3063,7 +3072,7 @@ export const profile: Profile = {
       "architecture": "A deterministic evaluation framework that runs test query sets against pgvector indices. Evaluates document chunking strategies (fixed-size, recursive, semantic) and embedding models across quantitative metrics: Recall@k, Mean Reciprocal Rank (MRR), and LLM-assisted answer faithfulness scores.",
       "tradeoff": "Building a dedicated golden evaluation dataset requires manual question-grounding effort, but replaces speculative prompt tweaking with empirical regression testing across system versions.",
       "adr": {
-        "code": "ADR-014",
+        "code": "ADR-039",
         "title": "Multi-metric evaluation with versioned golden test sets",
         "decision": "Ground retrieval testing in fixed question-answer benchmark sets with automated recall@k, MRR, and faithfulness score reporting.",
         "consequence": "Enables empirical, reproducible comparisons across chunking and vector configurations; requires maintaining benchmark truth sets as domain corpora expand."
@@ -3159,7 +3168,7 @@ export const profile: Profile = {
       "architecture": "Node/Next.js backend with Redis Pub/Sub coordinating event fan-out across server instances. Front-end subscribes via resilient Server-Sent Events / WebSockets with automatic exponential backoff reconnection, optimistic UI updates, and conflict reconciliation against server state.",
       "tradeoff": "Maintains persistent server connections and event broadcast infrastructure, trading minor server memory footprint for instant client synchronization and zero polling noise.",
       "adr": {
-        "code": "ADR-015",
+        "code": "ADR-040",
         "title": "Redis pub/sub fan-out with SSE over high-frequency polling",
         "decision": "Stream real-time operational events using Redis pub/sub channels and Server-Sent Events with client-side reconnection buffers.",
         "consequence": "Reduces database read pressure by 95% while delivering sub-100ms state updates to all active operator screens."
@@ -3776,9 +3785,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/secure-file-upload",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/secure-file-upload",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node TS magic-byte validation, filename sanitizer, quarantine state machine, and HMAC presign (MIT)"
       },
       "diagram": {
         "caption": "Issue short-lived presigned PUT and GET URLs with strict server-side metadata validation rather than streaming bytes through API servers.",
@@ -4257,9 +4267,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/esp32-telemetry-pipeline",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/esp32-telemetry-pipeline",
         "primaryLanguage": "C++",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-heap C++20 ring buffer, delta-varint CRC16 codec, watchdog, and companion TimescaleDB SQL (MIT)"
       },
       "diagram": {
         "caption": "Use lightweight MQTT protocol for streaming telemetry paired with hardware task watchdog timers on the ESP32.",
@@ -4408,7 +4419,7 @@ export const profile: Profile = {
       "architecture": "A Pixhawk flight controller handles low-level sensor fusion, PID attitude control and motor actuation, interfacing over high-speed MAVLink telemetry with a Raspberry Pi 5 companion computer. A Hailo-8L M.2 NPU accelerates real-time object detection and spatial reasoning in Python.",
       "tradeoff": "Onboard NPU acceleration enables low-latency perception at 26 TOPS, but requires careful thermal management, power distribution budgeting and rigorous payload balancing.",
       "adr": {
-        "code": "ADR-011",
+        "code": "ADR-041",
         "title": "Companion computer with dedicated edge NPU",
         "decision": "Offload visual perception and autonomy algorithms from the flight controller to a Raspberry Pi 5 coupled with a Hailo-8L NPU.",
         "consequence": "Protects critical flight stabilization loops on the Pixhawk from computational overload while enabling high-framerate neural inference at the edge."
@@ -4456,7 +4467,7 @@ export const profile: Profile = {
       },
       "diagram": {
         "caption": "Require mutual TLS for service identity and short-lived audience-scoped JWTs for caller authorization, evaluated together at the gateway.",
-        "boundaryLabel": "ADR-028: Security education",
+        "boundaryLabel": "ADR-028: Security engineering",
         "nodes": [
           {
             "id": "in",
@@ -4552,7 +4563,7 @@ export const profile: Profile = {
       },
       "diagram": {
         "caption": "Sign every artifact with Sigstore keyless signing in CI and enforce signature plus policy checks at deploy time rather than trusting registry tags.",
-        "boundaryLabel": "ADR-029: Security education",
+        "boundaryLabel": "ADR-029: Security engineering",
         "nodes": [
           {
             "id": "in",
@@ -4834,9 +4845,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/forge-microkernel",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/forge-microkernel",
         "primaryLanguage": "Rust",
-        "note": "Private repository — source staged for upload"
+        "note": "Public no_std Rust x86_64 paging, bitmap frame allocator, capability IPC gate, and RR scheduler primitives (MIT)"
       },
       "diagram": {
         "caption": "Isolate drivers in separate protection rings and force all I/O through a capability-checked IPC gate.",
@@ -5026,9 +5038,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/rust-async-executor",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/rust-async-executor",
         "primaryLanguage": "Rust",
-        "note": "Private repository — source staged for upload"
+        "note": "Public pure-std single-threaded cooperative executor, manual RawWakerVTable, timer queue, and combinators (MIT)"
       },
       "diagram": {
         "caption": "Store task links inside task allocations and implement the Waker vtable manually with atomic refcounts.",
@@ -5122,9 +5135,10 @@ export const profile: Profile = {
       "links": [],
       "repo": {
         "slug": "mueezahmed455/tcp-from-scratch",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/tcp-from-scratch",
         "primaryLanguage": "Rust",
-        "note": "Private repository — source staged for upload"
+        "note": "Public pure-std Rust IPv4/TCP codec, RFC 793 state machine, RTO retransmit, lossy-link sim, and HTTP/1.1 framing (MIT)"
       },
       "diagram": {
         "caption": "Implement TCP in userspace on a TUN device with plain sockets instead of DPDK or kernel modules.",
