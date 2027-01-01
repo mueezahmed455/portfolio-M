@@ -220,7 +220,7 @@ export const profile: Profile = {
   "heroLineTwo": "between intent and action.",
   "intro": "Founder of Cognify OS (tool-call governance for AI agents) and X.Group International (multi-tenant automation platform). My engineering focuses on explicit trust boundaries: Rust inference gateways, WebAssembly capability sandboxes, exact-integer ledgers, and PostgreSQL-backed production software. Studying BSc Computer Science at Keele University (2025–2028).",
   "summary": "AI infrastructure and systems engineer focused on governed agent runtimes, Rust/PostgreSQL backend systems, and multi-tenant product engineering. Founder of Cognify OS and X.Group International. BSc (Hons) Computer Science student at Keele University (2025–2028). Public repositories are linked directly to GitHub; systems whose source is staged locally are marked explicitly as private repositories.",
-  "currentFocus": "Active focus: 29 public MIT systems repositories with green GitHub Actions CI across pure-std Rust (aegis-sandbox Wasm 1.0 VM, prism-gateway SSE proxy, meridian-ledger CRC32 WAL, sentinel-risk-exec pre-trade firewall, quorum-kv, userspace TCP), zero-dep Node v24 TypeScript (zero-trust-api-gateway, supply-chain-attestor, realtime-collaborative-editor, stripe-connect-marketplace, multitenant-saas-starter, observability-stack), and pure-stdlib Python (octo-pulse, chronicle-eval, autonomous-quadcopter), alongside Cognify OS private beta.",
+  "currentFocus": "Active focus: 45 public repositories with green GitHub Actions CI across pure-std Rust (sqlite-btree SQLite3 binary B-Tree reader, pgwire PostgreSQL v3.0 transaction pooler, aegis-sandbox Wasm 1.0 VM, prism-gateway SSE proxy, meridian-ledger CRC32 WAL, quorum-kv, axum-billing-core), pure C++20 (pcap-dissect zero-copy TLS JA4/JA3 dissector), zero-dep Node v24 TypeScript (offline-sync-engine, background-job-system, infra-preview-envs, zero-trust-api-gateway, supply-chain-attestor, policy-gateway-sdk), and pure-stdlib Python (rag-eval-harness, vector-hybrid-search, octo-pulse, chronicle-eval), alongside Cognify OS private beta.",
   "location": "Manchester, UK",
   "phone": "+44 7438 753540",
   "email": "mueezahmad69@gmail.com",
@@ -425,6 +425,315 @@ export const profile: Profile = {
         }
       ],
       "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Implements a real WebAssembly 1.0 binary parser and MVP i32 interpreter with deny-by-default host capabilities — intentionally scoped to the i32 core subset and two host imports, not a full Wasmtime/WASI Preview 2 runtime."
+    },
+    {
+      "slug": "sqlite-btree",
+      "code": "DB-01",
+      "name": "SQLite3 B-Tree Reader",
+      "discipline": "Backend engineering",
+      "status": "Public · MIT · Green CI",
+      "featured": true,
+      "role": "Storage systems engineer",
+      "tagline": "Pure-std Rust SQLite3 binary file-format B-Tree reader and CLI inspector: 100-byte header validation, 1–9B varints, serial types 0..13+, interior/leaf 0x05/0x0d traversal, overflow chains, LRU pager, and O(log N) rowid search.",
+      "stack": [
+        "Rust",
+        "std-only",
+        "SQLite3 File Format",
+        "B-Tree (0x05 / 0x0d)",
+        "LRU Pager",
+        "Overflow Chains"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/sqlite-btree"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/sqlite-btree",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/sqlite-btree",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust SQLite3 binary file-format B-Tree reader, LRU pager, overflow reassembler, and CLI inspector (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Validates the 100-byte SQLite3 header and decodes 1–9B varints through a bounded LRU pager to traverse 0x05/0x0d table B-Trees, reassemble overflow chains, and decode record serial types.",
+        "boundaryLabel": "Format: SQLite3 on-disk B-Tree bytes",
+        "nodes": [
+          {
+            "id": "header",
+            "label": "Header & Varints",
+            "detail": "100B header + 1–9B varints",
+            "tier": "ingress"
+          },
+          {
+            "id": "pager",
+            "label": "LRU Pager",
+            "detail": "Page-aligned cache + hit stats",
+            "tier": "control"
+          },
+          {
+            "id": "btree",
+            "label": "Table B-Tree Walker",
+            "detail": "0x05/0x0d + overflow chains",
+            "tier": "compute"
+          },
+          {
+            "id": "record",
+            "label": "Record & CLI Inspector",
+            "detail": "Serial types 0..13+ & rowid",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "header",
+            "to": "pager",
+            "label": "page size & encoding"
+          },
+          {
+            "from": "pager",
+            "to": "btree",
+            "label": "cached page slice"
+          },
+          {
+            "from": "btree",
+            "to": "record",
+            "label": "cell payload + overflow"
+          }
+        ]
+      },
+      "problem": "Treating embedded databases as opaque C libraries hides how on-disk B-Tree page splits, big-endian Huffman varints, overflow chains, and variable-width record serial types actually govern read amplification and corruption detection.",
+      "architecture": "Pure-std Rust crate split across src/header.rs (100-byte SQLite3 magic, 512..=65536 page size including 1->65536, usable size, encoding, schema cookie), src/varint.rs (1–9 byte big-endian varints using all 8 bits of byte 9), src/btree.rs (bounded LRU Pager with hit/miss counters, recursive 0x05 interior and 0x0d leaf traversal with page-1 header offset, spec section 1.6 X/M/K overflow-page chain reassembly, and O(log N) binary-search find_by_rowid), src/record.rs (serial types 0..13+ for NULL, signed i8..i64, 0/1 constants, IEEE 754 f64, BLOB, UTF-8/16 TEXT), and a CLI inspector in src/main.rs.",
+      "tradeoff": "Scoping strictly to read-only table B-Trees (0x05/0x0d) and main-file pages omits index B-Trees, WITHOUT ROWID tables, WAL journal replay, and writes, keeping every byte boundary auditable and zero-dependency.",
+      "adr": {
+        "code": "ADR-042",
+        "title": "Verify binary file-format decoding directly against real sqlite3-generated databases",
+        "decision": "Generate multi-level 512-byte-page databases with /usr/bin/sqlite3 in integration tests and assert row-for-row exact equality instead of testing solely against hand-crafted mock buffers.",
+        "consequence": "Catches subtle spec edge cases such as page-1 100B header offsets, negative varint rowids, and multi-page overflow thresholds against production SQLite3 output."
+      },
+      "facts": [
+        {
+          "label": "On-disk format coverage",
+          "items": [
+            "100B SQLite3 header validation & 1–9B big-endian varint decoder",
+            "All core serial types 0..13+ (i8..i64, f64, 0/1, BLOB, UTF-8/UTF-16)",
+            "Interior (0x05) & leaf (0x0d) table B-Tree traversal + overflow chains",
+            "Bounded LRU Pager with hit/miss stats & O(log N) rowid binary search"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "Verified row-for-row against real /usr/bin/sqlite3 3.54.0 databases (565-row multi-level 512B trees + multi-page overflow chains, negative rowids, and corruption rejection): 11/11 tests passing and clippy -D warnings clean in GitHub Actions CI."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Intentionally read-only for table B-Trees (0x05/0x0d) and overflow chains; index B-Trees (0x02/0x0a), WITHOUT ROWID tables, -wal journal replay, and write/VACUUM operations are out of scope."
+    },
+    {
+      "slug": "pgwire",
+      "code": "DB-02",
+      "name": "PgWire — PG v3.0 Codec & Pooler",
+      "discipline": "Backend engineering",
+      "status": "Public · MIT · Green CI",
+      "featured": true,
+      "role": "Database infrastructure engineer",
+      "tagline": "Pure-std Rust PostgreSQL v3.0 wire-protocol codec (Startup, SSLRequest, Query, Parse/Bind/Execute/Sync, ReadyForQuery) and PgBouncer-style transaction connection pooler with dirty-disconnect rollback isolation.",
+      "stack": [
+        "Rust",
+        "std TcpListener",
+        "PostgreSQL v3.0 Wire",
+        "Transaction Pooler",
+        "Condvar Queue",
+        "Rollback Isolation"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/pgwire"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/pgwire",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/pgwire",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust PostgreSQL v3.0 wire codec and PgBouncer-style transaction pooler with rollback isolation (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Decodes bounded PostgreSQL v3.0 frames and pins pooled upstream sockets strictly across ReadyForQuery transaction boundaries, issuing ROLLBACK and discarding tainted backends on mid-tx disconnect.",
+        "boundaryLabel": "Control: ReadyForQuery ('I'/'T'/'E') tx boundary",
+        "nodes": [
+          {
+            "id": "client",
+            "label": "PG v3.0 Clients",
+            "detail": "Startup / SSLRequest / Query",
+            "tier": "ingress"
+          },
+          {
+            "id": "wire",
+            "label": "Wire Codec",
+            "detail": "4..16 MiB frames + ReadyForQuery",
+            "tier": "control"
+          },
+          {
+            "id": "pool",
+            "label": "Tx Pooler & Proxy",
+            "detail": "Condvar queue + ROLLBACK guard",
+            "tier": "compute"
+          },
+          {
+            "id": "backend",
+            "label": "Pooled Backends",
+            "detail": "800x reuse across 4 sockets",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "client",
+            "to": "wire",
+            "label": "v3.0 frames"
+          },
+          {
+            "from": "wire",
+            "to": "pool",
+            "label": "tx state 'I'/'T'/'E'"
+          },
+          {
+            "from": "pool",
+            "to": "backend",
+            "label": "pin until Idle / discard dirty"
+          }
+        ]
+      },
+      "problem": "PostgreSQL spawns a heavy OS process per connection, causing memory exhaustion and lock contention when hundreds of serverless or application clients connect directly. Transaction-mode poolers must multiplex clients over a small backend pool without ever leaking uncommitted transaction state after a mid-transaction disconnect.",
+      "architecture": "Pure-std Rust crate combining src/wire.rs (bounded 4..=16 MiB PostgreSQL v3.0 framing for SSLRequest -> 'N', StartupMessage, Simple Query 'Q', Extended Parse/Bind/Execute/Sync, Terminate 'X', and backend AuthenticationOk/ParameterStatus/BackendKeyData/RowDescription/DataRow/CommandComplete/ErrorResponse/ReadyForQuery), src/pool.rs (bounded Condvar checkout pool tracking ReadyForQuery 'I'/'T'/'E' state, exact PoolMetrics, and automatic ROLLBACK + tainted backend discard if a client drops while in 'T' or 'E'), and src/proxy.rs (multi-threaded TCP PgProxy plus MockPgServer/PgClient for deterministic localhost E2E tests and benchmarks).",
+      "tradeoff": "Pinning backends strictly on ReadyForQuery('I') boundaries maximizes socket reuse across clients, while discarding tainted sockets on dirty disconnect pays a reconnect cost to guarantee zero cross-client transaction leakage.",
+      "adr": {
+        "code": "ADR-043",
+        "title": "Pin pooled backends strictly across ReadyForQuery boundaries and discard dirty disconnects",
+        "decision": "Track protocol-level ReadyForQuery ('I'/'T'/'E') transitions in the proxy loop, return backends only on Idle ('I'), and send ROLLBACK before discarding any socket dropped in 'T' or 'E' state.",
+        "consequence": "Prevents cross-tenant uncommitted state leaks while multiplexing 16 clients over 4 backends at 800x reuse; session-scoped features like named prepared statements require transaction-pinned or future translated handling."
+      },
+      "facts": [
+        {
+          "label": "Measured TCP E2E benchmark",
+          "items": [
+            "20,458 queries/s live localhost TCP throughput (16 clients -> 4 backends)",
+            "p50 = 1.06 ms, p99 = 3.22 ms latency with 800x backend socket reuse",
+            "Strict 4..=16 MiB wire bounds rejecting malformed or truncated frames safely",
+            "Mid-transaction disconnect sends ROLLBACK and increments tainted_discards"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "13/13 unit and live localhost TCP E2E tests (tests/pooler_e2e.rs) passing and clippy -D warnings clean in GitHub Actions CI."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Focused on PostgreSQL v3.0 wire framing and transaction-boundary pooling; SCRAM-SHA-256/MD5 auth, TLS termination, cross-backend prepared-statement translation, and COPY streaming are documented future extensions."
+    },
+    {
+      "slug": "pcap-dissect",
+      "code": "NET-02",
+      "name": "PcapDissect — Zero-Copy TLS & JA4",
+      "discipline": "Security engineering",
+      "status": "Public · MIT · Green CI",
+      "featured": true,
+      "role": "Network security engineer",
+      "tagline": "Zero-copy std::span C++20 libpcap, Ethernet/802.1Q VLAN, IPv4, TCP, and TLS 1.2/1.3 ClientHello SNI/ALPN/GREASE dissector with FIPS 180-4 SHA-256 JA4 and JA3 fingerprinting.",
+      "stack": [
+        "C++20",
+        "std::span (zero-copy)",
+        "libpcap / Eth / VLAN",
+        "TLS 1.2/1.3 ClientHello",
+        "FIPS SHA-256 JA4 / JA3",
+        "ASan / UBSan"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/pcap-dissect"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/pcap-dissect",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/pcap-dissect",
+        "primaryLanguage": "C++",
+        "note": "Public zero-copy C++20 libpcap + L2–L4 + TLS 1.2/1.3 ClientHello dissector and FIPS SHA-256 JA4/JA3 fingerprinter (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Slices raw libpcap captures with non-owning std::span views through Ethernet/VLAN, IPv4, TCP, and TLS ClientHello to compute GREASE-filtered JA3 and FIPS SHA-256 JA4 fingerprints.",
+        "boundaryLabel": "Safety: Bounds-checked std::span + ASan/UBSan",
+        "nodes": [
+          {
+            "id": "pcap",
+            "label": "libpcap Span Reader",
+            "detail": "LE/BE us/ns std::span frames",
+            "tier": "ingress"
+          },
+          {
+            "id": "net",
+            "label": "L2–L4 Dissector",
+            "detail": "Eth/802.1Q VLAN + IPv4 + TCP",
+            "tier": "control"
+          },
+          {
+            "id": "tls",
+            "label": "TLS ClientHello",
+            "detail": "SNI, ALPN, RFC 8701 GREASE",
+            "tier": "compute"
+          },
+          {
+            "id": "ja4",
+            "label": "SHA-256 JA4 / JA3",
+            "detail": "FIPS 180-4 12-char digests",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "pcap",
+            "to": "net",
+            "label": "zero-copy frame"
+          },
+          {
+            "from": "net",
+            "to": "tls",
+            "label": "TCP payload slice"
+          },
+          {
+            "from": "tls",
+            "to": "ja4",
+            "label": "sorted ciphers & exts"
+          }
+        ]
+      },
+      "problem": "Packet inspection parsers written with raw pointer arithmetic are a classic source of out-of-bounds reads and undefined behavior on hostile traffic, while pulling in libpcap and OpenSSL obscures wire-level TLS fingerprinting mechanics.",
+      "architecture": "Header-only zero-dependency C++20 dissector compiled with -Wall -Wextra -Wpedantic -Werror: include/pcap.hpp (LE/BE microsecond and nanosecond classic libpcap reader over std::span<const uint8_t>), include/net.hpp (Ethernet II 0x0800, single 802.1Q VLAN 0x8100, IPv4 IHL + total_len padding trim, TCP data offset and payload slicing), include/tls.hpp (TLS Record 0x16 -> ClientHello 0x01 parsing supported_versions, SNI, ALPN, supported_groups, ec_point_formats, signature_algorithms, RFC 8701 GREASE filtering, JA3, and FoxIO JA4), and include/sha256.hpp (compact FIPS 180-4 SHA-256 verified against NIST vectors).",
+      "tradeoff": "Using scalar pure-C++20 SHA-256 twice per ClientHello keeps the binary completely portable with zero crypto-library dependencies, trading peak JA4 hashing rate (0.56 Mpps) relative to raw zero-copy packet dissection (8.08 Mpps).",
+      "adr": {
+        "code": "ADR-044",
+        "title": "Non-owning std::span cursor parsing verified under exhaustive prefix truncation and ASan/UBSan",
+        "decision": "Replace raw pointer arithmetic with bounds-checked std::span subviews at every L2–L7 header boundary and test every prefix truncation 0..len-1 plus 500 seeded bit-flip mutants under AddressSanitizer and UndefinedBehaviorSanitizer.",
+        "consequence": "Guarantees zero out-of-bounds reads or UB on malformed captures without copying packet payloads; multi-segment TCP reassembly and PCAPng remain cleanly scoped follow-ons."
+      },
+      "facts": [
+        {
+          "label": "Measured Apple M1 Pro throughput",
+          "items": [
+            "Zero-copy dissect only (PCAP + Eth/VLAN + IPv4 + TCP + TLS): 8.08 Mpps / 20.17 Gbps",
+            "Full dissect + JA4 (2x pure-C++20 FIPS SHA-256/pkt): 0.56 Mpps / 1.40 Gbps",
+            "RFC 8701 GREASE filtering, SNI, ALPN, JA3 & FoxIO JA4 verified against NIST SHA-256 vectors",
+            "Every prefix truncation 0..len-1 + 500-mutant fuzz gauntlet clean under ASan/UBSan (-Werror)"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI compiling with -std=c++20 -Wall -Wextra -Wpedantic -Werror and running the full test_dissect.cpp suite under ASan/UBSan."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure C++20 stdlib, zero external libraries). Scoped to single-segment TLS 1.2/1.3 ClientHello dissection over classic libpcap Ethernet II / single 802.1Q VLAN / IPv4 / TCP captures; IPv6, PCAPng, QinQ, and multi-segment TCP reassembly are documented next steps."
     },
     {
       "slug": "meridian-ledger",
@@ -988,8 +1297,7 @@ export const profile: Profile = {
           "text": "Public MIT repository with green GitHub Actions CI running clippy -D warnings, tests/net_tests.rs, and the 30%-loss HTTP/1.1 handshake-to-teardown demo."
         }
       ],
-      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Runs rootlessly on macOS and Linux over the deterministic lossy link; real OS TUN/TAP fd binding, DNS resolution, congestion control tuning, and TLS are not included.",
-      "featured": true
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Runs rootlessly on macOS and Linux over the deterministic lossy link; real OS TUN/TAP fd binding, DNS resolution, congestion control tuning, and TLS are not included."
     },
     {
       "slug": "tensor-quant-rs",
@@ -1091,8 +1399,7 @@ export const profile: Profile = {
           "text": "Public MIT repository with green GitHub Actions CI running clippy -D warnings, tests/core_tests.rs, and exhaustive f16/quantization round-trip checks."
         }
       ],
-      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Ships quantization, GGUF v3/safetensors serialization, static KV-cache, and sampling primitives; SIMD/Rayon thread pools, mmap file I/O, and full end-to-end transformer model execution are not included.",
-      "featured": true
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Ships quantization, GGUF v3/safetensors serialization, static KV-cache, and sampling primitives; SIMD/Rayon thread pools, mmap file I/O, and full end-to-end transformer model execution are not included."
     },
     {
       "slug": "policy-gateway-sdk",
@@ -1194,8 +1501,7 @@ export const profile: Profile = {
           "text": "Public MIT repository with green GitHub Actions CI running Node v24 native TypeScript tests (node --test tests/gateway.test.ts) and demo walkthrough."
         }
       ],
-      "scopeNote": "Public MIT repository (zero external runtime dependencies, Node v24 native TypeScript + node:test). Extracted from the Cognify OS governance core as a standalone library; hosted web dashboards and npm registry publishing are separate from this core package.",
-      "featured": true
+      "scopeNote": "Public MIT repository (zero external runtime dependencies, Node v24 native TypeScript + node:test). Extracted from the Cognify OS governance core as a standalone library; hosted web dashboards and npm registry publishing are separate from this core package."
     },
     {
       "slug": "cognify-os",
@@ -3286,96 +3592,102 @@ export const profile: Profile = {
       "code": "EVAL-01",
       "name": "RAG Evaluation Harness",
       "discipline": "AI infrastructure",
-      "status": "Verified harness",
+      "status": "Public · MIT · Green CI",
       "role": "ML systems engineer",
-      "tagline": "Retrieval evaluation harness comparing chunking and embedding strategies on recall@k, MRR, and answer faithfulness against fixed benchmarks.",
+      "tagline": "Zero-dependency Python 3.10+ offline RAG evaluation harness comparing character, word, and sentence chunkers via TF-IDF retrieval on Recall@k, Hit Rate@k, MRR, NDCG@k, and lexical citation faithfulness.",
       "stack": [
-        "Python",
-        "pgvector",
-        "PostgreSQL",
-        "Embedding models",
-        "NumPy",
-        "Evaluation metrics"
+        "Python 3.10+",
+        "stdlib-only",
+        "TF-IDF Retriever",
+        "Recall@k / MRR / NDCG@k",
+        "Citation Faithfulness",
+        "unittest"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/rag-eval-harness"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/rag-eval-harness",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/rag-eval-harness",
         "primaryLanguage": "Python",
-        "note": "Private repository — source staged for upload"
+        "note": "Public pure-stdlib Python RAG chunking and IR evaluation harness (Recall@k, MRR, NDCG@k, lexical faithfulness) (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Ground retrieval testing in fixed question-answer benchmark sets with automated recall@k, MRR, and faithfulness score reporting.",
-        "boundaryLabel": "ADR-014: AI infrastructure",
+        "caption": "Chunks corpus documents across three strategies, runs the pluggable Retriever protocol against fixed EvalCase sets, and computes exact IR and citation-faithfulness comparison tables.",
+        "boundaryLabel": "Evaluation: Offline reproducible IR harness",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "Python",
+            "id": "chunk",
+            "label": "Chunking Pipeline",
+            "detail": "char / word / sentence overlap",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "pgvector",
+            "id": "ret",
+            "label": "Retriever Protocol",
+            "detail": "Stdlib TF-IDF baseline",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "PostgreSQL",
+            "id": "metrics",
+            "label": "IR & Faithfulness",
+            "detail": "Recall@k, MRR, NDCG@k",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Embedding models",
+            "id": "report",
+            "label": "BenchmarkReport",
+            "detail": "Side-by-side comparison table",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "chunk",
+            "to": "ret",
+            "label": "indexed spans"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "ret",
+            "to": "metrics",
+            "label": "doc_ids & contexts"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "metrics",
+            "to": "report",
+            "label": "deterministic scores"
           }
         ]
       },
-      "problem": "RAG architectures frequently degrade silently when switching embedding models, adjusting chunk boundaries, or updating index parameters, because teams lack quantitative ground-truth evaluation suites to measure retrieval precision.",
-      "architecture": "A deterministic evaluation framework that runs test query sets against pgvector indices. Evaluates document chunking strategies (fixed-size, recursive, semantic) and embedding models across quantitative metrics: Recall@k, Mean Reciprocal Rank (MRR), and LLM-assisted answer faithfulness scores.",
-      "tradeoff": "Building a dedicated golden evaluation dataset requires manual question-grounding effort, but replaces speculative prompt tweaking with empirical regression testing across system versions.",
+      "problem": "RAG architectures frequently degrade silently when switching chunking boundaries or retrieval parameters, because teams lack deterministic, offline ground-truth evaluation suites to measure retrieval precision without flaky external API calls.",
+      "architecture": "Dependency-free Python 3.10+ package split into rag_eval/chunking.py (fixed_char_chunk, fixed_word_chunk, and sentence_chunk with overlap validation), rag_eval/metrics.py (exact binary IR metrics recall_at_k, hit_rate_at_k, reciprocal_rank, ndcg_at_k, plus lexical citation_faithfulness), rag_eval/harness.py (EvalCase, RetrievalResult, BenchmarkReport, TfidfRetriever, pluggable Retriever protocol, evaluate_retriever, and format_comparison_table), and rag_eval/demo.py (self-contained 8-document corpus with 6 fixed QA cases).",
+      "tradeoff": "Using a deterministic stdlib TF-IDF retriever and lexical faithfulness check eliminates neural semantic nuance in the baseline, in exchange for zero-dependency, bit-reproducible CI benchmarks behind a clean Retriever protocol.",
       "adr": {
         "code": "ADR-039",
         "title": "Multi-metric evaluation with versioned golden test sets",
-        "decision": "Ground retrieval testing in fixed question-answer benchmark sets with automated recall@k, MRR, and faithfulness score reporting.",
-        "consequence": "Enables empirical, reproducible comparisons across chunking and vector configurations; requires maintaining benchmark truth sets as domain corpora expand."
+        "decision": "Ground retrieval testing in fixed question-answer benchmark sets with deterministic offline IR and lexical faithfulness reporting behind a pluggable Retriever protocol.",
+        "consequence": "Enables empirical, reproducible comparisons across chunking strategies in zero-network CI; live pgvector stores, neural embeddings, and LLM/NLI judges plug into the Retriever interface separately."
       },
       "facts": [
         {
-          "label": "Evaluation metrics",
+          "label": "Evaluation primitives",
           "items": [
-            "Recall@k (k=1, 3, 5, 10)",
-            "Mean Reciprocal Rank (MRR)",
-            "Faithfulness and hallucination scoring",
-            "Chunking strategy comparisons (semantic vs fixed)"
+            "Three overlap-validated chunkers (char, word, sentence)",
+            "Exact Recall@k, Hit Rate@k, MRR, and NDCG@k IR metrics",
+            "Lexical citation_faithfulness baseline & comparison table formatter",
+            "Pluggable Retriever protocol with stdlib TfidfRetriever & 8-doc demo"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Committed evaluation results matrix across versions, documenting measurable retrieval gains and code producing the reproducible benchmarks."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running python3 -m unittest discover -v (tests/test_eval.py) and python3 -m rag_eval.demo."
         }
       ],
-      "scopeNote": "Deterministic evaluation harness and reproducible benchmarking suite for retrieval systems. Versioned metrics table and test run scripts available on request."
+      "scopeNote": "Public MIT repository (pure Python 3.10+ stdlib, zero pip dependencies). Uses deterministic TF-IDF retrieval and lexical faithfulness baselines; live pgvector stores, neural embeddings, and NLI/LLM judges are out-of-scope adapters via the Retriever protocol."
     },
     {
       "slug": "realtime-ops-dashboard",
@@ -3688,288 +4000,306 @@ export const profile: Profile = {
       "code": "INF-01",
       "name": "IaC & Ephemeral Preview Envs",
       "discipline": "Backend engineering",
-      "status": "Verified DevOps pipeline",
+      "status": "Public · MIT · Green CI",
       "role": "DevOps & cloud engineer",
-      "tagline": "Infrastructure as code and automated preview environment provisioning per pull request using Terraform and GitHub Actions.",
+      "tagline": "Zero-dependency Node v24 TypeScript PR preview environment planner: RFC-1123 SHA-256 branch slugifier, hard quota enforcement, TTL expiry reaping with pin protection, companion Terraform HCL stub, and GitHub Actions workflow.",
       "stack": [
-        "Terraform",
-        "Docker",
-        "GitHub Actions",
-        "AWS / Fly.io",
-        "Docker Compose",
-        "Bash"
+        "TypeScript",
+        "Node v24 Native TS",
+        "RFC-1123 Slugifier",
+        "Lifecycle Planner",
+        "Terraform HCL Stub",
+        "GitHub Actions"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/infra-preview-envs"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/infra-preview-envs",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/infra-preview-envs",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node v24 TS PR preview planner, RFC-1123 slugifier, TTL reaper, companion Terraform stub & workflow (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Automate dynamic environment creation and teardown in CI/CD using parameterized Terraform manifests.",
-        "boundaryLabel": "ADR-018: Backend engineering",
+        "caption": "Maps PR open/sync/close events through an RFC-1123 SHA-256 slugifier and quota/TTL-enforcing PreviewPlanner into a provider-agnostic Terraform HCL contract.",
+        "boundaryLabel": "Control: Quota + TTL expiry guard",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "Terraform",
+            "id": "pr",
+            "label": "PR Lifecycle Event",
+            "detail": "opened / sync / closed",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "Docker",
+            "id": "slug",
+            "label": "RFC-1123 Slugifier",
+            "detail": "DNS label + SHA-256 suffix",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "GitHub Actions",
+            "id": "planner",
+            "label": "PreviewPlanner",
+            "detail": "maxActiveEnvs + TTL reaper",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "AWS / Fly.io",
+            "id": "tf",
+            "label": "Terraform HCL Stub",
+            "detail": "terraform_data contract",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "pr",
+            "to": "slug",
+            "label": "branch + PR ref"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "slug",
+            "to": "planner",
+            "label": "collision-safe slug"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "planner",
+            "to": "tf",
+            "label": "create / update / destroy"
           }
         ]
       },
-      "problem": "Manual cloud resource provisioning causes environment drift, while sharing a single staging environment causes PR blocking, untested merge conflicts, and delayed QA feedback loops.",
-      "architecture": "Declarative Terraform modules defining container instances, networking, and database resources. GitHub Actions CI/CD triggers on pull request creation to provision isolated ephemeral preview environments, inject sealed secrets, and tear down resources cleanly upon PR closure.",
-      "tradeoff": "Ephemeral preview environments consume cloud compute during active review cycles, requiring automated TTL teardown scripts to eliminate idle costs.",
+      "problem": "Manual cloud resource provisioning causes environment drift, while sharing a single staging environment blocks pull requests and leaks unbounded preview environments when branches are abandoned without quota or TTL governance.",
+      "architecture": "Dependency-free Node v24 erasable TypeScript core pairing src/slug.ts (deterministic RFC-1123 DNS-label slugifier with SHA-256 short-hash suffixes preventing branch collisions) and src/lifecycle.ts (in-memory PreviewPlanner implementing planCreate, planUpdate, planDestroy, hard maxActiveEnvs QuotaExceededError enforcement, and findExpired TTL reaping with pinned protection), alongside companion provider-agnostic Terraform HCL stubs (infra/variables.tf, infra/main.tf using terraform_data) and .github/workflows/preview.yml.",
+      "tradeoff": "Separating deterministic slugging, quota enforcement, and TTL planning from live cloud provider APIs keeps lifecycle policies exhaustively unit-testable in CI, while requiring provider-specific Terraform resources to be wired for real deployments.",
       "adr": {
         "code": "ADR-018",
         "title": "Ephemeral preview deployments per pull request",
-        "decision": "Automate dynamic environment creation and teardown in CI/CD using parameterized Terraform manifests.",
-        "consequence": "Accelerates review velocity and catches regression bugs before staging; requires automated resource lifecycle policies."
+        "decision": "Encode deterministic RFC-1123 slugging, active-environment quotas, and TTL expiry planning in a testable control module paired with parameterized Terraform HCL and GitHub Actions.",
+        "consequence": "Prevents branch slug collisions and runaway idle environments before touching cloud credentials; live container builds, DNS updates, and terraform apply remain provider-wiring steps."
       },
       "facts": [
         {
-          "label": "Infrastructure features",
+          "label": "Planner & IaC modules",
           "items": [
-            "Terraform modular resource configuration",
-            "Automated GitHub Actions CI/CD workflows",
-            "Isolated per-PR preview environment URLs",
-            "Automated environment cleanup on PR merge"
+            "RFC-1123 DNS-label slugifier with SHA-256 short-hash deduplication",
+            "PreviewPlanner with maxActiveEnvs quota guard & pinned TTL reaping",
+            "Companion Terraform HCL stub (infra/main.tf & infra/variables.tf)",
+            "GitHub Actions PR lifecycle workflow (.github/workflows/preview.yml)"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Fully automated CI/CD pipeline building Docker images, applying Terraform plans, and publishing live preview links on pull requests."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running Node v24 node --test (tests/preview.test.ts) and node src/demo.ts covering slugging, quota errors, TTL reaping, and HCL/workflow sanity checks."
         }
       ],
-      "scopeNote": "Cloud infrastructure automation architecture. Verified with automated PR lifecycle provisioning and teardown."
+      "scopeNote": "Public MIT repository (zero npm dependencies, Node v24 native TypeScript + Terraform HCL stub). Live cloud API calls, image builds, DNS mutations, and terraform init/apply are intentionally not executed here; infra/main.tf uses terraform_data as a provider-agnostic stub."
     },
     {
       "slug": "offline-sync-engine",
       "code": "DAT-01",
       "name": "Offline-First Sync Engine",
       "discipline": "Product engineering",
-      "status": "Verified client engine",
+      "status": "Public · MIT · Green CI",
       "role": "Frontend & distributed systems engineer",
-      "tagline": "Offline-first sync engine with local IndexedDB persistence, queued mutations, and deterministic conflict resolution.",
+      "tagline": "Zero-dependency Node v24 TypeScript local-first sync core: immutable version vectors, idempotent mutation queue with persistent tombstones, contiguous per-origin delta cursors, and commutative total-order conflict merge.",
       "stack": [
         "TypeScript",
-        "IndexedDB",
-        "Web Workers",
+        "Node v24 Native TS",
         "Version Vectors",
-        "PostgreSQL",
-        "Vitest"
+        "Mutation Queue",
+        "Tombstones",
+        "node:test"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/offline-sync-engine"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/offline-sync-engine",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/offline-sync-engine",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node v24 TS version-vector sync node, idempotent mutation queue, and commutative conflict merge (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Store all user actions immediately in local IndexedDB before background sync, resolving conflicts via version vectors.",
-        "boundaryLabel": "ADR-020: Product engineering",
+        "caption": "Applies local mutations immediately with clock-skew-safe wall timestamps, tracks causality via immutable version vectors, and exchanges contiguous per-origin delta batches across StorageAdapter.",
+        "boundaryLabel": "Convergence: Total order (wallTsMs, nodeId, id)",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "TypeScript",
+            "id": "node",
+            "label": "SyncNode Writes",
+            "detail": "Local apply + skew-safe wallTs",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "IndexedDB",
+            "id": "vclock",
+            "label": "Version Vectors",
+            "detail": "tick / merge / partial-order",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Web Workers",
+            "id": "queue",
+            "label": "MutationQueue",
+            "detail": "Idempotent ID + tombstones",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Version Vectors",
+            "id": "storage",
+            "label": "StorageAdapter",
+            "detail": "MemoryStorage + delta cursors",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "node",
+            "to": "vclock",
+            "label": "tick origin clock"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "vclock",
+            "to": "queue",
+            "label": "causal mutation"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "queue",
+            "to": "storage",
+            "label": "commutative merge"
           }
         ]
       },
-      "problem": "Web applications designed exclusively for reliable internet connections drop unsaved user input during transit or spotty mobile connectivity, frustrating users and causing data corruption upon reconnect.",
-      "architecture": "Client-side data layer persisting all read models and state writes into IndexedDB. Outgoing mutations enter a transactional persistence queue that auto-replays upon network restoration. The server applies deterministic conflict resolution using version vectors and logged conflict audits.",
-      "tradeoff": "Offline-first design requires duplicating data models and validation logic between browser and server, but ensures instant, zero-latency local user interactions regardless of network conditions.",
+      "problem": "Applications built around always-online request/response APIs drop unsaved writes during partitions and diverge when concurrent offline edits replay out of order or under client clock skew.",
+      "architecture": "Zero-dependency Node v24 native TypeScript library organized into src/vclock.ts (immutable tick, merge, and partial-order compare returning before | after | equal | concurrent), src/store.ts (pluggable StorageAdapter interface, MemoryStorage reference implementation, and MutationQueue with idempotent mutation-ID deduplication and persistent tombstone deletes), and src/sync.ts (SyncNode applying local writes immediately, advancing implicit wallTsMs past maxWallTs + 1 to survive clock skew, generating delta batches via contiguous per-origin cursors so out-of-order replay never drops writes, and merging concurrent updates/tombstones under a strict commutative, associative, idempotent total order on (wallTsMs, nodeId, id)).",
+      "tradeoff": "Retaining persistent tombstones and contiguous per-origin cursors increases metadata footprint relative to naive last-write-wins overwrites, but guarantees mathematical convergence across arbitrary replay orderings and offline partitions.",
       "adr": {
         "code": "ADR-020",
-        "title": "IndexedDB mutation queue with version-vector resolution",
-        "decision": "Store all user actions immediately in local IndexedDB before background sync, resolving conflicts via version vectors.",
-        "consequence": "Application keeps the local queue usable offline; requires server-side conflict detection and state reconciliation logic."
+        "title": "Mutation queue with version-vector causality and total-order conflict resolution",
+        "decision": "Apply writes immediately through a pluggable StorageAdapter and MutationQueue, tracking causality with version vectors and breaking concurrent ties deterministically on (wallTsMs, nodeId, id).",
+        "consequence": "Guarantees commutative, associative, idempotent convergence across offline clients; IndexedDB, Web Worker, and Postgres server transports plug in as separate StorageAdapter/transport layers."
       },
       "facts": [
         {
           "label": "Engine capabilities",
           "items": [
-            "Transactional IndexedDB local storage",
-            "Guaranteed at-least-once queued write replay",
-            "Version vector conflict detection",
-            "Background sync worker with exponential backoff"
+            "Immutable version vectors (tick, merge, partial-order compare)",
+            "Idempotent MutationQueue with persistent tombstone deletes",
+            "Contiguous per-origin delta cursors surviving out-of-order replay",
+            "Skew-safe total-order merge on (wallTsMs, nodeId, id) over StorageAdapter"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Automated test simulating dual-client offline concurrent edits, network reconnection, and mathematical state convergence."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running Node v24 node --test and npm run demo verifying offline partitions, concurrent merges, and deterministic convergence."
         }
       ],
-      "scopeNote": "High-reliability offline-first web architecture. Verified through simulated network partitioning and concurrent conflict resolution test suites."
+      "scopeNote": "Public MIT repository (zero npm dependencies, Node v24 native TypeScript). Ships StorageAdapter with MemoryStorage as the reference implementation; IndexedDB persistence, Web Worker bridging, and a Postgres server transport are intentionally deferred adapters."
     },
     {
       "slug": "background-job-system",
       "code": "QUE-01",
       "name": "Resilient Background Job Queue",
       "discipline": "Automation & commerce",
-      "status": "Verified queue system",
+      "status": "Public · MIT · Green CI",
       "role": "Backend systems engineer",
-      "tagline": "Background job system with exponential backoff retries, idempotency keys, and dead-letter queue inspection.",
+      "tagline": "Zero-dependency Node v24 TypeScript background job scheduler and dead-letter queue: idempotent enqueue deduplication, worker lease ownership with expiry reclaim, bounded equal-jitter backoff, and safe DLQ requeue.",
       "stack": [
-        "Node.js",
         "TypeScript",
-        "BullMQ / Redis",
-        "PostgreSQL",
-        "Dead-Letter Queue",
-        "Vitest"
+        "Node v24 Native TS",
+        "Worker Leases",
+        "Idempotency Keys",
+        "Equal-Jitter Backoff",
+        "Dead-Letter Queue"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/background-job-system"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/background-job-system",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/background-job-system",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node v24 TS in-memory job scheduler, lease manager, equal-jitter backoff, and DLQ engine (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Enforce unique idempotency keys per task and route exhausted retry attempts to a monitored Dead-Letter Queue.",
-        "boundaryLabel": "ADR-021: Automation & commerce",
+        "caption": "Deduplicates enqueued tasks by idempotencyKey, grants time-bounded worker leases with ownership checks, retries with bounded equal jitter, and isolates exhausted jobs in the DLQ.",
+        "boundaryLabel": "State: queued -> running -> completed | dead_letter",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "Node.js",
+            "id": "enqueue",
+            "label": "Idempotent Enqueue",
+            "detail": "Unique idempotencyKey dedup",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "TypeScript",
+            "id": "lease",
+            "label": "Worker Lease Guard",
+            "detail": "claim() + expiry reclaim",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "BullMQ / Redis",
+            "id": "backoff",
+            "label": "Retry & Backoff",
+            "detail": "Equal jitter [exp/2, exp]",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "PostgreSQL",
+            "id": "dlq",
+            "label": "Dead-Letter Queue",
+            "detail": "listDlq() + requeueDlq()",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "enqueue",
+            "to": "lease",
+            "label": "queued job"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "lease",
+            "to": "backoff",
+            "label": "fail / expired lease"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "backoff",
+            "to": "dlq",
+            "label": "maxAttempts reached"
           }
         ]
       },
-      "problem": "Asynchronous tasks like email dispatch, external API calls, and heavy report generation inevitably face intermittent third-party outages. Without structured retries and dead-letter isolation, failed jobs get lost or crash worker queues.",
-      "architecture": "Queue system built on Redis/BullMQ with exponential backoff and jitter algorithms. Every job carries a unique idempotency key preventing duplicate execution. Permanently failed jobs route to an isolated Dead-Letter Queue (DLQ) paired with an operator inspection and replay interface.",
-      "tradeoff": "Managing dead-letter queues and persistent worker processes requires operational monitoring, but guarantees zero dropped jobs even during prolonged downstream outages.",
+      "problem": "Asynchronous workloads like webhook dispatch and report generation face intermittent downstream outages and worker crashes. Without idempotent enqueueing, strict lease ownership, and dead-letter isolation, retries duplicate side effects or lose failed jobs.",
+      "architecture": "Zero-dependency Node v24 native TypeScript (erasable syntax) job state machine implementing unique idempotencyKey deduplication (returning existing jobId with deduplicated: true), queued -> running (leased) -> completed | queued (backoff retry) | dead_letter transitions, claim(workerId, nowMs, leaseMs) with automatic expired-lease reclamation and maxAttempts DLQ promotion, stale-worker rejection in complete()/fail(), computeBackoffMs(attempt, baseMs, maxMs, jitterFn) for deterministic bounded equal jitter [exp/2, exp], and listDlq()/requeueDlq() operator recovery.",
+      "tradeoff": "Validating the scheduler state machine in-memory with injectable clocks and jitter functions keeps lease races and retry boundaries 100% deterministic in tests, while deferring multi-process durability to future Redis/PostgreSQL backends.",
       "adr": {
         "code": "ADR-021",
-        "title": "Idempotency keys with dead-letter queue isolation",
-        "decision": "Enforce unique idempotency keys per task and route exhausted retry attempts to a monitored Dead-Letter Queue.",
-        "consequence": "Prevents cascading failure loops and duplicate processing; enables safe manual or automated replay of isolated failed payloads."
+        "title": "Idempotency keys, lease ownership guards, and dead-letter queue isolation",
+        "decision": "Enforce unique idempotency keys on enqueue, reject completions from stale lease holders, and route jobs exhausting maxAttempts on failure or lease expiry to an inspectable DLQ.",
+        "consequence": "Prevents duplicate scheduling and stale-worker corruption while making retries and DLQ replay deterministically testable; cross-process persistence requires a durable store adapter."
       },
       "facts": [
         {
-          "label": "Queue architecture",
+          "label": "Queue mechanics",
           "items": [
-            "Exponential backoff with randomized jitter",
-            "Distributed idempotency key lock checks",
-            "Dead-Letter Queue isolation after max retries",
-            "Administrative job inspection and replay interface"
+            "Unique idempotencyKey deduplication returning existing jobId",
+            "Lease-based claim() with expiry reclaim & stale-worker ownership rejection",
+            "Bounded equal-jitter exponential backoff ([exp/2, exp]) with injectable RNG",
+            "Dead-Letter Queue inspection (listDlq) and safe attempt-reset requeue"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Chaos and fault-injection tests verifying that 100% of injected failures either succeed on retry or land cleanly in the DLQ with zero data loss."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running Node v24 node --test and npm run demo across deduplication, lease expiry, stale-worker rejection, backoff bounds, and DLQ requeue."
         }
       ],
-      "scopeNote": "Enterprise background job processing engine. Verified under heavy synthetic failure injection and concurrency stress tests."
+      "scopeNote": "Public MIT repository (zero npm dependencies, Node v24 native TypeScript). In-memory single-process scheduler and DLQ core for architecture validation; Redis/BullMQ and PostgreSQL persistence adapters and multi-process coordination are future backends."
     },
     {
       "slug": "secure-file-upload",
@@ -4078,95 +4408,106 @@ export const profile: Profile = {
       "code": "SRC-01",
       "name": "Vector Search with Hybrid Ranking",
       "discipline": "AI infrastructure",
-      "status": "Verified search engine",
+      "status": "Public · MIT · Green CI",
       "role": "Search & retrieval engineer",
-      "tagline": "Hybrid search combining PostgreSQL BM25 full-text search with pgvector similarity, fused via Reciprocal Rank Fusion.",
+      "tagline": "Pure-stdlib Python 3.10+ hybrid search engine combining Okapi BM25, exact cosine vector similarity, and Reciprocal Rank Fusion (RRF), paired with a companion PostgreSQL tsvector + pgvector HNSW SQL query.",
       "stack": [
-        "PostgreSQL",
-        "pgvector",
-        "Full-Text Search (tsvector)",
-        "Reciprocal Rank Fusion (RRF)",
-        "Python / TypeScript"
+        "Python 3.10+",
+        "stdlib-only",
+        "Okapi BM25",
+        "Cosine Similarity",
+        "Reciprocal Rank Fusion",
+        "PostgreSQL / pgvector SQL"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/vector-hybrid-search"
+        },
+        {
+          "label": "Hybrid RRF SQL",
+          "href": "https://github.com/mueezahmed455/vector-hybrid-search/blob/main/sql/hybrid_rrf.sql"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/vector-hybrid-search",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/vector-hybrid-search",
         "primaryLanguage": "Python",
-        "note": "Private repository — source staged for upload"
+        "note": "Public pure-stdlib Python Okapi BM25 + exact cosine + RRF search engine and companion pgvector SQL (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Combine PostgreSQL native tsvector full-text search and pgvector similarity inside unified SQL queries using Reciprocal Rank Fusion.",
-        "boundaryLabel": "ADR-023: AI infrastructure",
+        "caption": "Scores queries in parallel across Okapi BM25 and exact cosine vector search, merges rankings via duplicate-safe RRF, and mirrors the fusion contract in sql/hybrid_rrf.sql.",
+        "boundaryLabel": "Ranking: BM25 + Cosine -> RRF (k=60)",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "PostgreSQL",
+            "id": "bm25",
+            "label": "Okapi BM25 Index",
+            "detail": "k1=1.5, b=0.75 lexical rank",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "pgvector",
+            "id": "vec",
+            "label": "Cosine Vector Store",
+            "detail": "Fixed-dim finiteness + norm",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Full-Text Search (tsvector)",
+            "id": "rrf",
+            "label": "RRF Fusion Engine",
+            "detail": "1/(k+r) + deterministic ties",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Reciprocal Rank Fusion (RRF)",
+            "id": "sql",
+            "label": "HybridIndex & SQL",
+            "detail": "Companion pgvector + GIN SQL",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "bm25",
+            "to": "rrf",
+            "label": "lexical ranks"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "vec",
+            "to": "rrf",
+            "label": "dense ranks"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "rrf",
+            "to": "sql",
+            "label": "top-k + SQL contract"
           }
         ]
       },
-      "problem": "Dense vector embeddings excel at semantic concepts but frequently fail on exact keywords, acronyms, and product SKUs. Traditional lexical search (BM25) understands exact terms but misses semantic synonyms. Systems need both.",
-      "architecture": "Dual-retrieval pipeline inside PostgreSQL: queries run simultaneously against a BM25 tsvector GIN index and a pgvector HNSW cosine index. Results are normalized and merged using Reciprocal Rank Fusion (RRF), delivering superior retrieval quality across both keyword-exact and semantic queries.",
-      "tradeoff": "Running dual query paths and executing rank fusion consumes slightly more CPU per search than single-index queries, but dramatically improves search recall and relevance.",
+      "problem": "Dense vector embeddings excel at semantic concepts but frequently miss exact keywords, acronyms, and identifiers, while lexical BM25 understands exact tokens but misses semantic synonyms. Retrieval systems need a reproducible fusion layer across both.",
+      "architecture": "Pure-stdlib Python 3.10+ engine spanning hybrid_search/bm25.py (Okapi BM25 with k1=1.5, b=0.75, non-negative IDF, and deterministic doc_id tie-breaking), hybrid_search/vector.py (exact fixed-dimension cosine similarity with strict dimension, finiteness, and zero-norm validation), hybrid_search/fusion.py (reciprocal_rank_fusion with duplicate-ID protection, optional weights, and deterministic tie-breaking), hybrid_search/index.py (HybridIndex supporting hybrid | bm25 | vector modes), and a companion parameterized PostgreSQL tsvector GIN + pgvector HNSW query in sql/hybrid_rrf.sql.",
+      "tradeoff": "Running both lexical and dense scoring plus rank fusion does more work per query than a single index, and exact in-memory cosine scans scale linearly, in exchange for verifiable hybrid ranking semantics with zero external dependencies.",
       "adr": {
         "code": "ADR-023",
-        "title": "In-database Reciprocal Rank Fusion over separate search engines",
-        "decision": "Combine PostgreSQL native tsvector full-text search and pgvector similarity inside unified SQL queries using Reciprocal Rank Fusion.",
-        "consequence": "Eliminates the complexity and sync latency of maintaining an external search cluster while outperforming either method individually."
+        "title": "Rank-based Reciprocal Rank Fusion over brittle raw-score normalization",
+        "decision": "Combine Okapi BM25 and cosine similarity using rank positions via Reciprocal Rank Fusion (k=60) in both the pure-stdlib Python engine and the companion PostgreSQL tsvector + pgvector SQL template.",
+        "consequence": "Avoids fragile cross-signal score calibration while outperforming BM25-only and vector-only retrieval; live PostgreSQL execution, neural embedding generation, and ANN indexing plug in outside the core."
       },
       "facts": [
         {
-          "label": "Search methodology",
+          "label": "Search modules",
           "items": [
-            "PostgreSQL GIN tsvector lexical indexing",
-            "pgvector HNSW cosine similarity indexing",
-            "Reciprocal Rank Fusion (RRF) normalization",
-            "Single-database zero-sync operational architecture"
+            "Okapi BM25 (k1=1.5, b=0.75) with deterministic doc_id tie-breaking",
+            "Exact fixed-dimension cosine store with finiteness & zero-norm guards",
+            "Duplicate-safe Reciprocal Rank Fusion (k=60) with optional weights",
+            "Companion PostgreSQL tsvector GIN + pgvector HNSW query (sql/hybrid_rrf.sql)"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Benchmark comparison table demonstrating quantifiable retrieval improvements of hybrid RRF over BM25-only and vector-only retrieval on a fixed query set."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running python3 -m unittest discover -v (tests/test_hybrid_search.py) and python3 -m hybrid_search.demo."
         }
       ],
-      "scopeNote": "Advanced retrieval and search ranking pipeline. Verified through empirical benchmark comparisons on structured domain query sets."
+      "scopeNote": "Public MIT repository (pure Python 3.10+ stdlib + companion sql/hybrid_rrf.sql). Ships the in-memory BM25 + exact cosine + RRF engine and SQL template; live PostgreSQL execution, neural embeddings, and ANN index engines are pluggable adapters."
     },
     {
       "slug": "developer-cli-tool",
@@ -5190,96 +5531,106 @@ export const profile: Profile = {
       "code": "BE-02",
       "name": "Axum Billing Core",
       "discipline": "Backend engineering",
-      "status": "Verified backend service",
+      "status": "Public · MIT · Green CI",
       "role": "Backend & Rust engineer",
-      "tagline": "Hardened Rust billing API on Axum and Postgres: JWT auth, transactional outbox, idempotent webhooks and p99 latency budgets.",
+      "tagline": "Pure-std Rust billing domain core (edition 2024): subscription state machine, exact i64/i128 proration, idempotent webhook & invoice deduplication, transactional outbox relay, p50/p95/p99 LatencyBudget, and companion PostgreSQL schema.",
       "stack": [
         "Rust",
-        "Axum",
-        "Tokio",
-        "PostgreSQL",
-        "SQLx",
-        "Stripe"
+        "std-only (ed. 2024)",
+        "Subscription FSM",
+        "i64 / i128 Proration",
+        "Transactional Outbox",
+        "PostgreSQL SQL"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/axum-billing-core"
+        },
+        {
+          "label": "Billing migration SQL",
+          "href": "https://github.com/mueezahmed455/axum-billing-core/blob/main/migrations/001_billing.sql"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/axum-billing-core",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/axum-billing-core",
         "primaryLanguage": "Rust",
-        "note": "Private repository — source staged for upload"
+        "note": "Public pure-std Rust billing domain core, exact i64 proration, outbox relay, and companion Postgres SQL (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Commit every side effect through a durable outbox row with a unique idempotency key inside the same database transaction.",
-        "boundaryLabel": "ADR-033: Backend engineering",
+        "caption": "Deduplicates webhooks and invoices by provider_event_id and idempotency_key, enforces subscription transitions and i128-checked proration, and commits outbox intents mirroring migrations/001_billing.sql.",
+        "boundaryLabel": "Invariant: Exact i64 minor units + idempotent replay",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "Rust",
+            "id": "event",
+            "label": "Webhook / Invoice",
+            "detail": "provider_event_id + idem key",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "Axum",
+            "id": "fsm",
+            "label": "Subscription FSM",
+            "detail": "Trialing->Active->PastDue",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Tokio",
+            "id": "prorate",
+            "label": "i64 Proration & SLA",
+            "detail": "i128 math + p50/p95/p99",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "PostgreSQL",
+            "id": "outbox",
+            "label": "Outbox & PG Schema",
+            "detail": "lease/ack/DLQ + 001_billing.sql",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "event",
+            "to": "fsm",
+            "label": "deduped event"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "fsm",
+            "to": "prorate",
+            "label": "upgrade / invoice"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "prorate",
+            "to": "outbox",
+            "label": "atomic outbox row"
           }
         ]
       },
-      "problem": "Billing endpoints that accept retries, duplicate webhooks and slow queries will double-charge customers or time out under load, and stringly-typed errors hide whether a failure was a validation bug, an auth gap or a database race. A backend must prove exactly-once money movement with typed errors and replayable tests.",
-      "architecture": "Axum service on Tokio with Tower middleware for timeouts, tracing and per-tenant rate limits, backed by PostgreSQL through SQLx compile-checked queries. Writes flow through a transactional outbox so webhook handlers and ledger inserts commit atomically, guarded by idempotency keys with unique constraints. Criterion and k6 harnesses assert p99 latency while fault-injection replays duplicate and out-of-order webhooks.",
-      "tradeoff": "Compile-checked SQL and transactional outbox writes add migration discipline and an extra table write per request, but eliminate an entire class of double-charge and lost-write bugs found in ORM-string query stacks.",
+      "problem": "Billing logic that accepts duplicate webhooks, floats for proration, or unguarded state transitions double-charges customers or corrupts subscription lifecycles. Separating the deterministic domain core from HTTP/DB transport makes every money-movement invariant provable in isolation.",
+      "architecture": "Zero-dependency Rust 2024 domain core (src/lib.rs, src/main.rs) implementing a strict subscription FSM (Trialing -> Active -> PastDue -> Canceled | Unpaid, with PastDue -> Active recovery and terminal Canceled rejection), exact i64 minor-unit prorate_upgrade using checked i128 intermediates (zero floats, zero overflow), idempotent invoice/webhook processing deduplicating by provider_event_id and unique idempotency_key, an in-memory transactional outbox relay (lease, ack, fail -> DeadLetter, expired-lease reclaim), nearest-rank p50/p95/p99 LatencyBudget tracking, and a companion PostgreSQL schema (migrations/001_billing.sql) with partial indexes for FOR UPDATE SKIP LOCKED polling.",
+      "tradeoff": "Isolating the pure-std billing core and SQL contract from Axum/Tokio/SQLx/Stripe HTTP transport defers live network wiring, in exchange for fast, zero-flakiness verification of proration math, webhook replay idempotency, and outbox state transitions.",
       "adr": {
         "code": "ADR-033",
         "title": "Transactional outbox with idempotency keys over fire-and-forget handlers",
-        "decision": "Commit every side effect through a durable outbox row with a unique idempotency key inside the same database transaction.",
-        "consequence": "Retries become safe replays with byte-identical outcomes; each request pays one extra indexed write."
+        "decision": "Commit every subscription mutation, invoice record, and outbox intent atomically under unique provider_event_id and idempotency_key guards, backed by a matching PostgreSQL migration contract.",
+        "consequence": "Duplicate webhook and invoice retries replay deterministically with zero double-charges; live Axum, Tokio, SQLx, and Stripe SDK transports remain thin future adapters."
       },
       "facts": [
         {
-          "label": "Backend guarantees",
+          "label": "Billing core invariants",
           "items": [
-            "Typed errors with thiserror and IntoResponse",
-            "JWT middleware with scoped claims",
-            "Transactional outbox with idempotency keys",
-            "k6 p99 budgets with EXPLAIN ANALYZE plans"
+            "Strict subscription FSM rejecting reactivation from terminal Canceled",
+            "Exact i64 minor-unit proration via checked i128 intermediates",
+            "provider_event_id & idempotency_key deduplication + atomic outbox relay",
+            "Nearest-rank p50/p95/p99 LatencyBudget + companion migrations/001_billing.sql"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Replay suite proving duplicate webhooks produce single payouts, plus load profile documenting p99 latency under sustained concurrent billing traffic."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running cargo clippy --all-targets -- -D warnings, cargo test, and cargo run."
         }
       ],
-      "scopeNote": "Backend reference service verified with replay and load suites on a seeded database. No PCI scope, live money movement or production SLO is claimed beyond the tested harness."
+      "scopeNote": "Public MIT repository (pure Rust std edition 2024, zero external crates + companion migrations/001_billing.sql). Deliberately excludes live Axum HTTP server, Tokio runtime, SQLx pool, and Stripe SDK transport; no PCI scope or live money movement is claimed."
     },
     {
       "slug": "rust-async-executor",
@@ -5415,6 +5766,9 @@ export const practiceAreas: PracticeArea[] = [
     "summary": "Exact-integer double-entry settlement cores, deadlock-free Postgres locking, encrypted WAL/LSM storage with Raft replication, bare-metal kernels, zero-trust gateways, and hardened APIs.",
     "proof": "Rust · SQLx · Postgres · Raft · io_uring · mTLS",
     "slugs": [
+      "sqlite-btree",
+      "pgwire",
+      "pcap-dissect",
       "meridian-ledger",
       "quorum-kv",
       "webuyanyvehicle",
@@ -5688,6 +6042,9 @@ export const skillGroups: SkillGroup[] = [
       "Event-driven paper-trading, backtesting & pre-trade risk"
     ],
     "slugs": [
+      "sqlite-btree",
+      "pgwire",
+      "pcap-dissect",
       "octo-pulse",
       "alpha-backtest-rs",
       "sentinel-risk-exec",

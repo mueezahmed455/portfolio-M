@@ -106,7 +106,10 @@ export default function OpenGraphImage() {
           }}
         >
           <span style={{ color: '#f2efe9' }}>{site}</span>
-          <span>5 LIVE PROOFS · 49 SYSTEMS · INTEL ISEF · TEKNOFEST</span>
+          <span>
+            5 LIVE PROOFS · {profile.projects.length} SYSTEMS · INTEL ISEF ·
+            TEKNOFEST
+          </span>
         </div>
       </div>
     ),

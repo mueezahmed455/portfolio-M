@@ -57,13 +57,13 @@ export function SystemsIndex() {
               Architecture, trade-offs, and source state.
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
-              {featuredCount} public CI-verified Rust &amp; AI infrastructure
-              flagships — WebAssembly capability sandboxing, crash-durable
-              financial ledgers, live TCP SSE proxying, M1 128B lock-free
-              queues, Raft/LSM storage, userspace TCP, GGUF quantization, and
-              MCP policy governance — paired with {publicCount} public
-              repositories and the complete {profile.projects.length}-system
-              archive.
+              {featuredCount} public CI-verified Rust, C++20 &amp; AI
+              infrastructure flagships — WebAssembly capability sandboxing,
+              SQLite3 B-Tree parsing, PostgreSQL v3.0 wire pooling, zero-copy
+              TLS JA4/JA3 packet dissection, crash-durable financial ledgers,
+              live TCP SSE proxying, M1 128B lock-free queues, and Raft/LSM
+              storage — paired with {publicCount} public repositories and the
+              complete {profile.projects.length}-system archive.
             </p>
           </div>
 
