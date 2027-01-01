@@ -84,7 +84,9 @@ export default async function ProjectPage({
   const hasGreenCi =
     project.repo.visibility === 'public' &&
     project.status.includes('Green CI');
-  const ciWorkflowHref = `https://github.com/${project.repo.slug}/actions/workflows/ci.yml`;
+  const ciWorkflowFile =
+    project.slug === 'chronicle-eval' ? 'eval-gate.yml' : 'ci.yml';
+  const ciWorkflowHref = `https://github.com/${project.repo.slug}/actions/workflows/${ciWorkflowFile}`;
 
   return (
     <main id="main-content" className="shell py-12 md:py-16">

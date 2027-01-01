@@ -220,7 +220,7 @@ export const profile: Profile = {
   "heroLineTwo": "between intent and action.",
   "intro": "Founder of Cognify OS (tool-call governance for AI agents) and X.Group International (multi-tenant automation platform). My engineering focuses on explicit trust boundaries: Rust inference gateways, WebAssembly capability sandboxes, exact-integer ledgers, and PostgreSQL-backed production software. Studying BSc Computer Science at Keele University (2025–2028).",
   "summary": "AI infrastructure and systems engineer focused on governed agent runtimes, Rust/PostgreSQL backend systems, and multi-tenant product engineering. Founder of Cognify OS and X.Group International. BSc (Hons) Computer Science student at Keele University (2025–2028). Public repositories are linked directly to GitHub; systems whose source is staged locally are marked explicitly as private repositories.",
-  "currentFocus": "Active focus: 15 public MIT systems repositories with green GitHub Actions CI (pure-std WebAssembly 1.0 VM in aegis-sandbox, live TCP HTTP/1.1 + SSE proxy in prism-gateway, crash-durable CRC32 WAL + HTTP/1.1 ledger in meridian-ledger, M1 128B lock-free queue analysis in systems-queue-benchmark, Raft/LSM storage in quorum-kv, and userspace TCP), alongside Cognify OS private beta.",
+  "currentFocus": "Active focus: 29 public MIT systems repositories with green GitHub Actions CI across pure-std Rust (aegis-sandbox Wasm 1.0 VM, prism-gateway SSE proxy, meridian-ledger CRC32 WAL, sentinel-risk-exec pre-trade firewall, quorum-kv, userspace TCP), zero-dep Node v24 TypeScript (zero-trust-api-gateway, supply-chain-attestor, realtime-collaborative-editor, stripe-connect-marketplace, multitenant-saas-starter, observability-stack), and pure-stdlib Python (octo-pulse, chronicle-eval, autonomous-quadcopter), alongside Cognify OS private beta.",
   "location": "Manchester, UK",
   "phone": "+44 7438 753540",
   "email": "mueezahmad69@gmail.com",
@@ -1611,96 +1611,102 @@ export const profile: Profile = {
       "code": "QNT-01",
       "name": "OctoPulse — Modular Paper Trading Bot Engine",
       "discipline": "Backend engineering",
-      "status": "Private repo · Code staging",
+      "status": "Public · MIT · Green CI",
       "role": "Quant systems engineer",
-      "tagline": "OctoBot-inspired event-driven algorithmic trading and paper-trading engine: pluggable technical/regime evaluators, multi-strategy consensus routing, simulated order-book fills with slippage/fees, and strict backtest-to-paper parity.",
+      "tagline": "Pure Python stdlib synchronous event-driven paper-trading engine: pluggable EMA/RSI evaluators, weighted quorum consensus router, exact Decimal PaperBroker, and proven bit-for-bit replay-to-paper parity.",
       "stack": [
-        "Python",
-        "Rust",
-        "AsyncIO / WebSockets",
-        "Paper Matching Engine",
-        "PostgreSQL",
-        "Timescale / Parquet"
+        "Python 3.10+",
+        "stdlib-only",
+        "Synchronous EventBus",
+        "Decimal PaperBroker",
+        "EMA/RSI Evaluators",
+        "Replay/Paper Parity"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/octo-pulse"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/octo-pulse",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/octo-pulse",
         "primaryLanguage": "Python",
-        "note": "Private repository — uploading modular trading engine, evaluators & paper broker"
+        "note": "Public pure-stdlib Python synchronous EventBus, Decimal PaperBroker, consensus router, and exact replay-to-paper parity (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Market feeds fan out to modular evaluators and consensus tentacles; orders pass through an out-of-band risk daemon before hitting the paper or live exchange adapter.",
-        "boundaryLabel": "Parity invariant: identical event bus for backtest & paper",
+        "caption": "Validated candles flow through a single FIFO EventBus to warm-up-gated EMA/RSI evaluators, a weighted quorum ConsensusRouter, and an exact Decimal PaperBroker proving batch-vs-incremental parity.",
+        "boundaryLabel": "Parity invariant: single FIFO EventBus for replay & paper",
         "nodes": [
           {
-            "id": "feed",
-            "label": "Market Feed",
-            "detail": "OHLCV / L2 WebSocket",
+            "id": "events",
+            "label": "FIFO EventBus",
+            "detail": "events.py Candle/Signal/Fill",
             "tier": "ingress"
           },
           {
-            "id": "evals",
-            "label": "Evaluator Matrix",
-            "detail": "EMA / RSI / Volatility / OB",
-            "tier": "compute"
-          },
-          {
-            "id": "risk",
-            "label": "Risk Gate",
-            "detail": "Position caps & DD halt",
+            "id": "consensus",
+            "label": "Consensus Router",
+            "detail": "consensus.py weighted quorum",
             "tier": "control"
           },
           {
+            "id": "evals",
+            "label": "EMA & RSI Evaluators",
+            "detail": "evaluators.py NaN-safe [-1, 1]",
+            "tier": "compute"
+          },
+          {
             "id": "broker",
-            "label": "Paper / Exchange Sim",
-            "detail": "Fees, slippage & fill ledger",
+            "label": "Decimal PaperBroker",
+            "detail": "broker.py bps slippage + fees",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "feed",
+            "from": "events",
             "to": "evals",
-            "label": "causal bar events"
+            "label": "causal Candle"
           },
           {
             "from": "evals",
-            "to": "risk",
-            "label": "consensus signal"
+            "to": "consensus",
+            "label": "bounded Signal"
           },
           {
-            "from": "risk",
+            "from": "consensus",
             "to": "broker",
-            "label": "idempotent order"
+            "label": "OrderIntent -> Fill"
           }
         ]
       },
       "problem": "Most retail trading scripts mix market-data polling, indicator math, position sizing, and exchange REST calls in one monolithic loop — causing silent lookahead bias in backtests and mismatched fills when moved to paper trading.",
-      "architecture": "Separates market ingestion, modular evaluator tentacles (EMA crossover, RSI mean reversion, Bollinger volatility breakout, and order-book imbalance), a consensus strategy aggregator, and a simulated paper broker behind a single typed async event bus. Strategies emit normalized intent events without knowing whether fills originate from historical Parquet replay, live paper-trading WebSockets, or exchange sandboxes.",
-      "tradeoff": "Strict event-driven message passing and explicit bar-close-to-next-open execution add architectural scaffolding compared to quick notebook scripts, in exchange for eliminating lookahead bias and allowing identical code to run in replay and paper modes.",
+      "architecture": "Pure Python 3.10+ standard-library core separating validated Candle, Signal, OrderIntent, and Fill events on a deterministic FIFO EventBus (octo_pulse/events.py), warm-up-gated NaN-safe EmaCrossEvaluator and RsiRegimeEvaluator implementations scoring in [-1.0, 1.0] (octo_pulse/evaluators.py), a weighted ConsensusRouter enforcing a minimum agreement quorum to filter single-indicator flips (octo_pulse/consensus.py), and a Decimal PaperBroker simulating market/limit orders with bps slippage, maker/taker fees, position caps, and stop-loss triggers (octo_pulse/broker.py). octo_pulse/demo.py executes the same history in batch replay and incremental candle-by-candle modes and asserts exact equality.",
+      "tradeoff": "Strict synchronous event dispatch and explicit warm-up gating add architectural scaffolding compared to quick notebook scripts, in exchange for eliminating lookahead bias and proving bit-for-bit parity between batch replay and incremental paper execution.",
       "adr": {
         "code": "ADR-QNT-01",
-        "title": "Single typed event bus across historical replay and paper-trading execution",
-        "decision": "Force every evaluator and strategy tentacle to consume strictly causal bar/tick events and emit order intents through a unified broker interface.",
-        "consequence": "Zero strategy code changes between backtest analysis and live paper trading; every simulated fill records fee and slippage decomposition."
+        "title": "Single synchronous EventBus across historical replay and paper-trading execution",
+        "decision": "Force every evaluator and consensus router to consume strictly causal Candle events and emit OrderIntents to a Decimal PaperBroker over one FIFO EventBus.",
+        "consequence": "Zero strategy code changes between batch replay and incremental paper mode; every simulated fill records exact Decimal fee and slippage decomposition."
       },
       "facts": [
         {
           "label": "Trading engine modules",
           "items": [
-            "Pluggable technical & volatility evaluators (OctoBot-style tentacles)",
-            "Weighted multi-evaluator consensus matrix",
-            "Deterministic paper broker with maker/taker fee + slippage model",
-            "Interactive browser simulator live in Portfolio Proofs Tab 03"
+            "Validated Candle/Signal/OrderIntent/Fill FIFO EventBus (octo_pulse/events.py)",
+            "Warm-up-gated, NaN-safe EmaCrossEvaluator & RsiRegimeEvaluator",
+            "Weighted ConsensusRouter with minimum agreement quorum",
+            "Exact Decimal PaperBroker with bps slippage, maker/taker fees, position caps & stop-loss"
           ]
         },
         {
-          "label": "Repository stage",
-          "text": "Private staging repository. Modular evaluator packages, paper-broker adapters, and replay configs are staged for upload."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running python3 -m unittest discover -v and python3 -m octo_pulse.demo asserting exact batch-replay vs. incremental paper-mode equality."
         }
       ],
-      "scopeNote": "Private repository staged for upload. Built strictly for quantitative systems engineering, market analysis, and paper-trading simulation — no live financial return claims are asserted."
+      "scopeNote": "Public MIT repository (pure Python 3.10+ standard library, zero external dependencies). Proves exact backtest-to-paper parity on a single synchronous event bus; live exchange WebSockets, async I/O, and Postgres/Parquet storage are future adapters. Nothing here claims trading profitability."
     },
     {
       "slug": "alpha-backtest-rs",
@@ -1807,52 +1813,58 @@ export const profile: Profile = {
     {
       "slug": "sentinel-risk-exec",
       "code": "QNT-03",
-      "name": "Sentinel Risk — Pre-Trade Risk & Kill-Switch Daemon",
+      "name": "Sentinel Risk — Pre-Trade Risk & Kill-Switch Engine",
       "discipline": "Security engineering",
-      "status": "Private repo · Code staging",
+      "status": "Public · MIT · Green CI",
       "role": "Systems architect",
-      "tagline": "Out-of-band pre-trade risk firewall and circuit-breaker router for automated paper and live trading bots: notional order caps, daily drawdown kill-switches, volatility halts, idempotent client order IDs, and exact-integer balance reconciliation.",
+      "tagline": "Pure-std Rust out-of-band pre-trade risk firewall, kill-switch state machine, volatility halt guard, and idempotent exact-integer (i64) FIFO balance ledger.",
       "stack": [
         "Rust",
-        "Tokio",
-        "PostgreSQL",
-        "Redis",
-        "Exact-Integer Math",
-        "Circuit Breakers"
+        "std-only",
+        "Exact-Integer i64 Ledger",
+        "Kill-Switch FSM",
+        "Volatility Halts",
+        "Idempotent Orders"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/sentinel-risk-exec"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/sentinel-risk-exec",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/sentinel-risk-exec",
         "primaryLanguage": "Rust",
-        "note": "Private repository — uploading out-of-band risk daemon & circuit-breaker suite"
+        "note": "Public pure-std Rust pre-trade risk firewall, kill-switch FSM, volatility halts, and i64 FIFO ledger (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Every bot order intent passes through an independent Rust risk daemon enforcing notional caps, drawdown kill-switches, and idempotency before broker dispatch.",
-        "boundaryLabel": "Trust boundary: out-of-band risk daemon",
+        "caption": "Every OrderIntent passes through the pure-std Rust RiskFirewall enforcing notional/rate caps, volatility halts, drawdown kill-switches, and idempotent i64 FIFO ledger reconciliation.",
+        "boundaryLabel": "Trust boundary: pure-std RiskFirewall + kill-switch FSM",
         "nodes": [
           {
             "id": "bot",
-            "label": "Strategy Bot",
-            "detail": "Signed order intent",
+            "label": "Strategy Intent",
+            "detail": "OrderIntent + client_order_id",
             "tier": "ingress"
           },
           {
             "id": "checks",
             "label": "Pre-Trade Firewall",
-            "detail": "Notional / Exposure / Rate",
+            "detail": "RiskFirewall / RiskConfig caps",
             "tier": "control"
           },
           {
             "id": "kill",
-            "label": "Drawdown Kill-Switch",
-            "detail": "Auto-flatten & halt state",
+            "label": "Kill-Switch & Halts",
+            "detail": "Running->Halted + max_price_move_bps",
             "tier": "compute"
           },
           {
             "id": "audit",
-            "label": "Exact-Int Ledger",
-            "detail": "Idempotent fills & audit",
+            "label": "Exact i64 Ledger",
+            "detail": "FIFO lots + AuditEvent log",
             "tier": "storage"
           }
         ],
@@ -1860,45 +1872,45 @@ export const profile: Profile = {
           {
             "from": "bot",
             "to": "checks",
-            "label": "client_order_id"
+            "label": "idempotent intent"
           },
           {
             "from": "checks",
             "to": "kill",
-            "label": "equity watermark"
+            "label": "watermark + price bps"
           },
           {
             "from": "kill",
             "to": "audit",
-            "label": "APPROVED / HALTED"
+            "label": "Verdict + ReconciliationReport"
           }
         ]
       },
       "problem": "Embedding stop-loss and position-sizing checks inside the same strategy loop that generates signals means a single reconnect storm, stale quote, or logic bug can spam duplicate orders or blow past daily loss limits.",
-      "architecture": "Runs as an independent Rust service sitting between trading bots and paper/exchange adapters. Validates every order against atomic Redis rate buckets, per-symbol notional limits, portfolio concentration caps, and a high-watermark daily drawdown kill-switch that flattens open paper positions and locks further execution until explicit operator reset. Persists all decisions and balances in exact integer minor units.",
-      "tradeoff": "Adding an out-of-band risk hop introduces sub-millisecond serialization overhead per order intent, in exchange for hard isolation guarantees that runaway strategy code cannot override.",
+      "architecture": "Pure Rust (std-only, edition 2024, zero external crates) implementing RiskFirewall and RiskConfig in src/lib.rs with sliding-window order rate limiting, per-symbol volatility halts on abrupt mark or order price jumps (max_price_move_bps), a drawdown kill-switch state machine (Running -> Halted { reason, watermark, equity }) requiring explicit operator reset_kill_switch, idempotent order intent and fill handling with RiskError::IdempotencyConflict, and checked i64 minor-unit balance and FIFO lot accounting with structured AuditEvent logs and reconciliation.",
+      "tradeoff": "Isolating pre-trade checks and checked integer accounting outside strategy code adds an explicit boundary hop and operator reset discipline, in exchange for fail-closed guarantees that runaway strategy logic cannot bypass.",
       "adr": {
         "code": "ADR-QNT-03",
         "title": "Enforce risk limits and kill-switches outside strategy processes",
-        "decision": "Isolate notional caps, duplicate-order idempotency, and daily drawdown halts in a separate Rust daemon with explicit operator unlock.",
-        "consequence": "Strategy bugs fail closed into a halted paper state instead of cascading into unhedged exposure."
+        "decision": "Isolate notional caps, volatility halts, duplicate-order idempotency, and daily drawdown halts in a pure-std Rust RiskFirewall with explicit operator unlock.",
+        "consequence": "Strategy bugs fail closed into a Halted state with reconciled exact-integer balances instead of cascading into unhedged exposure."
       },
       "facts": [
         {
           "label": "Guardrail invariants",
           "items": [
-            "Per-order notional, leverage & symbol exposure caps",
-            "High-watermark max-drawdown auto-halt kill-switch",
-            "Idempotent client_order_id deduplication across retries",
-            "Exact-integer accounting shared with Meridian Ledger patterns"
+            "Checked i64 minor-unit balance & FIFO lot ledger (zero floats)",
+            "Kill-switch FSM (Running -> Halted) requiring explicit operator reset_kill_switch",
+            "Per-symbol max_price_move_bps volatility halts & sliding-window rate limits",
+            "Idempotent intent/fill deduplication with RiskError::IdempotencyConflict"
           ]
         },
         {
-          "label": "Repository stage",
-          "text": "Private staging repository. Risk firewall crate, fault-injection tests, and halt-state verifier are staged for upload."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running cargo test, clippy, and the runnable src/main.rs pre-trade risk demonstration."
         }
       ],
-      "scopeNote": "Private repository staged for upload. Demonstrates pre-trade risk engineering and deterministic execution safety for paper-trading and automated strategy runtimes."
+      "scopeNote": "Public MIT repository (pure Rust std-only, zero external crates). Ships the pre-trade risk firewall, kill-switch state machine, volatility halt guard, and exact-integer FIFO ledger; live Tokio, Postgres, Redis, and broker transports are intentionally deferred future adapters."
     },
     {
       "slug": "x-group",
@@ -2120,96 +2132,102 @@ export const profile: Profile = {
       "code": "AI-03",
       "name": "Chronicle Eval",
       "discipline": "AI infrastructure",
-      "status": "Private repo · Code staging",
+      "status": "Public · MIT · Green CI",
       "role": "ML systems engineer",
-      "tagline": "Hybrid PostgreSQL retrieval (BM25 tsvector + pgvector HNSW fused via RRF) paired with a deterministic golden-dataset CI gate measuring Recall@k, MRR and NDCG@10.",
+      "tagline": "Pure Python stdlib golden-dataset JSONL CI regression gate computing macro and per-query Recall@k, MRR, and NDCG@10 deltas with PR-ready Markdown diff reports and eval-gate.yml enforcement.",
       "stack": [
-        "Python",
-        "PostgreSQL",
-        "pgvector",
-        "tsvector",
-        "RRF",
+        "Python 3.10+",
+        "stdlib-only",
+        "JSONL CI Gate",
+        "Recall@k / MRR / NDCG@10",
+        "PR Markdown Diff",
         "GitHub Actions"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/chronicle-eval"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/chronicle-eval",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/chronicle-eval",
         "primaryLanguage": "Python",
-        "note": "Private repository — uploading hybrid RRF SQL & GitHub Actions eval gate"
+        "note": "Public pure-stdlib Python JSONL retrieval CI regression gate, PR Markdown diff reporter, and eval-gate.yml (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Lexical and dense vector searches execute inside a single PostgreSQL query and fuse via Reciprocal Rank Fusion before CI scoring.",
-        "boundaryLabel": "Gate: PR retrieval regression check",
+        "caption": "Exported JSONL retrieval runs are schema-validated for exact query-ID alignment, scored for macro and per-query IR regressions, and emitted as PR Markdown diffs with explicit exit codes.",
+        "boundaryLabel": "Gate: eval-gate.yml JSONL regression check",
         "nodes": [
           {
-            "id": "golden",
-            "label": "Golden Query Set",
-            "detail": "Versioned JSONL truth",
+            "id": "jsonl",
+            "label": "JSONL Exports",
+            "detail": "golden / baseline / candidate",
             "tier": "ingress"
           },
           {
-            "id": "sql",
-            "label": "Hybrid SQL Engine",
-            "detail": "BM25 + pgvector HNSW",
-            "tier": "storage"
-          },
-          {
-            "id": "rrf",
-            "label": "RRF Fusion",
-            "detail": "Rank normalization",
-            "tier": "compute"
+            "id": "schema",
+            "label": "Schema Validator",
+            "detail": "schema.py unique IDs + alignment",
+            "tier": "control"
           },
           {
             "id": "gate",
-            "label": "CI Eval Gate",
-            "detail": "Recall@k / MRR / NDCG",
-            "tier": "control"
+            "label": "IR Metric Gate",
+            "detail": "gate.py Recall@k / MRR / NDCG",
+            "tier": "compute"
+          },
+          {
+            "id": "report",
+            "label": "CLI & PR Diff",
+            "detail": "cli.py exit 0/1/2 + Markdown",
+            "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "golden",
-            "to": "sql",
-            "label": "fixed query batch"
+            "from": "jsonl",
+            "to": "schema",
+            "label": "strict query-set check"
           },
           {
-            "from": "sql",
-            "to": "rrf",
-            "label": "top-N candidates"
-          },
-          {
-            "from": "rrf",
+            "from": "schema",
             "to": "gate",
-            "label": "metric delta report"
+            "label": "validated runs"
+          },
+          {
+            "from": "gate",
+            "to": "report",
+            "label": "eval-gate.yml report"
           }
         ]
       },
-      "problem": "Retrieval pipelines degrade quietly whenever chunk widths, embedding models, or HNSW parameters change. Pure vector search misses exact SKUs and identifiers, while teams without automated golden-set gates rely on anecdotal spot checks.",
-      "architecture": "Combines PostgreSQL GIN tsvector lexical ranking with pgvector HNSW cosine similarity inside unified SQL queries merged using Reciprocal Rank Fusion (RRF). A Python harness runs versioned question-to-passage truth sets in GitHub Actions and emits Recall@{1,5,10}, MRR, and NDCG@10 diffs alongside a pass/fail regression threshold.",
-      "tradeoff": "Maintaining a curated golden evaluation corpus requires domain labeling effort, and running dual retrieval legs increases query CPU slightly. In exchange, ranking changes become empirical and reviewable on pull requests rather than guessed.",
+      "problem": "Retrieval pipelines degrade quietly whenever chunk widths, embedding models, or ranking parameters change. Teams without automated golden-dataset regression gates rely on anecdotal spot checks and merge silent recall drops into production.",
+      "architecture": "Backend-agnostic pure Python 3.10+ stdlib package operating on exported JSONL retrieval runs from any search stack (pgvector, Qdrant, OpenSearch, or local indexes). chronicle_eval/schema.py validates JSONL structure, unique document IDs, and identical query_id sets across golden, baseline, and candidate files; chronicle_eval/gate.py computes macro and per-query Recall@k, MRR, and NDCG@10 against global or per-metric drop thresholds; chronicle_eval/cli.py enforces exit codes 0 (pass), 1 (regression), and 2 (invalid input) while emitting PR-ready Markdown diff tables verified in .github/workflows/eval-gate.yml.",
+      "tradeoff": "Operating on exported JSONL snapshots requires an upstream retrieval export step and curated golden labels, but decouples CI quality gating from live database availability and keeps every PR comparison reproducible.",
       "adr": {
         "code": "ADR-008",
-        "title": "In-database Reciprocal Rank Fusion over separate search clusters",
-        "decision": "Fuse PostgreSQL tsvector and pgvector rankings directly in SQL instead of deploying and synchronizing a separate search cluster.",
-        "consequence": "Eliminates cross-store index drift and operational sprawl while capturing both exact lexical hits and semantic matches."
+        "title": "Backend-agnostic JSONL CI regression gate over database-coupled test harnesses",
+        "decision": "Validate and score exported golden, baseline, and candidate JSONL runs in pure Python stdlib with strict exit codes and PR Markdown diffs.",
+        "consequence": "Works identically across pgvector, Qdrant, OpenSearch, or lexical engines without spinning up database containers inside every CI job."
       },
       "facts": [
         {
-          "label": "Evaluation metrics",
+          "label": "Evaluation & gate controls",
           "items": [
-            "Recall@1, Recall@5, Recall@10",
-            "Mean Reciprocal Rank (MRR)",
-            "NDCG@10 & chunk-strategy comparison",
-            "Groundedness regression diffs in CI"
+            "Strict JSONL schema & query-set alignment validator (chronicle_eval/schema.py)",
+            "Macro & per-query Recall@k, MRR, and NDCG@10 regression gate (chronicle_eval/gate.py)",
+            "CLI exit codes (0 pass / 1 regression / 2 invalid input) + Markdown PR diff (cli.py)",
+            "GitHub Actions eval-gate.yml workflow exercising pass & regression fixtures"
           ]
         },
         {
-          "label": "Repository stage",
-          "text": "Private staging repository. SQL migrations, benchmark corpus schema, and CI workflow are staged for upload."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI (eval-gate.yml) running python3 -m unittest discover -v, chronicle_eval.demo, and CLI checks over golden, baseline, pass, and regression fixtures."
         }
       ],
-      "scopeNote": "Private repository staged for upload. Metrics evaluate fixed domain test sets; scores are dataset-specific and not presented as universal model benchmarks."
+      "scopeNote": "Public MIT repository (pure Python 3.10+ standard library, zero external dependencies). Operates strictly on exported JSONL retrieval files; live database indexing and query execution (pgvector, Qdrant, OpenSearch) are external to this package, and fixture scores are illustrative rather than universal model benchmarks."
     },
     {
       "slug": "kebab-lab",
@@ -3059,203 +3077,209 @@ export const profile: Profile = {
       "code": "LAB-01",
       "name": "Control Plane Lab",
       "discipline": "AI infrastructure",
-      "status": "Live reference implementation",
+      "status": "Public · MIT · Green CI",
       "live": true,
       "role": "Designer & engineer",
-      "tagline": "Deterministic reference implementation of the policy, retrieval, security and ledger core behind the Cognify workbench, with unit tests.",
+      "tagline": "Zero-dependency Node.js v24 TypeScript deterministic reference engines behind the live workbench: scoped policy evaluation, cosine retrieval gating, static input screening, and integer-tick double-entry order matching.",
       "stack": [
         "TypeScript",
-        "Vitest",
-        "Cosine similarity",
-        "Policy evaluation",
-        "Next.js"
+        "Node.js 24 (zero-dep)",
+        "Policy Engine",
+        "Cosine Retrieval",
+        "Static Input Guard",
+        "Double-Entry Matcher"
       ],
       "links": [
         {
           "label": "Open the live workbench",
           "href": "https://portfolio-m-black.vercel.app/#lab"
+        },
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/control-plane-lab"
         }
       ],
       "repo": {
         "slug": "mueezahmed455/control-plane-lab",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/control-plane-lab",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node TS deterministic policy, cosine retrieval, static input guard, and double-entry matcher engines (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Keep policy, retrieval and ledger semantics in dependency-free TypeScript, with the interface as a consumer rather than the source of truth.",
-        "boundaryLabel": "ADR-008: AI infrastructure",
+        "caption": "Four standalone zero-dependency TypeScript engines isolate defensive static input screening, SHA-256-hashed policy evaluation, thresholded cosine retrieval, and integer-tick double-entry order matching.",
+        "boundaryLabel": "Core: 4 zero-dep deterministic TS engines",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "TypeScript",
+            "id": "guard",
+            "label": "Static Input Guard",
+            "detail": "src/guard.ts injection / SSRF / path",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "Vitest",
+            "id": "policy",
+            "label": "Policy Evaluator",
+            "detail": "src/policy.ts ALLOW/APPROVAL/DENY",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Cosine similarity",
+            "id": "retrieval",
+            "label": "Cosine Retrieval",
+            "detail": "src/retrieval.ts threshold + topK",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Policy evaluation",
+            "id": "matcher",
+            "label": "Double-Entry Matcher",
+            "detail": "src/matcher.ts Σ debits == Σ credits",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "guard",
+            "to": "policy",
+            "label": "screened request"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "policy",
+            "to": "retrieval",
+            "label": "authorized query"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "policy",
+            "to": "matcher",
+            "label": "approved order"
           }
         ]
       },
       "problem": "Agent and retrieval demos often hide the decision boundary inside prompts or framework code. This lab isolates the semantics: who is acting, which tool is called, whether policy allows it, which documents clear a similarity gate, and how a ledger remains balanced after a fill.",
-      "architecture": "Pure TypeScript functions evaluate scoped agent policy, compute cosine similarity over illustrative vectors, apply an explicit threshold, scan payloads for OWASP-style injection and exfiltration signatures, and match limit orders against a resting book with double-entry journal entries. The React workbench is a thin client; Vitest covers allow, deny and approval decisions, threshold pruning, blocked payloads and the zero-sum invariant.",
+      "architecture": "Standalone zero-dependency Node.js v24 native TypeScript package shipping four pure engines tested with node:test: src/policy.ts (ALLOW / REQUIRE_APPROVAL / DENY evaluation with role checks, required scopes, exact string/numeric bounds, SHA-256 policy hash, and deny-by-default fallback), src/retrieval.ts (cosine similarity with strict dimension, finite-value, and zero-norm guards plus deterministic threshold pruning and topK ranking), src/guard.ts (defensive static screening for prompt injection, hidden comment directives, SSRF literals, secret exfiltration, and path traversal), and src/matcher.ts (price-time integer-tick LIMIT/MARKET order book emitting balanced CASH and BASE double-entry legs verified Σ debits == Σ credits). The companion portfolio site hosts the interactive Next.js workbench UI separately.",
       "tradeoff": "The core is deliberately pure: no persistence, identity provider, model inference or network calls. It demonstrates decision semantics and testability, not throughput or production governance. A production deployment would need auth, policy storage, immutable audit persistence and provider adapters.",
       "adr": {
         "code": "ADR-036",
         "title": "Pure functions before platform adapters",
-        "decision": "Keep policy, retrieval and ledger semantics in dependency-free TypeScript, with the interface as a consumer rather than the source of truth.",
-        "consequence": "The behaviour is deterministic and easy to test, but every production integration has to be added as an explicit adapter instead of arriving through a framework."
+        "decision": "Keep policy, retrieval, input screening and ledger semantics in zero-dependency TypeScript, with the browser UI as a separate consumer rather than the source of truth.",
+        "consequence": "Behaviour is deterministic and directly testable via node:test, while every production integration arrives explicitly as an adapter."
       },
       "facts": [
         {
-          "label": "Engines",
+          "label": "Deterministic engines",
           "items": [
-            "Scoped agent policy decisions",
-            "Cosine retrieval with an explicit threshold",
-            "OWASP-style payload analysis",
-            "Price-time order matching and double-entry journal"
+            "Scoped policy evaluator with SHA-256 hash & deny-by-default fallback (src/policy.ts)",
+            "Cosine retrieval with finite/dimension/zero-norm checks & topK pruning (src/retrieval.ts)",
+            "Defensive static input screener for injection, SSRF, secrets & traversal (src/guard.ts)",
+            "Integer-tick order book emitting balanced double-entry CASH/BASE legs (src/matcher.ts)"
           ]
         },
         {
-          "label": "Verification & boundary",
-          "items": [
-            "10 Vitest cases over the engine",
-            "Deterministic illustrative inputs",
-            "No model calls or persistence",
-            "No production identity or audit store"
-          ]
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running node --test and src/demo.ts over all four engines; companion interactive UI live at portfolio-m-black.vercel.app/#lab."
         }
       ],
-      "scopeNote": "A reference implementation embedded in this portfolio, not a production governance product. Vectors and payloads are illustrative; no accuracy, latency or benchmark claim is made."
+      "scopeNote": "Public MIT repository (zero-dependency Node.js v24 native TypeScript). Standalone engine package tested with node:test; the portfolio site hosts the interactive Next.js UI separately. Static guard is defensive screening only — pair with runtime isolation and egress controls."
     },
     {
       "slug": "multitenant-saas-starter",
       "code": "ARC-01",
       "name": "Multi-Tenant SaaS Starter with RLS",
       "discipline": "Backend engineering",
-      "status": "Verified build (private)",
+      "status": "Public · MIT · Green CI",
       "role": "Lead backend engineer",
-      "tagline": "Multi-tenant SaaS foundation with row-level security isolation, role-based access, audit logging, and automated cross-tenant security verification.",
+      "tagline": "Zero-dependency Node.js v24 TypeScript multi-tenant authorization core (default-deny RBAC, TenantScopedStore, immutable audit log) paired with a companion PostgreSQL FORCE ROW LEVEL SECURITY migration.",
       "stack": [
-        "Next.js App Router",
-        "PostgreSQL",
-        "Row-Level Security (RLS)",
-        "Drizzle ORM",
-        "Auth.js",
-        "Stripe",
-        "k6"
+        "TypeScript",
+        "Node.js 24 (zero-dep)",
+        "RBAC Matrix",
+        "TenantScopedStore",
+        "PostgreSQL FORCE RLS",
+        "Append-Only Audit"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/multitenant-saas-starter"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/multitenant-saas-starter",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/multitenant-saas-starter",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node TS RBAC + TenantScopedStore and companion PostgreSQL FORCE RLS SQL migration (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Enforce tenant data isolation directly at the PostgreSQL engine level using RLS policies rather than relying on application code ORM filters.",
-        "boundaryLabel": "ADR-012: Backend engineering",
+        "caption": "Every operation requires a valid TenantContext checked against a default-deny RBAC matrix before touching tenant-partitioned state, mirrored by a companion PostgreSQL FORCE RLS migration.",
+        "boundaryLabel": "Isolation: TenantContext + FORCE RLS SQL",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "Next.js App Router",
+            "id": "ctx",
+            "label": "TenantContext",
+            "detail": "tenantId + userId + role",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "PostgreSQL",
+            "id": "rbac",
+            "label": "RBAC Policy Gate",
+            "detail": "src/rbac.ts default-deny + escalation guard",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Row-Level Security (RLS)",
+            "id": "store",
+            "label": "TenantScopedStore",
+            "detail": "src/store.ts isolated partitions + audit",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Drizzle ORM",
+            "id": "rls",
+            "label": "Postgres FORCE RLS",
+            "detail": "sql/001_rls.sql app.tenant_id + triggers",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "ctx",
+            "to": "rbac",
+            "label": "fail-closed context"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
-          },
-          {
-            "from": "run",
+            "from": "rbac",
             "to": "store",
-            "label": "commit / log"
+            "label": "authorized op"
+          },
+          {
+            "from": "store",
+            "to": "rls",
+            "label": "companion SQL policy"
           }
         ]
       },
-      "problem": "In multi-tenant SaaS platforms, application-level filtering where clauses are prone to human developer oversight, creating severe risks of cross-tenant data leaks. True enterprise tenant isolation requires database-level policies that enforce isolation regardless of application-level bugs.",
-      "architecture": "PostgreSQL native Row-Level Security (RLS) policies bound to session context via SET LOCAL app.current_tenant_id. Built on Next.js App Router and Drizzle ORM, with Auth.js managing JWT session claims and role-based access control. An append-only audit log records tenant mutations, and Stripe test-mode manages subscription tiers.",
-      "tradeoff": "Database-enforced RLS introduces a small overhead on connection checkout to set session variables, and requires careful transaction wrapping when executing pooled database connections across tenant boundaries.",
+      "problem": "In multi-tenant SaaS platforms, application-level filtering where clauses are prone to human developer oversight, creating severe risks of cross-tenant data leaks. True enterprise tenant isolation requires fail-closed tenant boundaries paired with database-level RLS policies that hold regardless of application bugs.",
+      "architecture": "Zero-dependency Node.js v24 TypeScript reference pairing an in-process isolation core with a companion PostgreSQL RLS migration: src/rbac.ts enforces a default-deny owner/admin/member/viewer matrix that rejects unknown roles, prototype keys, privilege escalation (admins cannot assign or demote owners), and last-owner removal; src/store.ts requires a valid TenantContext on every operation, partitions records and memberships by tenantId, returns frozen snapshots, and records every allow/deny decision in a per-tenant audit log; sql/001_rls.sql defines ENABLE and FORCE ROW LEVEL SECURITY keyed on current_setting('app.tenant_id', true)::uuid, tenant-scoped composite foreign keys, and append-only audit_logs triggers.",
+      "tradeoff": "Failing closed on every operation and enforcing FORCE ROW LEVEL SECURITY adds explicit transaction-scoped session setup (SET LOCAL app.tenant_id under a NOSUPERUSER NOBYPASSRLS role), in exchange for structural cross-tenant isolation.",
       "adr": {
         "code": "ADR-037",
-        "title": "Database-enforced Row-Level Security over application query filtering",
-        "decision": "Enforce tenant data isolation directly at the PostgreSQL engine level using RLS policies rather than relying on application code ORM filters.",
-        "consequence": "Eliminates cross-tenant data leakage risks by default; requires explicit session context configuration on every checked-out database connection."
+        "title": "Fail-closed TenantContext RBAC paired with PostgreSQL FORCE RLS",
+        "decision": "Require validated TenantContext on every store operation and ship a companion PostgreSQL FORCE ROW LEVEL SECURITY migration with append-only audit triggers rather than ad-hoc ORM where-clauses.",
+        "consequence": "Eliminates accidental cross-tenant leakage by default; production adapters must derive TenantContext strictly from verified server sessions."
       },
       "facts": [
         {
           "label": "Isolation & security primitives",
           "items": [
-            "PostgreSQL Row-Level Security policies",
-            "Tenant context injection on pooled connections",
-            "Auth.js session claims with RBAC",
-            "Append-only audit trail for tenant mutations"
+            "Default-deny RBAC matrix blocking escalation & last-owner removal (src/rbac.ts)",
+            "Fail-closed TenantScopedStore with frozen snapshots & per-tenant audit log (src/store.ts)",
+            "Companion sql/001_rls.sql with FORCE ROW LEVEL SECURITY & composite tenant FKs",
+            "Append-only triggers blocking UPDATE, DELETE, and TRUNCATE on audit_logs"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Automated test suite asserting tenant A can never query tenant B records even under raw SQL injection, paired with k6 load test results proving steady-state performance."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running node --test across cross-tenant isolation, privilege-escalation, and fail-closed context suites plus src/demo.ts."
         }
       ],
-      "scopeNote": "Private engineering build and reference architecture. Verified by comprehensive automated cross-tenant isolation test suites and k6 load tests; available on request for technical review."
+      "scopeNote": "Public MIT repository (zero-dependency Node.js v24 native TypeScript plus companion PostgreSQL RLS SQL). Next.js UI, live PostgreSQL/Drizzle runtime wiring, authentication/session provider, and Stripe billing are out-of-scope future adapters."
     },
     {
       "slug": "rag-eval-harness",
@@ -3356,290 +3380,308 @@ export const profile: Profile = {
     {
       "slug": "realtime-ops-dashboard",
       "code": "OPS-01",
-      "name": "Real-Time Operations Dashboard",
+      "name": "Real-Time Operations Dashboard Core",
       "discipline": "Product engineering",
-      "status": "Verified build",
+      "status": "Public · MIT · Green CI",
       "role": "Full-stack engineer",
-      "tagline": "Real-time operations dashboard with Redis pub/sub fan-out, optimistic state updates, and resilient reconnection handling.",
+      "tagline": "Zero-dependency Node.js v24 TypeScript headless real-time operations core: topic EventBroker with Last-Event-ID ring replay and eviction gap detection, OptimisticStore rollback, and jittered ReconnectController.",
       "stack": [
-        "Next.js",
-        "React",
         "TypeScript",
-        "Redis Pub/Sub",
-        "Server-Sent Events / WebSockets",
-        "Tailwind CSS"
+        "Node.js 24 (zero-dep)",
+        "EventBroker + SSE",
+        "Last-Event-ID Replay",
+        "OptimisticStore",
+        "Jittered Backoff"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/realtime-ops-dashboard"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/realtime-ops-dashboard",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/realtime-ops-dashboard",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node TS headless EventBroker, Last-Event-ID SSE replay, OptimisticStore rollback, and ReconnectController (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Stream real-time operational events using Redis pub/sub channels and Server-Sent Events with client-side reconnection buffers.",
-        "boundaryLabel": "ADR-015: Product engineering",
+        "caption": "Headless EventBroker buffers per-topic SSE frames with exact eviction gap detection while the ReconnectController resumes via Last-Event-ID and OptimisticStore reconciles acks or rolls back rejects.",
+        "boundaryLabel": "Resilience: Last-Event-ID gap check + rollback",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "Next.js",
+            "id": "broker",
+            "label": "Topic EventBroker",
+            "detail": "src/broker.ts ring buffer + formatSSE",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "React",
+            "id": "reconnect",
+            "label": "Reconnect FSM",
+            "detail": "src/reconnect.ts jittered backoff",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "TypeScript",
+            "id": "opt",
+            "label": "OptimisticStore<T>",
+            "detail": "src/optimistic.ts ack / reject replay",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Redis Pub/Sub",
+            "id": "replay",
+            "label": "Replay & Gap Check",
+            "detail": "replayFrom(topic, lastEventId)",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "broker",
+            "to": "replay",
+            "label": "monotonic event ID"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "reconnect",
+            "to": "replay",
+            "label": "Last-Event-ID resume"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "replay",
+            "to": "opt",
+            "label": "ack / reject reconcile"
           }
         ]
       },
       "problem": "Operational staff managing fast-moving order queues and live dispatches suffer when dashboards rely on periodic polling, which wastes server bandwidth, introduces stale state, and fails silently during intermittent network drops.",
-      "architecture": "Node/Next.js backend with Redis Pub/Sub coordinating event fan-out across server instances. Front-end subscribes via resilient Server-Sent Events / WebSockets with automatic exponential backoff reconnection, optimistic UI updates, and conflict reconciliation against server state.",
-      "tradeoff": "Maintains persistent server connections and event broadcast infrastructure, trading minor server memory footprint for instant client synchronization and zero polling noise.",
+      "architecture": "Headless zero-dependency Node.js v24 TypeScript core cleanly separating stream delivery, reconnection, and optimistic UI state: src/broker.ts implements EventBroker (topic pub/sub, monotonic event IDs, bounded per-topic ring buffer, formatSSE, and replayFrom(topic, lastEventId) setting gap = true only when unread events were evicted); src/optimistic.ts provides OptimisticStore<T> applying local mutations, reconciling ack(txId, serverState?), and rolling back reject(txId) while replaying remaining pending mutations over confirmed state; src/reconnect.ts implements a connected -> reconnecting -> disconnected FSM with bounded exponential backoff and injectable RNG for deterministic jitter.",
+      "tradeoff": "Bounded per-topic replay buffers cap server memory at the cost of signalling a full resync (gap = true) when disconnected clients fall behind the ring horizon, eliminating silent missed updates.",
       "adr": {
         "code": "ADR-040",
-        "title": "Redis pub/sub fan-out with SSE over high-frequency polling",
-        "decision": "Stream real-time operational events using Redis pub/sub channels and Server-Sent Events with client-side reconnection buffers.",
-        "consequence": "Reduces database read pressure by 95% while delivering sub-100ms state updates to all active operator screens."
+        "title": "Bounded Last-Event-ID SSE replay and deterministic optimistic rollback over polling",
+        "decision": "Buffer recent per-topic SSE events with explicit eviction gap detection and reconcile optimistic client mutations against server ack/reject responses.",
+        "consequence": "Clients resume cleanly across brief drops without polling storms and recover deterministically from server rejections or ring evictions."
       },
       "facts": [
         {
-          "label": "Core systems",
+          "label": "Headless real-time core",
           "items": [
-            "Redis pub/sub horizontal fan-out",
-            "Optimistic UI state transitions",
-            "Reconnection with missed-event replay",
-            "Live operator presence and job locking"
+            "EventBroker with bounded ring buffer, formatSSE & exact eviction gap flag (src/broker.ts)",
+            "OptimisticStore<T> with local apply, server ack & reject rollback + replay (src/optimistic.ts)",
+            "ReconnectController FSM with bounded exponential backoff & injectable jitter RNG (src/reconnect.ts)",
+            "Runnable walkthrough covering replay, gap detection, rollback & backoff (src/demo.ts)"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Demonstrated multi-browser concurrent update recording with disconnection/reconnection recovery tests covering missed-event replay."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running node --test across broker replay/gap detection, optimistic rollback, and deterministic reconnect suites plus src/demo.ts."
         }
       ],
-      "scopeNote": "Production-ready operations dashboard architecture. Tested for high-concurrency event broadcasting and automatic client reconnection recovery."
+      "scopeNote": "Public MIT repository (zero-dependency Node.js v24 native TypeScript). Implements the headless real-time event broker, SSE replay buffer, optimistic state store, and reconnect controller; Next.js UI and Redis Pub/Sub backend are planned future adapters."
     },
     {
       "slug": "stripe-connect-marketplace",
       "code": "PAY-01",
       "name": "Stripe Connect Marketplace",
       "discipline": "Automation & commerce",
-      "status": "Verified commerce platform",
+      "status": "Public · MIT · Green CI",
       "role": "Payments engineer",
-      "tagline": "Marketplace payment and payout system with connected accounts, signature verification, and idempotent webhook reconciliation.",
+      "tagline": "Zero-dependency Node.js v24 TypeScript marketplace payment primitives: Stripe-Signature HMAC verification with key rotation, BigInt exact-penny splits and refund proration, and connected-account onboarding FSM.",
       "stack": [
-        "Node.js",
         "TypeScript",
-        "Stripe Connect API",
-        "PostgreSQL",
-        "Idempotency state machine",
-        "Vitest"
+        "Node.js 24 (zero-dep)",
+        "Stripe HMAC-SHA256",
+        "BigInt Minor Units",
+        "Onboarding FSM",
+        "Idempotent Webhooks"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/stripe-connect-marketplace"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/stripe-connect-marketplace",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/stripe-connect-marketplace",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node TS Stripe HMAC verifier with key rotation, BigInt exact-penny splits, and onboarding FSM (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Store and lock Stripe event IDs inside database transactions before triggering downstream fulfilment or transfer logic.",
-        "boundaryLabel": "ADR-016: Automation & commerce",
+        "caption": "Incoming Stripe-Signature webhooks pass multi-v1 HMAC and replay-window checks before BigInt exact-penny splitting, SHA-256 event deduplication, and active-account payout gating.",
+        "boundaryLabel": "Invariant: platformNet + sellerPayout + processorFee === gross",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "Node.js",
+            "id": "webhook",
+            "label": "Stripe Webhook",
+            "detail": "Stripe-Signature t=,v1= raw body",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "TypeScript",
+            "id": "hmac",
+            "label": "HMAC & Replay Gate",
+            "detail": "src/webhook.ts timingSafeEqual + rotation",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Stripe Connect API",
+            "id": "split",
+            "label": "BigInt Split Engine",
+            "detail": "src/split.ts half-up bps + proration",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "PostgreSQL",
+            "id": "fsm",
+            "label": "Marketplace & FSM",
+            "detail": "src/marketplace.ts payout gate + dedup",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "webhook",
+            "to": "hmac",
+            "label": "multi-v1 + skew check"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "hmac",
+            "to": "split",
+            "label": "event.id + SHA-256"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "split",
+            "to": "fsm",
+            "label": "exact penny ledger"
           }
         ]
       },
-      "problem": "Marketplace commerce requires splitting payments between sellers and platform fees, while webhook delivery guarantees at-least-once delivery. Network retries and out-of-order webhooks risk double-crediting merchants or shipping orders twice.",
-      "architecture": "Stripe Connect platform architecture integrating Custom and Express accounts with destination charges. Route handlers verify Stripe cryptographic signatures, store incoming event IDs in an atomic PostgreSQL transaction ledger, and process events with strict idempotency guards.",
-      "tradeoff": "Atomic event deduplication and database transactions add a write step per webhook, but guarantee absolute correctness in financial balances.",
+      "problem": "Marketplace commerce requires splitting payments between sellers and platform fees, while webhook delivery guarantees at-least-once delivery. Network retries, key rotations, floating-point rounding drift, and out-of-order webhooks risk double-crediting merchants or mis-prorating partial refunds.",
+      "architecture": "Zero-dependency Node.js v24 TypeScript core cleanly separating cryptographic verification, exact integer split math, and onboarding/payout state: src/webhook.ts signs and verifies Stripe-Signature headers (t=<unix>,v1=<hmac_sha256_hex> over `${t}.${rawBody}`) using crypto.timingSafeEqual with stale/future timestamp tolerance and multi-v1 key rotation; src/split.ts computes BigInt minor-unit fee splits with half-up basis-point rounding, strict conservation (platformNet + sellerPayout + processorFee === gross), and cumulative partial-refund reversal proration; src/marketplace.ts enforces a connected-account onboarding FSM (pending -> restricted | active -> disabled), idempotent event.id deduplication rejecting conflicting payload SHA-256 hashes, and active-status/balance payout gating.",
+      "tradeoff": "Strict BigInt minor-unit accounting and SHA-256 payload conflict checking add explicit domain types over floating-point math, eliminating partial-refund penny drift and duplicate webhook credits.",
       "adr": {
         "code": "ADR-016",
-        "title": "Atomic event locking and ledger reconciliation",
-        "decision": "Store and lock Stripe event IDs inside database transactions before triggering downstream fulfilment or transfer logic.",
-        "consequence": "Completely prevents duplicate charge captures or merchant double-payouts under concurrent or replayed webhook events."
+        "title": "Exact BigInt minor-unit splits and SHA-256 idempotent webhook reconciliation",
+        "decision": "Verify Stripe-Signature headers with timingSafeEqual and key rotation, compute all splits/refunds in BigInt minor units, and deduplicate webhooks by event.id plus payload SHA-256 hash before crediting balances.",
+        "consequence": "Prevents duplicate merchant payouts, payload-tampering conflicts, and cumulative rounding drift across partial refunds."
       },
       "facts": [
         {
-          "label": "Payment features",
+          "label": "Payment & reconciliation core",
           "items": [
-            "Stripe Connect destination charges",
-            "Automated merchant platform fee splits",
-            "Cryptographic webhook signature validation",
-            "Atomic event deduplication table"
+            "Stripe-Signature HMAC-SHA256 verification with replay window & multi-v1 key rotation (src/webhook.ts)",
+            "BigInt half-up bps splits & cumulative partial-refund proration (src/split.ts)",
+            "Connected-account onboarding FSM & active-account payout gate (src/marketplace.ts)",
+            "Idempotent event.id deduplication rejecting conflicting payload SHA-256 hashes"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Automated test suite replaying duplicated, out-of-order, and delayed webhook payloads, verifying identical single-payout state."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running node --test across signature rotation, replay tolerance, penny conservation, partial-refund proration, and FSM payout suites plus src/demo.ts."
         }
       ],
-      "scopeNote": "Commerce and marketplace payout platform built to banking-grade idempotency standards. Verified with fault-injection and webhook replay suites."
+      "scopeNote": "Public MIT repository (zero-dependency Node.js v24 native TypeScript). Ships cryptographic webhook verification, exact BigInt split/refund accounting, onboarding FSM, and in-memory idempotent reconciliation; live Stripe HTTP API calls and persistent Postgres storage are out-of-scope future adapters."
     },
     {
       "slug": "observability-stack",
       "code": "TEL-01",
-      "name": "Distributed Observability Stack",
+      "name": "Observability Telemetry Core",
       "discipline": "Backend engineering",
-      "status": "Verified architecture",
+      "status": "Public · MIT · Green CI",
       "role": "Systems & DevOps engineer",
-      "tagline": "Distributed tracing, structured logging, and alerting across Next.js, Fastify, and background workers using OpenTelemetry.",
+      "tagline": "Zero-dependency Node.js v24 TypeScript telemetry primitives: strict W3C traceparent spans, secret-redacting JSON logger, Prometheus text exposition histograms, and multi-window SLO burn-rate alerter.",
       "stack": [
-        "OpenTelemetry",
-        "Next.js",
-        "Fastify",
-        "Grafana / Jaeger",
-        "Pino",
-        "Prometheus"
+        "TypeScript",
+        "Node.js 24 (zero-dep)",
+        "W3C traceparent",
+        "Redacting JSON Logger",
+        "Prometheus Exposition",
+        "SLO Burn-Rate"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/observability-stack"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/observability-stack",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/observability-stack",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node TS W3C traceparent tracer, redacting JSON logger, Prometheus metrics, and SLO burn-rate alerter (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Implement standard OpenTelemetry API and W3C context propagation rather than proprietary APM agent libraries.",
-        "boundaryLabel": "ADR-017: Backend engineering",
+        "caption": "W3C traceparent contexts correlate span trees with recursively secret-redacted JSON logs, Prometheus text exposition histograms, and fast/slow multi-window SLO burn-rate alerts.",
+        "boundaryLabel": "Telemetry: W3C traceparent + recursive redaction",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "OpenTelemetry",
+            "id": "trace",
+            "label": "W3C Trace Context",
+            "detail": "src/trace.ts traceparent + spans",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "Next.js",
+            "id": "logger",
+            "label": "Redacting Logger",
+            "detail": "src/logger.ts secret scrubber",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Fastify",
+            "id": "metrics",
+            "label": "Metrics Registry",
+            "detail": "src/metrics.ts Counter + Histogram",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Grafana / Jaeger",
+            "id": "slo",
+            "label": "SLO Burn Alerter",
+            "detail": "src/slo.ts fast 14.4x / slow 6x",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "trace",
+            "to": "logger",
+            "label": "trace_id + span_id"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "trace",
+            "to": "metrics",
+            "label": "duration + error counts"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "metrics",
+            "to": "slo",
+            "label": "burn-rate windows"
           }
         ]
       },
-      "problem": "Microservice and multi-runtime architectures make debugging latency bottlenecks and partial failures nearly impossible without distributed trace context propagated across HTTP boundaries and asynchronous job queues.",
-      "architecture": "OpenTelemetry SDK instrumentation across Next.js edge route handlers, Fastify microservices, and asynchronous background workers. Correlates W3C traceparent headers, exports span traces to Jaeger/Grafana, and outputs structured Pino JSON logs with injected trace and span IDs.",
-      "tradeoff": "Distributed trace propagation increases request payload header size and generates telemetry volume, requiring sampling configuration in high-throughput production paths.",
+      "problem": "Microservice and multi-runtime architectures make debugging latency bottlenecks and partial failures nearly impossible without standard trace context, secret-safe structured logs, histogram quantiles, and error-budget burn alerts.",
+      "architecture": "Zero-dependency Node.js v24 TypeScript telemetry package shipping four composable primitives: src/trace.ts (strict version-00 lowercase-hex W3C traceparent parser/formatter rejecting all-zero IDs, child-context generator, and Span/Tracer tree recorder), src/logger.ts (Pino-style structured JSON logger injecting trace_id/span_id with recursive case-insensitive secret redaction across objects/arrays, circular-reference protection, and Error serialization), src/metrics.ts (Counter, Histogram with cumulative-bucket quantile(p) interpolation, and Prometheus text exposition formatter), and src/slo.ts (multi-window error-budget burn-rate alerter across fast 5m/1h 14.4x page and slow 30m/6h 6x ticket windows).",
+      "tradeoff": "Building vendor-neutral W3C, JSON, and Prometheus primitives in-process keeps the library dependency-free and deterministic, deferring OTLP/HTTP collector transport and dashboard visualization to downstream sinks.",
       "adr": {
         "code": "ADR-017",
-        "title": "OpenTelemetry vendor-neutral instrumentation",
-        "decision": "Implement standard OpenTelemetry API and W3C context propagation rather than proprietary APM agent libraries.",
-        "consequence": "Telemetry pipeline remains portable across Jaeger, Grafana Tempo, Datadog, or cloud providers without altering application code."
+        "title": "Vendor-neutral W3C traceparent and Prometheus exposition primitives",
+        "decision": "Implement standard W3C traceparent propagation, secret-redacting JSON logs, Prometheus text exposition, and multi-window SLO burn rates directly without proprietary APM agents.",
+        "consequence": "Telemetry format stays portable across Prometheus, Jaeger, Grafana Tempo, or cloud collectors without locking application code to an external SDK."
       },
       "facts": [
         {
-          "label": "Telemetry pipeline",
+          "label": "Telemetry primitives",
           "items": [
-            "W3C traceparent header propagation",
-            "End-to-end trace from Next.js -> Fastify -> Worker",
-            "Structured JSON logs with trace correlation",
-            "SLO-based latency and error alert rules"
+            "Strict W3C traceparent parser/formatter & Tracer span tree (src/trace.ts)",
+            "Structured JSON logger with recursive secret redaction & cycle safety (src/logger.ts)",
+            "Prometheus text Counter/Histogram with interpolated quantile(p) (src/metrics.ts)",
+            "Multi-window SLO burn-rate alerter (14.4x page / 6x ticket) (src/slo.ts)"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Verified end-to-end distributed trace spans connecting web requests, REST API execution, and queue processing with latency breakdown."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running node --test across W3C trace validation, recursive secret redaction, Prometheus exposition, and SLO burn-rate suites plus src/demo.ts."
         }
       ],
-      "scopeNote": "Distributed tracing and observability framework across heterogeneous Node.js runtimes. Complete with dashboards and alert configurations."
+      "scopeNote": "Public MIT repository (zero-dependency Node.js v24 native TypeScript). Ships the in-process telemetry primitives, Prometheus text formatter, and SLO burn-rate evaluator; Grafana dashboards, Jaeger storage, and OTLP/HTTP collector sinks are intentionally out-of-scope future transport adapters."
     },
     {
       "slug": "infra-preview-envs",
@@ -4129,291 +4171,308 @@ export const profile: Profile = {
     {
       "slug": "developer-cli-tool",
       "code": "CLI-01",
-      "name": "Developer CLI Tool",
+      "name": "Developer CLI Tool (devctl)",
       "discipline": "Product engineering",
-      "status": "Published npm package",
+      "status": "Public · MIT · Green CI",
       "role": "Tooling & CLI engineer",
-      "tagline": "TypeScript command-line developer tool with subcommands, configuration management, colored interactive output, and shell completions.",
+      "tagline": "Zero-dependency Node.js v24 TypeScript CLI framework and runnable devctl utility: strict argument parser, layered config loader, NO_COLOR ANSI helper, and single-source bash/zsh/fish completions.",
       "stack": [
         "TypeScript",
-        "Node.js",
-        "Commander.js / Clipanion",
-        "Chalk",
-        "npm",
-        "GitHub Actions"
+        "Node.js 24 (zero-dep)",
+        "Strict Arg Parser",
+        "Layered Config",
+        "NO_COLOR ANSI",
+        "bash/zsh/fish Completions"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/developer-cli-tool"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/developer-cli-tool",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/developer-cli-tool",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node TS CLI framework (devctl) with strict parser, layered config, and bash/zsh/fish completions (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Bundle TypeScript source into a single minified executable script with built-in shell completion generation.",
-        "boundaryLabel": "ADR-024: Product engineering",
+        "caption": "A single declarative CLI_SPEC drives strict argument parsing, layered defaults/rc/env/CLI configuration validation, NO_COLOR-aware ANSI formatting, and bash/zsh/fish completion generation.",
+        "boundaryLabel": "Zero deps: Node 24 stdlib + single CliSpec",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "TypeScript",
+            "id": "argv",
+            "label": "CLI Entrypoint",
+            "detail": "src/cli.ts devctl subcommands",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "Node.js",
+            "id": "parser",
+            "label": "Strict Arg Parser",
+            "detail": "src/parser.ts flags, types, choices",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Commander.js / Clipanion",
+            "id": "config",
+            "label": "Layered Config",
+            "detail": "src/config.ts defaults < rc < env < flags",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Chalk",
+            "id": "out",
+            "label": "Color & Completions",
+            "detail": "src/color.ts + src/completions.ts",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "argv",
+            "to": "parser",
+            "label": "raw argv + CliSpec"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "parser",
+            "to": "config",
+            "label": "validated flags"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "config",
+            "to": "out",
+            "label": "NO_COLOR + bash/zsh/fish"
           }
         ]
       },
-      "problem": "Developer workflows often stall due to repetitive manual terminal commands, inconsistent team configuration files, and lack of automated validation across development environments.",
-      "architecture": "Modern TypeScript CLI published to npm. Features structured subcommand routing, config file discovery (YAML/JSON), terminal styling with accessible color fallbacks, automated shell completion generation (zsh/bash/fish), and a GitHub Actions release pipeline triggered on semantic version tags.",
-      "tradeoff": "Compiling TypeScript to bundled, fast-launching standalone JavaScript with zero startup lag requires careful dependency tree-shaking.",
+      "problem": "Developer workflows often stall due to repetitive manual terminal commands, inconsistent team configuration files, and bloated CLI wrappers whose shell completions drift away from actual subcommand flags.",
+      "architecture": "Dependency-free Node.js v24 native TypeScript CLI framework using only Node standard-library modules (node:fs, node:path, node:url, node:child_process, node:test). src/parser.ts parses subcommands, --flag=value, --flag value, short flags, boolean bundles, -- separators, and required/type/choice constraints; src/config.ts merges defaults < .devctlrc.json < env vars < CLI flags with explicit JSON error reporting; src/color.ts honors NO_COLOR, FORCE_COLOR, and isTTY; src/completions.ts generates bash, zsh, and fish scripts directly from CLI_SPEC; src/cli.ts exposes the runnable devctl tool.",
+      "tradeoff": "Building a minimal framework tailored to devctl without Commander, Chalk, async plugin middleware, or YAML loaders eliminates npm install and dependency bloat at the cost of keeping configuration JSON-only.",
       "adr": {
         "code": "ADR-024",
-        "title": "Standalone bundled CLI distribution with automated completions",
-        "decision": "Bundle TypeScript source into a single minified executable script with built-in shell completion generation.",
-        "consequence": "Ensures sub-50ms cold-start execution times across platforms without requiring global dependencies."
+        "title": "Single-source declarative CliSpec over third-party CLI frameworks",
+        "decision": "Drive parsing, help output, and bash/zsh/fish completion generation from one typed CliSpec on Node.js v24 native TypeScript with zero npm dependencies.",
+        "consequence": "Completions and help text never drift from flag definitions, and the CLI runs directly on Node 24 without a build or dependency tree."
       },
       "facts": [
         {
-          "label": "CLI features",
+          "label": "CLI modules",
           "items": [
-            "Hierarchical subcommands with argument parsing",
-            "Configuration file discovery with validation",
-            "Automated shell completion scripts (zsh/bash)",
-            "Automated GitHub Actions CI/CD npm publishing"
+            "Strict subcommand, flag-bundle, type & choice parser (src/parser.ts)",
+            "Layered defaults < .devctlrc.json < env < CLI config loader (src/config.ts)",
+            "NO_COLOR / FORCE_COLOR / isTTY ANSI helper (src/color.ts)",
+            "Single-source bash, zsh, and fish completion generators (src/completions.ts)"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Packaged npm distribution with detailed README, automated command unit tests, and semantic tag release workflow."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running node --test unit and end-to-end devctl CLI suites plus demo execution with zero external packages."
         }
       ],
-      "scopeNote": "Developer productivity command-line tool. Built and automated with continuous testing and semantic release pipelines."
+      "scopeNote": "Public MIT repository (zero-dependency Node.js v24 native TypeScript). Ships the standalone devctl framework and utility; no Commander, Chalk, async plugin middleware, YAML loader, or npm registry package publication is claimed."
     },
     {
       "slug": "accessible-design-system",
       "code": "DS-01",
-      "name": "Accessible UI Design System",
+      "name": "Accessible Design System Core",
       "discipline": "Product engineering",
-      "status": "Verified component library",
+      "status": "Public · MIT · Green CI",
       "role": "Frontend systems engineer",
-      "tagline": "Accessible React component library with Radix primitives, Tailwind design tokens, Storybook documentation, and automated axe testing.",
+      "tagline": "Zero-dependency Node.js v24 TypeScript accessibility core: exact WCAG 2.1 relative-luminance contrast engine, 42/42 AA-verified light/dark semantic tokens, CSS variable emitter, and roving-tabindex / focus-trap state machines.",
       "stack": [
-        "React",
         "TypeScript",
-        "Radix UI",
-        "Tailwind CSS",
-        "Storybook",
-        "axe-core",
-        "Playwright"
+        "Node.js 24 (zero-dep)",
+        "WCAG 2.1 Luminance",
+        "42/42 AA Tokens",
+        "CSS Custom Properties",
+        "Roving Tabindex / Focus Trap"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/accessible-design-system"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/accessible-design-system",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/accessible-design-system",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node TS WCAG 2.1 contrast engine, 42/42 AA tokens, CSS emitter, and roving-tabindex/focus-trap core (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Build component foundations on Radix UI primitives to ensure battle-tested ARIA compliance, applying custom design tokens via Tailwind.",
-        "boundaryLabel": "ADR-025: Product engineering",
+        "caption": "Semantic light/dark color palettes are audited against exact WCAG 2.1 sRGB luminance math (42/42 AA pairs) alongside headless roving-tabindex, focus-trap, and accessible-name ARIA helpers.",
+        "boundaryLabel": "Gate: exact WCAG 2.1 luminance + ARIA names",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "React",
+            "id": "tokens",
+            "label": "Semantic Tokens",
+            "detail": "src/tokens.ts light/dark + scales",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "TypeScript",
+            "id": "contrast",
+            "label": "WCAG 2.1 Engine",
+            "detail": "src/contrast.ts sRGB luminance + AA/AAA",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Radix UI",
+            "id": "a11y",
+            "label": "ARIA State Machines",
+            "detail": "src/a11y.ts roving tabindex + focus trap",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Tailwind CSS",
+            "id": "emit",
+            "label": "CSS & HTML Output",
+            "detail": "emitCssVariables + ARIA snippets",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "tokens",
+            "to": "contrast",
+            "label": "42/42 AA pair audit"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "tokens",
+            "to": "emit",
+            "label": "--ds-* CSS vars"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "a11y",
+            "to": "emit",
+            "label": "named button/dialog HTML"
           }
         ]
       },
-      "problem": "Fast-moving engineering teams build inconsistent, inaccessible user interfaces that fail WCAG standards, break keyboard navigation, and degrade screen-reader experiences.",
-      "architecture": "Comprehensive design system engineered around headless Radix UI accessible primitives and Tailwind CSS design tokens. Features full ARIA semantics, keyboard focus traps, Storybook documentation with component state variants, and automated axe-core accessibility regression tests in CI.",
-      "tradeoff": "Strict adherence to WCAG 2.1 AA accessibility guidelines requires upfront design constraints for contrast and focus states, but ensures universal usability.",
+      "problem": "Fast-moving engineering teams build inconsistent, inaccessible user interfaces whose color pairs silently fail WCAG contrast floors, lose keyboard focus inside dialogs, or ship unlabeled icon-only buttons.",
+      "architecture": "Framework-agnostic zero-dependency Node.js v24 TypeScript core shipping three verified modules: src/contrast.ts (#RGB/#RRGGBB parser, sRGB linearization, exact relative-luminance contrast ratio (L1 + 0.05) / (L2 + 0.05), and AA/AAA normal & large checks), src/tokens.ts (light and dark semantic palettes, spacing/radius/typography scales, emitCssVariables() emitting --ds-* custom properties, and auditTokenContrast() auditing all 42 light+dark pairs against WCAG AA), and src/a11y.ts (rovingTabindexStep(), focusTrapStep(), renderAriaProps() enforcing required accessible names on icon-only buttons and dialogs, plus renderButtonHtml() and renderDialogHtml()).",
+      "tradeoff": "Isolating contrast math, token palettes, and ARIA keyboard state machines in a pure TypeScript core leaves React/DOM bindings to consumer wrappers, in exchange for deterministic, framework-agnostic unit verification.",
       "adr": {
         "code": "ADR-025",
-        "title": "Headless unstyled primitives with tokenized Tailwind styling",
-        "decision": "Build component foundations on Radix UI primitives to ensure battle-tested ARIA compliance, applying custom design tokens via Tailwind.",
-        "consequence": "Guarantees 100% keyboard accessibility and screen-reader support while allowing full visual flexibility."
+        "title": "Framework-agnostic WCAG 2.1 contrast and ARIA state core over UI-library lock-in",
+        "decision": "Verify all token contrast pairs with exact sRGB relative-luminance math and implement roving tabindex, focus trapping, and accessible-name guards as pure TypeScript functions.",
+        "consequence": "Every theme pair (42/42 AA) and keyboard transition is enforced in fast unit tests without requiring a browser runtime or third-party UI library."
       },
       "facts": [
         {
-          "label": "Design system components",
+          "label": "Accessibility & token core",
           "items": [
-            "Headless Radix UI keyboard-navigable primitives",
-            "Tailwind CSS design token system",
-            "Interactive Storybook documentation catalog",
-            "Automated axe accessibility test integration in CI"
+            "Exact WCAG 2.1 sRGB relative-luminance contrast engine (AA/AAA normal & large)",
+            "42/42 AA-passing light & dark semantic token pairs + --ds-* CSS emitter (src/tokens.ts)",
+            "Headless rovingTabindexStep() & focusTrapStep() keyboard state machines (src/a11y.ts)",
+            "renderAriaProps() enforcing required accessible names on icon-only buttons & dialogs"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Documented Storybook catalog, zero-violation axe accessibility test reports in CI, and 100 Lighthouse performance/accessibility scores."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running node --test verifying WCAG luminance ratios, 42/42 AA token compliance, focus-trap cycling, and ARIA name guards plus src/demo.ts."
         }
       ],
-      "scopeNote": "Accessible frontend design system. Verified by automated CI accessibility scanners and compliance test suites."
+      "scopeNote": "Public MIT repository (zero-dependency Node.js v24 native TypeScript). Ships the framework-agnostic WCAG 2.1 contrast engine, semantic tokens, CSS custom-property emitter, and ARIA keyboard state machines; React, Radix, Storybook, Playwright, and axe-core integrations are intentionally out of scope."
     },
     {
       "slug": "realtime-collaborative-editor",
       "code": "COL-01",
-      "name": "Real-Time Collaborative Editor",
+      "name": "Real-Time Collaborative Editor Core",
       "discipline": "Product engineering",
-      "status": "Verified CRDT editor",
+      "status": "Public · MIT · Green CI",
       "role": "Full-stack engineer",
-      "tagline": "Real-time collaborative text editor using Conflict-free Replicated Data Types (Yjs) over WebSockets with presence awareness.",
+      "tagline": "Zero-dependency Node.js v24 TypeScript collaborative text core: from-scratch RGA (Replicated Growable Array) sequence CRDT with Lamport tie-breaking, out-of-order buffering, and TTL presence awareness.",
       "stack": [
         "TypeScript",
-        "React",
-        "Yjs (CRDT)",
-        "WebSockets",
-        "Node.js",
-        "Vitest"
+        "Node.js 24 (zero-dep)",
+        "RGA Sequence CRDT",
+        "Lamport Clocks",
+        "TTL Presence",
+        "node:test"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/realtime-collaborative-editor"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/realtime-collaborative-editor",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/realtime-collaborative-editor",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node TS from-scratch RGA sequence CRDT with out-of-order buffering and TTL presence (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Use Yjs CRDTs for local-first peer synchronization rather than complex central Operational Transformation (OT) servers.",
-        "boundaryLabel": "ADR-026: Product engineering",
+        "caption": "From-scratch RGA sequence CRDT buffers out-of-order edits, resolves concurrent inserts via deterministic Lamport/siteId ordering, and tracks ephemeral cursors with TTL expiry.",
+        "boundaryLabel": "Convergence: RGA CRDT + Lamport tie-break",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "TypeScript",
+            "id": "ops",
+            "label": "Peer Edit Ops",
+            "detail": "InsertOp / DeleteOp + Lamport ID",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "React",
+            "id": "buffer",
+            "label": "Causal Buffer",
+            "detail": "src/rga.ts out-of-order queue",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Yjs (CRDT)",
+            "id": "rga",
+            "label": "RGA Sequence CRDT",
+            "detail": "Lamport/siteId tie-break + tombstones",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "WebSockets",
+            "id": "presence",
+            "label": "TTL Presence State",
+            "detail": "src/presence.ts cursor expiry",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "ops",
+            "to": "buffer",
+            "label": "unseen parent/target"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "buffer",
+            "to": "rga",
+            "label": "iterative causal flush"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "rga",
+            "to": "presence",
+            "label": "converged text + cursors"
           }
         ]
       },
-      "problem": "Concurrent multi-user document editing without central lockstep arbitration causes race conditions, overwritten keystrokes, and out-of-order text corruption.",
-      "architecture": "Collaborative editing engine utilizing Conflict-free Replicated Data Types (CRDTs via Yjs) synchronized over WebSocket channels. Tracks real-time user presence, cursor locations, and document revision histories, guaranteeing mathematical eventual consistency across all distributed clients without server locks.",
-      "tradeoff": "CRDT data structures maintain operation history metadata, increasing memory overhead compared to plain strings, but guarantee peer convergence under any network latency or partition.",
+      "problem": "Concurrent multi-user document editing without central lockstep arbitration causes race conditions, overwritten keystrokes, and out-of-order text corruption when network packets arrive shuffled or duplicated.",
+      "architecture": "Zero-dependency Node.js v24 TypeScript core implementing a from-scratch RGA (Replicated Growable Array) sequence CRDT rather than wrapping Yjs or Automerge. src/rga.ts assigns Lamport IDs { counter, siteId }, emits causal InsertOp and idempotent tombstone DeleteOp records, enforces deterministic tie-breaking (higher Lamport counter, then higher siteId in UTF-16 code-unit order) for strong eventual consistency, and buffers out-of-order operations until their parentId or targetId arrives before flushing dependent chains iteratively. src/presence.ts provides PresenceManager for cursor/selection tracking with TTL expiry and stale-update rejection.",
+      "tradeoff": "Retaining tombstones and causal identifiers increases memory overhead compared to plain strings, but guarantees peer convergence under arbitrary packet reordering, duplication, or offline partitions without a central lock server.",
       "adr": {
         "code": "ADR-026",
-        "title": "CRDT-based synchronization over operational transformation",
-        "decision": "Use Yjs CRDTs for local-first peer synchronization rather than complex central Operational Transformation (OT) servers.",
-        "consequence": "Enables offline editing and p2p convergence without a central server lock bottleneck."
+        "title": "From-scratch RGA sequence CRDT over opaque wrappers or central OT",
+        "decision": "Implement RGA Lamport ordering, tombstone deletes, out-of-order dependency buffering, and TTL presence directly in zero-dependency TypeScript.",
+        "consequence": "Makes every convergence invariant inspectable and testable across arbitrary delivery permutations; React UI and WebSocket relay remain separate consumer layers."
       },
       "facts": [
         {
-          "label": "Editor features",
+          "label": "CRDT & presence core",
           "items": [
-            "Yjs CRDT state synchronization",
-            "Real-time multi-user cursor and presence indicators",
-            "WebSocket transport layer with heartbeat recovery",
-            "Document snapshot and undo/redo history"
+            "From-scratch RgaDocument with Lamport { counter, siteId } tie-breaking (src/rga.ts)",
+            "Idempotent tombstone deletes & iterative out-of-order dependency buffering",
+            "PresenceManager cursor/selection tracking with TTL expiry & stale rejection (src/presence.ts)",
+            "Strong eventual consistency across shuffled, duplicated & concurrent peer ops"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Dual-user concurrent typing recording and property-based automated tests asserting identical state convergence after thousands of random concurrent edits."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running node --test across multi-site convergence, out-of-order delivery, idempotency, and TTL presence suites plus src/demo.ts."
         }
       ],
-      "scopeNote": "Real-time collaborative document editing architecture. Verified by automated concurrent-edit property tests and convergence fuzzing."
+      "scopeNote": "Public MIT repository (zero-dependency Node.js v24 native TypeScript). Implements a from-scratch RGA sequence CRDT and ephemeral TTL presence manager (not a wrapper around Yjs or Automerge); React UI and WebSocket relay transport are future layers."
     },
     {
       "slug": "esp32-telemetry-pipeline",
@@ -4526,289 +4585,311 @@ export const profile: Profile = {
       "code": "EDGE-02",
       "name": "Autonomous Quadcopter",
       "discipline": "Embedded systems",
-      "status": "In development",
+      "status": "Public · MIT · Green CI",
       "role": "Hardware & autonomy engineer",
-      "tagline": "Autonomous aerial platform integrating Raspberry Pi 5, Pixhawk flight controller, Hailo-8L NPU and Python for edge perception and flight control.",
+      "tagline": "Pure Python stdlib host-side quadcopter autonomy and mission-planning package: 2D occupancy-grid A* obstacle planner, anti-windup derivative-on-measurement PID controller, and battery-aware RTL mission runner.",
       "stack": [
-        "Raspberry Pi 5",
-        "Pixhawk",
-        "Hailo-8L NPU",
-        "Python",
-        "MAVLink",
-        "OpenCV"
+        "Python 3.10+",
+        "stdlib-only",
+        "2D A* Planner",
+        "Anti-Windup PID",
+        "Battery-Aware RTL",
+        "unittest"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/autonomous-quadcopter"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/autonomous-quadcopter",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/autonomous-quadcopter",
         "primaryLanguage": "Python",
-        "note": "Private repository — source staged for upload"
+        "note": "Public pure-stdlib Python 2D A* obstacle planner, anti-windup PID controller, and battery-aware RTL mission runner (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Offload visual perception and autonomy algorithms from the flight controller to a Raspberry Pi 5 coupled with a Hailo-8L NPU.",
-        "boundaryLabel": "ADR-011: Embedded systems",
+        "caption": "Host-side autonomy loop plans obstacle-free 2D A* routes, tracks waypoints via anti-windup derivative-on-measurement PID control, and triggers obstacle-aware A* return-to-launch when battery reaches reserve.",
+        "boundaryLabel": "Failsafe: energy-aware A* RTL reserve",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "Raspberry Pi 5",
+            "id": "planner",
+            "label": "2D A* Planner",
+            "detail": "planner.py 4/8-conn + no corner cut",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "Pixhawk",
+            "id": "mission",
+            "label": "Mission & RTL FSM",
+            "detail": "mission.py battery reserve guard",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "Hailo-8L NPU",
+            "id": "pid",
+            "label": "Anti-Windup PID",
+            "detail": "pid.py deriv-on-meas + clamp",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Python",
+            "id": "demo",
+            "label": "Sim Telemetry Log",
+            "detail": "demo.py nominal vs RTL abort",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "planner",
+            "to": "mission",
+            "label": "simplified waypoints"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "mission",
+            "to": "pid",
+            "label": "setpoint + dt"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "mission",
+            "to": "planner",
+            "label": "low-battery A* RTL"
+          },
+          {
+            "from": "pid",
+            "to": "demo",
+            "label": "kinematic trajectory"
           }
         ]
       },
-      "problem": "Autonomous aerial navigation in GPS-denied or low-bandwidth environments requires high-throughput neural inference for visual odometry and obstacle avoidance without the latency or unreliability of cloud offloading.",
-      "architecture": "A Pixhawk flight controller handles low-level sensor fusion, PID attitude control and motor actuation, interfacing over high-speed MAVLink telemetry with a Raspberry Pi 5 companion computer. A Hailo-8L M.2 NPU accelerates real-time object detection and spatial reasoning in Python.",
-      "tradeoff": "Onboard NPU acceleration enables low-latency perception at 26 TOPS, but requires careful thermal management, power distribution budgeting and rigorous payload balancing.",
+      "problem": "Autonomous aerial missions fail catastrophically when path planners cut obstacle corners, PID integrators wind up under saturation, or return-to-launch triggers too late to route back around obstacles on remaining battery.",
+      "architecture": "Host-side pure Python 3.10+ standard-library autonomy and simulation package: quadcopter/planner.py implements a 2D occupancy-grid A* planner (4/8-connected with diagonal corner-cutting prevention, collinear path simplification, and Euclidean path length); quadcopter/pid.py implements PIDController with finite-input and dt > 0 validation, symmetric integral anti-windup clamping, output saturation, and derivative-on-measurement to prevent derivative kick on setpoint jumps; quadcopter/mission.py provides MissionRunner stepping closed-loop PID kinematics with battery accounting and automatic energy-aware A* RTL when remaining energy meets the reserve threshold; quadcopter/demo.py compares a nominal flight against a low-battery RTL abort around obstacles.",
+      "tradeoff": "Isolating path planning, PID kinematics, and energy-aware RTL logic in a zero-dependency host simulation package makes every failsafe branch deterministically testable before hardware integration, while deferring Pixhawk MAVLink serial I/O and Hailo-8L vision pipelines to separate companion layers.",
       "adr": {
         "code": "ADR-041",
-        "title": "Companion computer with dedicated edge NPU",
-        "decision": "Offload visual perception and autonomy algorithms from the flight controller to a Raspberry Pi 5 coupled with a Hailo-8L NPU.",
-        "consequence": "Protects critical flight stabilization loops on the Pixhawk from computational overload while enabling high-framerate neural inference at the edge."
+        "title": "Deterministic host-side autonomy verification before hardware integration",
+        "decision": "Verify 2D A* obstacle routing, anti-windup derivative-on-measurement PID control, and battery-reserve RTL aborts in a pure-stdlib Python simulation package before coupling to Pixhawk MAVLink or companion vision hardware.",
+        "consequence": "Failsafe thresholds, corner-cutting guards, and saturation behaviour are proven in CI without risking airframe hardware."
       },
       "facts": [
         {
-          "label": "Hardware stack",
+          "label": "Autonomy modules",
           "items": [
-            "Pixhawk flight controller with ArduPilot/PX4",
-            "Raspberry Pi 5 companion SBC",
-            "Hailo-8L NPU (up to 26 TOPS)",
-            "High-speed UART/MAVLink telemetry interface"
+            "2D occupancy-grid A* planner (4/8-connected, no corner cutting, collinear pruning)",
+            "PIDController with integral anti-windup clamp, saturation & derivative-on-measurement",
+            "MissionRunner closed-loop kinematics with automatic battery-reserve A* RTL",
+            "Nominal flight vs. low-battery RTL abort demonstration (quadcopter/demo.py)"
           ]
         },
         {
-          "label": "Autonomy & perception",
-          "text": "Real-time obstacle detection · visual depth estimation · companion telemetry loop · failsafe return-to-launch logic"
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running python3 -m unittest discover -v and python3 -m quadcopter.demo on pure Python stdlib."
         }
       ],
-      "scopeNote": "In development as an autonomous aerial systems platform. Sensor integration, NPU pipelines and MAVLink telemetry loops are tested on ground testbenches before flight trials; no public flight logs are claimed."
+      "scopeNote": "Public MIT repository (pure Python 3.10+ standard library, zero external dependencies). Host-side simulation and mission-planning library only; Raspberry Pi 5 / Hailo-8L OpenCV perception pipelines and Pixhawk MAVLink serial links are hardware integrations not executed in this package, and no public flight logs are claimed."
     },
     {
       "slug": "zero-trust-api-gateway",
       "code": "SEC-03",
       "name": "Zero-Trust API Gateway",
       "discipline": "Security engineering",
-      "status": "Verified security build",
+      "status": "Public · MIT · Green CI",
       "role": "Security & backend engineer",
-      "tagline": "Zero-trust edge gateway: mTLS service identity, short-lived JWTs, per-tenant rate limits, replay protection and a signed audit trail on every request.",
+      "tagline": "Zero-dependency Node.js v24 TypeScript request verification pipeline: strict HS256 JWT verification, sliding-TTL nonce replay guard, per-tenant token bucket, security headers, and HMAC-SHA256 signed audit records.",
       "stack": [
         "TypeScript",
-        "Fastify",
-        "mTLS",
-        "Redis",
-        "PostgreSQL",
-        "OpenTelemetry",
-        "Docker"
+        "Node.js 24 (zero-dep)",
+        "HS256 JWT",
+        "Nonce Replay Guard",
+        "Token Bucket",
+        "HMAC-SHA256 Audit"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/zero-trust-api-gateway"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/zero-trust-api-gateway",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/zero-trust-api-gateway",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node TS request verification pipeline, strict HS256 JWT, nonce replay guard, and HMAC audit log (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Require mutual TLS for service identity and short-lived audience-scoped JWTs for caller authorization, evaluated together at the gateway.",
-        "boundaryLabel": "ADR-028: Security engineering",
+        "caption": "Every request passes edge-extracted service identity checks, strict HS256 JWT and sliding-TTL nonce replay validation, per-tenant rate limiting, security headers, and HMAC-SHA256 signed audit logging.",
+        "boundaryLabel": "Pipeline: strict HS256 + nonce TTL + token bucket",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "TypeScript",
+            "id": "ingress",
+            "label": "Service Ingress",
+            "detail": "x-service-id + JWT + nonce",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "Fastify",
+            "id": "auth",
+            "label": "JWT & Replay Guard",
+            "detail": "src/jwt.ts + src/replay.ts",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "mTLS",
+            "id": "limit",
+            "label": "Rate & Header Gate",
+            "detail": "src/limiter.ts + src/headers.ts",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Redis",
+            "id": "audit",
+            "label": "HMAC Audit Sink",
+            "detail": "src/gateway.ts SHA-256 record",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "ingress",
+            "to": "auth",
+            "label": "HS256 + nonce TTL"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "auth",
+            "to": "limit",
+            "label": "verified tenant"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "limit",
+            "to": "audit",
+            "label": "signed allow/deny"
           }
         ]
       },
-      "problem": "Internal APIs protected only by a shared static key fail open the moment one service is compromised: stolen credentials replay across tenants, rate limits are global instead of per-caller, and no single log can prove which identity touched which record. A gateway must authenticate every hop, authorize every route and make every decision auditable.",
-      "architecture": "Fastify edge gateway terminating mutual TLS between services and verifying short-lived, audience-scoped JWTs from the identity provider. A declarative route policy table maps caller identity to allowed methods and tenant scopes; Redis-backed token-bucket limiters enforce per-tenant and per-key quotas, while nonce-stamped request IDs give idempotent replay protection. Every allow and deny decision is written to an append-only PostgreSQL audit log, and OpenTelemetry spans propagate caller identity end to end for incident tracing.",
-      "tradeoff": "Terminating mTLS and evaluating policy on every request adds single-digit milliseconds of gateway latency and requires automated certificate rotation, but it removes implicit trust between services and makes lateral movement visible instead of silent.",
+      "problem": "Internal APIs protected only by a shared static key fail open the moment one service is compromised: stolen credentials replay across tenants, rate limits are global instead of per-caller, and no single log can prove which identity touched which record. A gateway must authenticate every hop, block replays, and sign every decision.",
+      "architecture": "Zero-dependency Node.js v24 TypeScript verification pipeline using only node:crypto and node:test: src/gateway.ts checks allow-listed service identity (analog of upstream-extracted mTLS CN/SAN) and emits HMAC-SHA256 signed audit records; src/jwt.ts performs strict HS256 verification via timingSafeEqual rejecting alg: none, algorithm confusion, non-canonical base64url, and invalid iss/aud/sub/exp/nbf claims; src/replay.ts enforces a per-tenant sliding-TTL nonce replay guard with clock-skew bounds; src/limiter.ts implements a per-tenant token bucket returning exact retryAfterMs; src/headers.ts builds HSTS, CSP, X-Frame-Options, and allow-list CORS headers forbidding * with credentials.",
+      "tradeoff": "Evaluating JWT claims, nonce replay windows, token buckets, and HMAC audit signatures on every hop adds deterministic verification overhead and requires a trusted TLS/mTLS edge proxy to inject x-service-id rather than trusting raw client headers.",
       "adr": {
         "code": "ADR-028",
-        "title": "Authenticate every hop with mTLS plus scoped JWTs",
-        "decision": "Require mutual TLS for service identity and short-lived audience-scoped JWTs for caller authorization, evaluated together at the gateway.",
-        "consequence": "A stolen token alone cannot impersonate a service and a stolen certificate alone cannot authorize a route; the cost is running a certificate rotation pipeline."
+        "title": "Layered service identity, strict HS256 JWTs, and nonce replay protection",
+        "decision": "Require allow-listed service identity, strict timingSafeEqual HS256 JWT verification, sliding-TTL nonce replay rejection, and per-tenant token-bucket limiting before any request proceeds.",
+        "consequence": "Replayed tokens, algorithm-confusion payloads, and cross-tenant bursts are rejected deterministically and recorded in HMAC-SHA256 signed audit entries."
       },
       "facts": [
         {
           "label": "Gateway controls",
           "items": [
-            "Mutual TLS between every service hop",
-            "Short-lived audience-scoped JWT verification",
-            "Per-tenant token-bucket rate limiting in Redis",
-            "Nonce-stamped replay protection with idempotency keys"
+            "Strict HS256 JWT verification with timingSafeEqual (rejects alg: none & confusion)",
+            "Sliding-TTL per-tenant nonce replay guard with timestamp skew bounds (src/replay.ts)",
+            "Per-tenant token-bucket rate limiter returning exact retryAfterMs (src/limiter.ts)",
+            "HSTS/CSP/allow-list CORS headers & HMAC-SHA256 signed audit records (src/headers.ts, gateway.ts)"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "Fault-injection suite replaying stolen tokens, expired certificates and cross-tenant requests — 100% denied and logged with caller identity, plus k6 load profile at gateway saturation."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running node --test across JWT tampering, replay, rate-limit, CORS, and signed-audit suites plus src/demo.ts."
         }
       ],
-      "scopeNote": "Hardened gateway reference build verified with adversarial replay, expiry and cross-tenant test suites. Certificate authority wiring and production key custody are documented as operator responsibilities, not included claims."
+      "scopeNote": "Public MIT repository (zero-dependency Node.js v24 native TypeScript). Ships the in-process request verification pipeline; live Fastify/HTTP server wiring, TLS/mTLS termination (which must extract x-service-id at a trusted edge), Redis distributed state, Postgres audit sink, and asymmetric JWKS/KMS rotation are future adapters."
     },
     {
       "slug": "supply-chain-attestor",
       "code": "SEC-04",
       "name": "Supply-Chain Attestor",
       "discipline": "Security engineering",
-      "status": "Verified security pipeline",
+      "status": "Public · MIT · Green CI",
       "role": "Security & DevOps engineer",
-      "tagline": "SLSA-style build provenance: SBOM generation, Sigstore signing and deployment-gate verification that refuses unsigned artifacts.",
+      "tagline": "Zero-dependency Node.js v24 TypeScript supply-chain verifier: deterministic SPDX-2.3 JSON SBOMs, Ed25519 DSSEv1 provenance attestations, and a boolean SPDX license & policy deployment gate.",
       "stack": [
-        "GitHub Actions",
-        "Sigstore / Cosign",
-        "SBOM (SPDX)",
-        "Docker",
         "TypeScript",
-        "OPA / Rego"
+        "Node.js 24 (zero-dep)",
+        "Ed25519 DSSE",
+        "SPDX-2.3 SBOM",
+        "Boolean License Parser",
+        "Policy Gate"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/supply-chain-attestor"
+        }
+      ],
       "repo": {
         "slug": "mueezahmed455/supply-chain-attestor",
-        "visibility": "private",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/supply-chain-attestor",
         "primaryLanguage": "TypeScript",
-        "note": "Private repository — source staged for upload"
+        "note": "Public zero-dep Node TS Ed25519 DSSE attestations, SPDX-2.3 SBOMs, and boolean license policy gate (MIT · Green CI)"
       },
       "diagram": {
-        "caption": "Sign every artifact with Sigstore keyless signing in CI and enforce signature plus policy checks at deploy time rather than trusting registry tags.",
-        "boundaryLabel": "ADR-029: Security engineering",
+        "caption": "Deterministic SPDX-2.3 SBOMs and canonical SLSA-style provenance signed with Ed25519 DSSEv1 envelopes pass through a policy gate checking keys, digests, freshness, and boolean SPDX licenses.",
+        "boundaryLabel": "Trust boundary: Ed25519 DSSEv1 + SPDX-2.3 gate",
         "nodes": [
           {
-            "id": "in",
-            "label": "Ingress / Caller",
-            "detail": "GitHub Actions",
+            "id": "sbom",
+            "label": "SPDX-2.3 SBOM",
+            "detail": "src/sbom.ts SHA-256 + sorted deps",
             "tier": "ingress"
           },
           {
-            "id": "ctrl",
-            "label": "Trust Boundary",
-            "detail": "Sigstore / Cosign",
+            "id": "dsse",
+            "label": "Ed25519 DSSEv1",
+            "detail": "src/attestation.ts PAE sign/verify",
             "tier": "control"
           },
           {
-            "id": "run",
-            "label": "Core Runtime",
-            "detail": "SBOM (SPDX)",
+            "id": "gate",
+            "label": "Deployment Gate",
+            "detail": "src/gate.ts boolean license AST",
             "tier": "compute"
           },
           {
-            "id": "store",
-            "label": "State / Output",
-            "detail": "Docker",
+            "id": "verdict",
+            "label": "Gate Verdict",
+            "detail": "ALLOW / DENY + structured reasons",
             "tier": "storage"
           }
         ],
         "edges": [
           {
-            "from": "in",
-            "to": "ctrl",
-            "label": "request"
+            "from": "sbom",
+            "to": "dsse",
+            "label": "canonical JSON + digest"
           },
           {
-            "from": "ctrl",
-            "to": "run",
-            "label": "verified"
+            "from": "dsse",
+            "to": "gate",
+            "label": "signed envelope + SBOM"
           },
           {
-            "from": "run",
-            "to": "store",
-            "label": "commit / log"
+            "from": "gate",
+            "to": "verdict",
+            "label": "policy violations"
           }
         ]
       },
-      "problem": "Teams ship containers they cannot fully describe: base images drift, transitive dependencies hide CVEs, and nothing cryptographically binds a deployed image to the exact commit and workflow that built it. When an incident lands, nobody can answer what is actually running in production or whether it was tampered with after CI.",
-      "architecture": "CI pipeline generates an SPDX SBOM for every build, signs the image with Sigstore keyless signing bound to the workflow identity, and records SLSA-style provenance attesting the source commit, builder and materials. A deployment-gate verifier written in TypeScript checks signatures and policy (Rego) before any image is promoted: unknown base images, critical CVEs without waivers and unsigned artifacts are refused with a machine-readable reason.",
-      "tradeoff": "Provenance generation and gate verification add minutes to the release pipeline and require waiver discipline for CVEs, but every production image becomes traceable to its exact source and builder instead of trusted by tag name.",
+      "problem": "Teams ship artifacts they cannot fully describe: dependencies drift, copyleft or denied licenses slip into builds, and nothing cryptographically binds a deployed digest to its builder and provenance. When an incident lands, nobody can prove what is running or whether it was tampered with after CI.",
+      "architecture": "Zero-dependency Node.js v24 TypeScript library using node:crypto and node:test: src/sbom.ts builds deterministic SPDX-2.3 JSON SBOMs with canonical SPDXIDs, sorted dependencies, SHA-256 checksums, and manifest validation; src/attestation.ts produces canonical-JSON SLSA/in-toto-style provenance wrapped in a DSSEv1 Pre-Authentication Encoding envelope signed and verified with real Ed25519 keys; src/gate.ts enforces deployment policy refusing unsigned artifacts, untrusted keys, tampered payloads, digest mismatches, disallowed builder.ids, stale attestations, missing SBOMs, and unavoidable denied licenses parsed by a recursive-descent boolean SPDX expression parser (AND/OR/WITH and parentheses).",
+      "tradeoff": "Using local Ed25519 keypairs via node:crypto keeps verification deterministic, offline-capable, and zero-dependency, trading away Sigstore Fulcio keyless OIDC issuance and Rekor transparency log integration.",
       "adr": {
         "code": "ADR-029",
-        "title": "Keyless signing with deployment-gate verification",
-        "decision": "Sign every artifact with Sigstore keyless signing in CI and enforce signature plus policy checks at deploy time rather than trusting registry tags.",
-        "consequence": "No long-lived signing keys to custody and tampered images cannot promote; the pipeline inherits Sigstore availability as a hard dependency."
+        "title": "Ed25519 DSSEv1 provenance with deterministic SPDX-2.3 deployment gate",
+        "decision": "Sign canonical provenance with Ed25519 inside a DSSEv1 PAE envelope and enforce signature, digest, builder, freshness, and boolean SPDX license checks at the deployment gate.",
+        "consequence": "Tampered, unsigned, stale, or license-violating artifacts are refused with machine-readable reasons without relying on external signing services."
       },
       "facts": [
         {
           "label": "Pipeline controls",
           "items": [
-            "SPDX SBOM generated per build",
-            "Sigstore keyless image signing",
-            "SLSA-style provenance attestation",
-            "Rego deployment-gate policy enforcement"
+            "Deterministic SPDX-2.3 JSON SBOM builder with SHA-256 checksums (src/sbom.ts)",
+            "Real Ed25519 signing/verification inside DSSEv1 PAE envelopes (src/attestation.ts)",
+            "Recursive-descent boolean SPDX license expression parser (AND/OR/WITH)",
+            "Deployment gate rejecting unsigned, tampered, untrusted, stale & denied-license builds (src/gate.ts)"
           ]
         },
         {
-          "label": "Verification & proof",
-          "text": "End-to-end test promoting a signed clean image while rejecting a tampered digest, an unsigned image and a build with unwaived critical CVEs — each with logged gate reasons."
+          "label": "Verification & CI",
+          "text": "Public MIT repository with green GitHub Actions CI running node --test across clean, unsigned, tampered-digest, untrusted-key, stale, and boolean-license fixtures plus src/demo.ts."
         }
       ],
-      "scopeNote": "Supply-chain reference pipeline verified against tampered, unsigned and vulnerable fixtures. No claim is made about any third-party registry trust state; the gate logic and test fixtures are the documented deliverable."
+      "scopeNote": "Public MIT repository (zero-dependency Node.js v24 native TypeScript). Uses local Ed25519 keypairs via node:crypto and a built-in boolean license parser instead of Sigstore/Fulcio OIDC keyless signing, Rekor transparency logs, or OPA/Rego adapters; external workflow and registry bindings are future work."
     },
     {
       "slug": "io-uring-replicator",
