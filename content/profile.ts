@@ -220,7 +220,7 @@ export const profile: Profile = {
   "heroLineTwo": "between intent and action.",
   "intro": "Founder of Cognify OS (tool-call governance for AI agents) and X.Group International (multi-tenant automation platform). My engineering focuses on explicit trust boundaries: Rust inference gateways, WebAssembly capability sandboxes, exact-integer ledgers, and PostgreSQL-backed production software. Studying BSc Computer Science at Keele University (2025–2028).",
   "summary": "AI infrastructure and systems engineer focused on governed agent runtimes, Rust/PostgreSQL backend systems, and multi-tenant product engineering. Founder of Cognify OS and X.Group International. BSc (Hons) Computer Science student at Keele University (2025–2028). Public repositories are linked directly to GitHub; systems whose source is staged locally are marked explicitly as private repositories.",
-  "currentFocus": "Active focus: 47 public repositories with green GitHub Actions CI across pure-std Rust (git-pack Git Packfile v2 + DEFLATE/delta verifier, h2-wire HTTP/2 + HPACK wire server, pgwire PostgreSQL v3.0 transaction pooler with live Postgres 16 CI, sqlite-btree SQLite3 binary B-Tree reader, aegis-sandbox Wasm 1.0 VM, prism-gateway SSE proxy, meridian-ledger CRC32 WAL, quorum-kv, axum-billing-core), pure C++20 (pcap-dissect zero-copy libpcap/PCAPng IPv4/IPv6 + TCP reassembly + TLS JA4/JA3 dissector), zero-dep Node v24 TypeScript (offline-sync-engine, background-job-system, infra-preview-envs, zero-trust-api-gateway, supply-chain-attestor, policy-gateway-sdk), and pure-stdlib Python (rag-eval-harness, vector-hybrid-search, octo-pulse, chronicle-eval), alongside Cognify OS private beta.",
+  "currentFocus": "Active focus: 50 public repositories with green GitHub Actions CI across pure-std Rust (gguf-run GGUF v3 + ARM64 NEON Q8_0/Q4_0 Llama runtime & Paged Radix KV-Cache, fsm-decode JSON Schema Hopcroft DFA & 2.46 µs/tok bitmask logit processor, lsm-sim LSM-Tree verified across 44,512 deterministic VFS crashes, git-pack Git Packfile v2 + DEFLATE/delta verifier, h2-wire HTTP/2 + HPACK wire server, pgwire PostgreSQL v3.0 transaction pooler with live Postgres 16 CI, sqlite-btree SQLite3 binary B-Tree reader, aegis-sandbox Wasm 1.0 VM, prism-gateway SSE proxy, meridian-ledger CRC32 WAL, quorum-kv, axum-billing-core), pure C++20 (pcap-dissect zero-copy libpcap/PCAPng IPv4/IPv6 + TCP reassembly + TLS JA4/JA3 dissector), zero-dep Node v24 TypeScript (offline-sync-engine, background-job-system, infra-preview-envs, zero-trust-api-gateway, supply-chain-attestor, policy-gateway-sdk), and pure-stdlib Python (rag-eval-harness, vector-hybrid-search, octo-pulse, chronicle-eval), alongside Cognify OS private beta.",
   "location": "Manchester, UK",
   "phone": "+44 7438 753540",
   "email": "mueezahmad69@gmail.com",
@@ -312,6 +312,315 @@ export const profile: Profile = {
     }
   ],
   "projects": [
+    {
+      "slug": "gguf-run",
+      "code": "AI-01",
+      "name": "GGUF Run — NEON Runtime & Radix KV",
+      "discipline": "AI infrastructure",
+      "status": "Public · MIT · Green CI",
+      "featured": true,
+      "role": "AI inference & SIMD engineer",
+      "tagline": "Zero-dependency pure-std Rust GGUF v3 binary codec, quantized Q8_0/Q4_0 Llama transformer runtime with ARM64 NEON SIMD matvec kernels (10.89 GB/s, 5.53× speedup), and SGLang-style Paged Radix KV-Cache delivering 3.29× multi-turn prefill reuse with 0.00e0 logit drift.",
+      "stack": [
+        "Rust",
+        "std-only",
+        "GGUF v3 Codec",
+        "ARM64 NEON SIMD",
+        "Q8_0 / Q4_0 Quant",
+        "Paged Radix KV-Cache"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/gguf-run"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/gguf-run",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/gguf-run",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust GGUF v3 binary codec, ARM64 NEON Q8_0/Q4_0 Llama inference runtime, and SGLang-style Paged Radix KV-Cache (MIT · Green CI on ubuntu-latest & macos-latest)"
+      },
+      "diagram": {
+        "caption": "Zero-copy GGUF v3 parser feeds ARM64 NEON Q8_0/Q4_0 matvec kernels inside a Llama GQA/SwiGLU forward pass backed by a 16-token paged BlockPool and Radix prefix tree.",
+        "boundaryLabel": "Runtime: ARM64 NEON + Paged Radix KV",
+        "nodes": [
+          {
+            "id": "gguf",
+            "label": "GGUF v3 Codec",
+            "detail": "13 metadata types + 32B align",
+            "tier": "ingress"
+          },
+          {
+            "id": "quant",
+            "label": "NEON Q8_0 / Q4_0",
+            "detail": "vfmaq_f32 · 10.89 GB/s (5.53×)",
+            "tier": "control"
+          },
+          {
+            "id": "llama",
+            "label": "Llama Transformer",
+            "detail": "RMSNorm · RoPE · 2:1 GQA · SwiGLU",
+            "tier": "compute"
+          },
+          {
+            "id": "radix",
+            "label": "Paged Radix KV-Cache",
+            "detail": "16-tok pages · CoW · LRU leaf",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "gguf",
+            "to": "quant",
+            "label": "zero-copy tensors"
+          },
+          {
+            "from": "quant",
+            "to": "llama",
+            "label": "fused dequant dot"
+          },
+          {
+            "from": "llama",
+            "to": "radix",
+            "label": "shared prefix blocks"
+          }
+        ]
+      },
+      "problem": "Running quantized LLMs through llama.cpp or vLLM hides how GGUF v3 tensor alignment, IEEE-754 binary16 scale decoding, SIMD dequant-matvec bandwidth, and paged prefix-tree KV reuse actually interact on CPU hardware. Multi-turn agent prompts also waste prefill compute recomputing identical system-prompt prefixes without copy-on-write page sharing and deterministic leaf eviction.",
+      "architecture": "Zero-dependency pure-std Rust runtime split across src/gguf.rs (zero-copy GGUF v3 parser and writer supporting all 13 metadata types, 32B/custom alignment, and checked arithmetic/OOM bounds), src/f16.rs (exact IEEE-754 binary16 <-> binary32 with round-to-nearest-even and subnormals), src/quant.rs (ggml Q8_0 34B/32 and Q4_0 18B/32 codecs with std::arch::aarch64 NEON vfmaq_f32/vaddvq_f32 matvec kernels and portable scalar fallback), src/model.rs (Llama decoder with RMSNorm, RoPE, 2:1 Grouped-Query Attention, SwiGLU FFN, and allocation-free decode scratch), and src/kv_cache.rs (16-token BlockPool free-list + RadixCache prefix tree with zero-copy shared blocks, CoW partial-block forking, and deterministic LRU leaf eviction).",
+      "tradeoff": "Targeting single-threaded CPU execution with baseline ARMv8-A NEON and scalar fallback for F32/F16/Q8_0/Q4_0 omits K-quants (Q4_K_M/Q6_K), tokenizers, and Metal/CUDA offload in exchange for a self-contained, auditable inference engine verified on both Linux x86_64 and macOS ARM64 CI runners.",
+      "adr": {
+        "code": "ADR-047",
+        "title": "Immutable shared Radix KV blocks with CoW partial forks and leaf-only LRU eviction",
+        "decision": "Keep shared and cached 16-token KV blocks immutable via active_refs reference counting, copy-on-write only matching 0..lcp slots on partial-block divergence, and evict only unreferenced leaf nodes in LRU order.",
+        "consequence": "Preserves hot shared system-prompt ancestor blocks under tight physical block pools (4 live leaf evictions at 100% pool utilization) while guaranteeing bit-exact 0.00e0 cold-vs-Radix logit parity."
+      },
+      "facts": [
+        {
+          "label": "Measured Apple M1 Pro benchmark",
+          "items": [
+            "10.88–10.89 GB/s ARM64 NEON Q8_0 matvec (5.53× / 5.08× over scalar, max diff <= 3.22e-6)",
+            "5.13 GB/s ARM64 NEON Q4_0 matvec (3.14× over scalar, max diff 2.86e-6)",
+            "761.3 tok/s prefill · 739.4 tok/s decode (1.35 ms/tok) on Q8_0 4-layer GQA Llama (14.10 MiB)",
+            "3.29× multi-turn Radix KV prefill speedup (860.61 ms -> 261.26 ms, 70.0% hit rate, 0.00e0 drift)"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "18/18 unit and CLI tests passing across ubuntu-latest (scalar) and macos-latest (ARM64 NEON) GitHub Actions CI matrix running clippy -D warnings, cargo test, and cargo run --release -- --bench."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Implements F32, F16, Q8_0, and Q4_0 Llama decoder execution directly on token IDs against deterministic GGUF v3 binaries; K-quants, BPE/SentencePiece tokenizers, and GPU offload are out of scope."
+    },
+    {
+      "slug": "fsm-decode",
+      "code": "AI-04",
+      "name": "FSM Decode — Grammar Logit Masker",
+      "discipline": "AI infrastructure",
+      "status": "Public · MIT · Green CI",
+      "featured": true,
+      "role": "Compilers & AI inference engineer",
+      "tagline": "Zero-dependency pure-std Rust constrained decoding engine compiling JSON Schemas and regexes into minimized byte-class Hopcroft DFAs and hybrid sparse/dense u64 token bitmasks: 2.46 µs/tok p50 over V=50,257 and 1,000/1,000 valid RFC 8259 JSON under adversarial random logits.",
+      "stack": [
+        "Rust",
+        "std-only",
+        "Thompson NFA",
+        "Hopcroft DFA",
+        "LCP VocabIndex",
+        "Hybrid u64 Bitmasks"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/fsm-decode"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/fsm-decode",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/fsm-decode",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust JSON Schema/regex -> Hopcroft DFA compiler and 2.46 µs/tok logit bitmask engine over V=50,257 BPE vocabularies (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Compiles JSON Schemas through Thompson NFA, 33-class byte equivalence refinement, and Hopcroft DFA minimization into a precomputed-LCP VocabIndex that masks 50,257 logits in 2.46 µs/tok.",
+        "boundaryLabel": "Guarantee: 100% schema-conforming tokens",
+        "nodes": [
+          {
+            "id": "schema",
+            "label": "Schema & Regex AST",
+            "detail": "RFC 8259 + Thompson NFA",
+            "tier": "ingress"
+          },
+          {
+            "id": "dfa",
+            "label": "Hopcroft DFA",
+            "detail": "Byte classes + co-acc pruning",
+            "tier": "control"
+          },
+          {
+            "id": "index",
+            "label": "LCP VocabIndex",
+            "detail": "1.61 MB bitsets + sparse lists",
+            "tier": "compute"
+          },
+          {
+            "id": "mask",
+            "label": "FsmDecoder Mask",
+            "detail": "2.46 µs/tok p50 · EOS gating",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "schema",
+            "to": "dfa",
+            "label": "2.50 ms compile"
+          },
+          {
+            "from": "dfa",
+            "to": "index",
+            "label": "28.16 ms V=50,257"
+          },
+          {
+            "from": "index",
+            "to": "mask",
+            "label": "sparse / dense u64"
+          }
+        ]
+      },
+      "problem": "Tool-calling LLM agents frequently emit broken JSON, trailing commas, or out-of-schema enum values when prompted by text alone, forcing expensive retry loops. Naively scanning a 50,257-token BPE vocabulary against a regex engine on every decode step adds millisecond-scale CPU latency that stalls token generation.",
+      "architecture": "Pure-std Rust constrained decoding pipeline spanning src/schema.rs (lowering regular JSON Schemas with ordered required/optional properties, nested objects/arrays, enums, and RFC 8259 primitives into regexes), src/regex.rs (recursive-descent parser -> AST -> bounded Thompson NFA), src/dfa.rs (256-byte alphabet refinement into minimal byte equivalence classes, powerset construction, backward co-accessibility pruning, and Hopcroft minimization), src/index.rs (first-byte bucketed CSR vocab with precomputed adjacent LCP lengths for O(1) dead-subtree pruning, plus hybrid sparse stack-save/fill/restore and dense word-skipping u64 bitmasking with strict accept-only EOS gating), and src/json_check.rs (independent RFC 8259 validator).",
+      "tradeoff": "Restricting the schema compiler to regular JSON Schemas (explicitly rejecting unbounded recursive $ref cycles that require pushdown/Earley parsers) and disallowing string patterns that match unescaped quotes or control bytes enables O(1)-per-byte DFA transitions and sub-3 µs per-token masking.",
+      "adr": {
+        "code": "ADR-048",
+        "title": "Hybrid sparse stack-save and dense u64 word-skip logit masking over uniform bitset scans",
+        "decision": "Switch apply_mask at allowed_count <= 1024 to a zero-allocation stack save + bulk -inf fill + restore fast path, while keeping word-skipping u64 bitset scans with trailing_zeros for dense states.",
+        "consequence": "Cuts per-token masking on the 144/260 sparse syntax states to 2.29 µs/tok p50 (2.46 µs/tok overall across all 260 states) while keeping total V=50,257 index memory to 1.61 MB."
+      },
+      "facts": [
+        {
+          "label": "Measured Apple M1 Pro benchmark (V = 50,257)",
+          "items": [
+            "653 NFA -> 266 raw DFA -> 260 minimized states (33 byte classes) in 2.50 ms",
+            "30.71 ms total Schema -> Hopcroft DFA -> VocabIndex compile (1.61 MB index footprint)",
+            "2.46 µs/tok p50 overall apply_mask (2.29 µs sparse / 6.75 µs dense, 257k–410k tok/s)",
+            "1,000/1,000 (100.0%) valid RFC 8259 JSON under adversarial random logits"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "23/23 unit and integration tests passing with clippy -D warnings and release --bench clean in GitHub Actions CI."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Targets regular JSON Schemas and regular expressions; unbounded recursive $ref schemas require context-free pushdown parsing and are explicitly rejected with FsmError::SchemaError."
+    },
+    {
+      "slug": "lsm-sim",
+      "code": "DB-03",
+      "name": "LSM-Sim — Crash-Verified LSM Engine",
+      "discipline": "Backend engineering",
+      "status": "Public · MIT · Green CI",
+      "featured": true,
+      "role": "Storage & verification engineer",
+      "tagline": "Zero-dependency pure-std Rust LSM-Tree storage engine verified inside a Deterministic Simulation Testing VFS: 44,512 crashes and 75,052 torn writes survived across 1,000 seeds in 7.15 s (6,221.6 crashes/s) with zero linearizability violations and 77.4× Bloom miss speedup.",
+      "stack": [
+        "Rust",
+        "std-only",
+        "Deterministic Simulation VFS",
+        "LSM-Tree (L0–L2)",
+        "MVCC Snapshots",
+        "CRC32 & Bloom Filter"
+      ],
+      "links": [
+        {
+          "label": "View GitHub source",
+          "href": "https://github.com/mueezahmed455/lsm-sim"
+        }
+      ],
+      "repo": {
+        "slug": "mueezahmed455/lsm-sim",
+        "visibility": "public",
+        "href": "https://github.com/mueezahmed455/lsm-sim",
+        "primaryLanguage": "Rust",
+        "note": "Public pure-std Rust LSM-Tree storage engine with TigerBeetle/FoundationDB-style Deterministic Simulation VFS, MVCC snapshots, and Bloom SSTables (MIT · Green CI)"
+      },
+      "diagram": {
+        "caption": "Every WAL append, 4 KiB Bloom SSTable flush, L0->L1->L2 compaction, and atomic MANIFEST commit runs over an injectable Vfs trait verified by a seeded crash & linearizability oracle.",
+        "boundaryLabel": "Verification: SimVfs POSIX crash & bit-rot oracle",
+        "nodes": [
+          {
+            "id": "oracle",
+            "label": "DST Linearizability Oracle",
+            "detail": "xorshift64* · committed/in_flight",
+            "tier": "ingress"
+          },
+          {
+            "id": "wal",
+            "label": "CRC32 WAL & MemTable",
+            "detail": "Torn-tail repair + MVCC seq",
+            "tier": "control"
+          },
+          {
+            "id": "lsm",
+            "label": "L0→L1→L2 Compactor",
+            "detail": "4 KiB delta SST · 77.4× Bloom",
+            "tier": "compute"
+          },
+          {
+            "id": "vfs",
+            "label": "SimVfs / OsVfs",
+            "detail": "Durable vs volatile + EIO/rot",
+            "tier": "storage"
+          }
+        ],
+        "edges": [
+          {
+            "from": "oracle",
+            "to": "wal",
+            "label": "put/del/snap/crash"
+          },
+          {
+            "from": "wal",
+            "to": "lsm",
+            "label": "flush + MANIFEST"
+          },
+          {
+            "from": "lsm",
+            "to": "vfs",
+            "label": "fsync_file + sync_dir"
+          }
+        ]
+      },
+      "problem": "Storage engines rarely fail on happy-path unit tests; they lose data on un-fsynced directory reorders, torn WAL tails, or transient EIO between rename() and sync_dir(). Testing those interleavings against a real OS kernel is slow and non-reproducible, letting subtle crash-consistency bugs survive into production.",
+      "architecture": "Pure-std Rust storage engine parameterized over an injectable Vfs trait (src/vfs.rs) with both OsVfs and SimVfs (modeling volatile page/dentry caches separately from fsync_file/sync_dir durable state, torn append tails, un-synced directory reordering, transient EIO, and bit-rot). LsmEngine (src/engine.rs) combines an IEEE 802.3 CRC32 WAL (src/wal.rs) with atomic torn-tail prefix repair, 4 KiB prefix-delta SSTables with double-hashed Bloom filters (10 bits/key, k=7) and sparse binary-searched indexes (src/sstable.rs), L0->L1->L2 leveled compaction with MVCC snapshot-safe version/tombstone GC, atomic tmp->fsync->rename->sync_dir MANIFEST commits, and a seeded linearizability oracle (src/sim.rs) that replays any seed bit-for-bit.",
+      "tradeoff": "Scoping LsmEngine<V> to a single-writer embedded engine that loads verified SSTables into memory buffers rather than mmap/pread with a lock manager keeps VFS fault semantics deterministic and enforces full per-block CRC32 verification on every read.",
+      "adr": {
+        "code": "ADR-049",
+        "title": "Enforce unconditional directory sync barriers across MANIFEST rotation and torn-WAL reopen retries",
+        "decision": "Track manifest_dir_dirty after volatile MANIFEST rename so apply_write() and compact() execute sync_dir() before accepting new writes, and run an unconditional sync_dir() barrier at the end of LsmEngine::open().",
+        "consequence": "Eliminated two real crash-durability bugs caught by SimVfs where transient EIO on sync_dir() during flush or WAL repair could leave committed writes orphaned on a subsequent power loss."
+      },
+      "facts": [
+        {
+          "label": "Measured Apple M1 Pro DST & Bloom telemetry",
+          "items": [
+            "44,512 crashes & 75,052 torn writes survived across 1,000 seeds (500,000 ops) in 7.154 s",
+            "6,221.6 crashes/sec · 139.8 timelines/sec · 0 linearizability violations",
+            "77.4× Bloom miss speedup (6.94M vs 89.7k ops/s) at 0.813% FP rate on 20k-key SSTable",
+            "Caught & fixed 3 real storage bugs during development (Block 0 search, MANIFEST & WAL sync_dir)"
+          ]
+        },
+        {
+          "label": "Verification & CI",
+          "text": "16/16 unit and simulation tests (including a 200-seed crash gauntlet, bit-rot rejection, MVCC snapshot isolation, and bit-for-bit seed determinism check) + clippy -D warnings and release --bench green in GitHub Actions CI."
+        }
+      ],
+      "scopeNote": "Public MIT repository (pure Rust std, zero external crates). Intentionally scoped to a single-writer embedded LSM-Tree with MVCC snapshots and deterministic VFS verification; multi-writer lock managers, group commit, mmap block caches, and distributed replication are out of scope."
+    },
     {
       "slug": "aegis-sandbox",
       "code": "SEC-05",
@@ -5948,9 +6257,11 @@ export const practiceAreas: PracticeArea[] = [
     "id": "ai-systems",
     "index": "01",
     "title": "AI infrastructure & control planes",
-    "summary": "Deterministic policy at the MCP tool-call boundary, pure-std Rust SSE inference proxying with pre-TTFT failover, WebAssembly capability isolation, and CI-gated hybrid retrieval evaluation.",
-    "proof": "MCP · Rust SSE · WebAssembly · RRF eval",
+    "summary": "GGUF v3 quantized NEON inference with Paged Radix KV prefix reuse, Hopcroft DFA grammar logit masking at 2.46 µs/tok, deterministic MCP policy gates, pure-std Rust SSE proxying, and WebAssembly capability isolation.",
+    "proof": "GGUF NEON · Radix KV · DFA Mask · MCP · Wasm",
     "slugs": [
+      "gguf-run",
+      "fsm-decode",
       "cognify-os",
       "forge-lm",
       "grpo-zero",
@@ -5969,9 +6280,10 @@ export const practiceAreas: PracticeArea[] = [
     "id": "backend",
     "index": "02",
     "title": "Backend, systems & security",
-    "summary": "Exact-integer double-entry settlement cores, deadlock-free Postgres locking, encrypted WAL/LSM storage with Raft replication, bare-metal kernels, zero-trust gateways, and hardened APIs.",
-    "proof": "Rust · SQLx · Postgres · Raft · io_uring · mTLS",
+    "summary": "Deterministic-simulation-verified LSM-Tree storage, PostgreSQL v3.0 wire pooling, HTTP/2 + HPACK framing, Git Packfile v2 DEFLATE verification, exact-integer financial ledgers, Raft replication, and hardened gateways.",
+    "proof": "DST LSM · PG v3.0 · HTTP/2 · Raft · M1 128B",
     "slugs": [
+      "lsm-sim",
       "git-pack",
       "h2-wire",
       "sqlite-btree",
@@ -6219,15 +6531,17 @@ export const skillGroups: SkillGroup[] = [
   {
     "id": "ai-infra",
     "title": "AI infrastructure & sandboxing",
-    "summary": "Policy gates at the MCP boundary, zero-copy SSE inference routing in Rust, WebAssembly capability sandboxes, and hybrid pgvector + BM25 retrieval evaluation.",
+    "summary": "Quantized GGUF v3 ARM64 NEON inference with Paged Radix KV caching, Hopcroft DFA grammar-constrained decoding, MCP policy gates, SSE inference routing, and WebAssembly capability isolation.",
     "items": [
-      "Raw PyTorch pretraining (BPE, RoPE, GQA, SwiGLU, DDP)",
-      "Post-training RLVR (SFT, DPO, critic-free GRPO)",
-      "OpenAI Triton kernels & Rust GGUF INT4 quantization",
-      "Model Context Protocol (MCP) & Axum SSE gateways",
+      "GGUF v3 Q8_0/Q4_0 ARM64 NEON SIMD & Paged Radix KV-Cache",
+      "Hopcroft DFA grammar bitmasking (2.46 µs/tok over V=50,257)",
+      "Raw PyTorch pretraining (BPE, RoPE, GQA, SwiGLU) & RLVR (GRPO)",
+      "Model Context Protocol (MCP) & Rust SSE gateways",
       "WebAssembly capability isolation & pgvector RRF CI gates"
     ],
     "slugs": [
+      "gguf-run",
+      "fsm-decode",
       "cognify-os",
       "forge-lm",
       "grpo-zero",
@@ -6241,15 +6555,16 @@ export const skillGroups: SkillGroup[] = [
   {
     "id": "backend-systems",
     "title": "Backend & storage systems",
-    "summary": "Immutable double-entry financial ledgers, deadlock-free Postgres locking, Raft-replicated LSM storage engines, transactional outboxes, and hardened serverless Python APIs.",
+    "summary": "Deterministic-simulation-verified LSM-Tree storage, wire-protocol database poolers and HTTP/2 servers, immutable financial ledgers, Raft replication, and hardened APIs.",
     "items": [
-      "Rust (Tokio, Axum, SQLx, proptest)",
-      "PostgreSQL (row locking, RLS, pooled Neon)",
-      "Redis (Lua token buckets, rate limiting)",
-      "WAL/LSM storage, Bloom filters, AES-256-GCM",
+      "Deterministic Simulation Testing (SimVfs) & MVCC LSM-Trees",
+      "Rust (std-only wire/storage, Tokio, Axum, SQLx)",
+      "PostgreSQL v3.0 wire pooling, row locking & RLS",
+      "WAL/SSTables, Bloom filters, CRC32 & AES-256-GCM",
       "Event-driven paper-trading, backtesting & pre-trade risk"
     ],
     "slugs": [
+      "lsm-sim",
       "git-pack",
       "h2-wire",
       "sqlite-btree",

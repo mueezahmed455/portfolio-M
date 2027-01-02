@@ -58,14 +58,16 @@ export function SystemsIndex() {
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
               {featuredCount} public CI-verified Rust, C++20 &amp; AI
-              infrastructure flagships — Git Packfile v2 + DEFLATE/delta
-              verification, HTTP/2 + HPACK wire framing, PostgreSQL v3.0 wire
-              pooling (live Postgres 16 CI), zero-copy PCAPng/IPv6 TLS JA4/JA3
-              dissection, SQLite3 B-Tree parsing, WebAssembly capability
-              sandboxing, crash-durable financial ledgers, live TCP SSE
-              proxying, M1 128B lock-free queues, and Raft/LSM storage — paired
-              with {publicCount} public repositories and the complete{' '}
-              {profile.projects.length}-system archive.
+              infrastructure flagships — GGUF v3 ARM64 NEON inference &amp;
+              Paged Radix KV-Cache, 2.46 µs/tok Hopcroft DFA grammar bitmasking,
+              deterministic-simulation-verified LSM-Tree storage (44,512 crashes
+              survived), Git Packfile v2 + DEFLATE/delta verification, HTTP/2 +
+              HPACK wire framing, PostgreSQL v3.0 wire pooling (live Postgres 16
+              CI), zero-copy PCAPng/IPv6 TLS JA4/JA3 dissection, SQLite3 B-Tree
+              parsing, WebAssembly capability sandboxing, crash-durable
+              financial ledgers, SSE proxying, M1 128B lock-free queues, and
+              Raft storage — paired with {publicCount} public repositories and
+              the complete {profile.projects.length}-system archive.
             </p>
           </div>
 

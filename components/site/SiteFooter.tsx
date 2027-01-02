@@ -34,6 +34,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/notes" className="transition-colors hover:text-zinc-100">
+                /notes — Engineering notes
+              </Link>
+            </li>
+            <li>
               <Link href="/experience" className="transition-colors hover:text-zinc-100">
                 /experience — Dossier
               </Link>

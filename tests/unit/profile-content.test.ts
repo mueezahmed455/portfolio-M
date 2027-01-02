@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { engineeringNotes } from '../../content/notes';
 import {
   DISCIPLINES,
   experience,
@@ -62,8 +63,30 @@ describe('profile content integrity', () => {
       }
     }
 
-    expect(publicCount).toBeGreaterThanOrEqual(6);
-    expect(privateCount).toBeGreaterThanOrEqual(6);
+    expect(publicCount).toBe(50);
+    expect(privateCount).toBe(7);
+    expect(profile.projects.length).toBe(57);
+  });
+
+  it('validates engineering notes integrity and projectSlug references', () => {
+    const projectSlugs = new Set(profile.projects.map((project) => project.slug));
+    const noteSlugs = engineeringNotes.map((note) => note.slug);
+
+    expect(engineeringNotes.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(noteSlugs).size).toBe(noteSlugs.length);
+
+    for (const note of engineeringNotes) {
+      expect(note.sections.length).toBeGreaterThan(0);
+      expect(note.metrics.length).toBeGreaterThan(0);
+      expect(note.repos.length).toBeGreaterThan(0);
+      expect(projectSlugs.has(note.projectSlug)).toBe(true);
+      for (const relatedSlug of note.relatedProjectSlugs ?? []) {
+        expect(projectSlugs.has(relatedSlug)).toBe(true);
+      }
+      for (const repo of note.repos) {
+        expect(repo.href).toMatch(/^https:\/\/github\.com\/mueezahmed455\//);
+      }
+    }
   });
 
   it('covers every declared engineering track', () => {

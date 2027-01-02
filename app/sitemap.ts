@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { engineeringNotes } from '@/content/notes';
 import { profile } from '@/content/profile';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -14,6 +15,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${base}/projects`,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    {
+      url: `${base}/notes`,
       lastModified,
       changeFrequency: 'monthly',
       priority: 0.9,
@@ -36,6 +43,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.6,
     },
+    ...engineeringNotes.map((note) => ({
+      url: `${base}/notes/${note.slug}`,
+      lastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
     ...profile.projects.map((project) => ({
       url: `${base}/projects/${project.slug}`,
       lastModified,

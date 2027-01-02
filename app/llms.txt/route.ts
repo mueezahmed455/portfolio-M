@@ -1,3 +1,4 @@
+import { engineeringNotes } from '@/content/notes';
 import {
   experience,
   practiceAreas,
@@ -21,6 +22,13 @@ export function GET() {
     `Location: ${profile.location}`,
     `GitHub: ${profile.links.github}`,
     `LinkedIn: ${profile.links.linkedin}`,
+    '',
+    '## Engineering notes',
+    ...engineeringNotes.flatMap((note) => [
+      `- ${note.code} — ${note.title} (${note.date}, ${note.readTime})`,
+      `  ${base}/notes/${note.slug}`,
+      `  ${note.subtitle}`,
+    ]),
     '',
     '## Curated systems',
     ...profile.projects.flatMap((project) => [
@@ -57,6 +65,7 @@ export function GET() {
     '',
     '## Machine-readable routes',
     `- ${base}/projects`,
+    `- ${base}/notes`,
     `- ${base}/experience`,
     `- ${base}/cv`,
     `- ${base}/shell`,

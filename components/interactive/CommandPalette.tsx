@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { CornerDownLeft, Search } from 'lucide-react';
+import { engineeringNotes } from '@/content/notes';
 import { profile } from '@/content/profile';
 
 interface CommandPaletteProps {
@@ -51,6 +52,12 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
         href: '/experience',
       },
       {
+        id: 'notes',
+        label: 'Notes // Engineering essays & disassembly',
+        hint: '/notes',
+        href: '/notes',
+      },
+      {
         id: 'case-studies',
         label: 'Archive // All case studies',
         hint: '/projects',
@@ -75,6 +82,12 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
         hint: '/#contact',
         href: '/#contact',
       },
+      ...engineeringNotes.map((note) => ({
+        id: `note-${note.slug}`,
+        label: `${note.code} // ${note.title}`,
+        hint: 'NOTE',
+        href: `/notes/${note.slug}`,
+      })),
       ...profile.projects.map((project) => ({
         id: `project-${project.slug}`,
         label: `${project.code} // ${project.name}`,

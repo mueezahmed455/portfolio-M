@@ -9,6 +9,7 @@ import { profile } from '@/content/profile';
 
 const NAV_LINKS = [
   { label: 'Systems', href: '/#systems' },
+  { label: 'Notes', href: '/notes' },
   { label: 'Proofs', href: '/#proofs' },
   { label: 'GitHub', href: '/#github' },
   { label: 'Experience', href: '/experience' },
